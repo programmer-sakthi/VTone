@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "test": "test",
-    "start": "nodemon server"
+    "start": "node server",
+    "dev": "nodemon server"
   },
   "author": "Hariprasanth Nagaraj",
   "license": "ISC",
