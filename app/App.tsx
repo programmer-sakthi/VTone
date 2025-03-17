@@ -1,17 +1,24 @@
-import React from 'react';
-// import {Provider} from 'react-redux';
-// import {store} from './src/redux/store';
-import {AuthProvider} from './src/context/AuthContext';
-import AppNavigator from './src/navigation/AppNavigator';
+import { StatusBar } from "expo-status-bar";
+import { View, Text, Button } from "react-native";
+import { AppProvider, useAppContext } from "./context/AppContext"; // Import Context Provider
 
-const App = () => {
+export default function App() {
   return (
-    // <Provider store={store}>
-    <AuthProvider>
-      <AppNavigator />
-    </AuthProvider>
-    //  </Provider>
+    <AppProvider> 
+      <MainScreen />
+    </AppProvider>
+  );
+}
+
+// Child Component Example
+const MainScreen = () => {
+  const { user, setUser } = useAppContext(); // Use context data
+
+  return (
+    <View className="flex-1 items-center justify-center bg-gray-200">
+      <Text className="text-xl font-bold text-blue-800">Hello, {user}!</Text>
+      <Button title="Change User" onPress={() => setUser("Nithish")} />
+      <StatusBar style="auto" />
+    </View>
   );
 };
-
-export default App;
