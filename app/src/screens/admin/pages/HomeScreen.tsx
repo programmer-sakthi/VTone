@@ -18,6 +18,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
       />
       <Button title="Trainer" onPress={() => navigation.navigate("Trainer")} color="#059669" />
       <Button title="User" onPress={() => navigation.navigate("User")} color="#2563eb" />
+      <Button title="Fees Management" onPress={() => navigation.navigate("Fees Management")} />
     </ScrollView>
   )
 }
