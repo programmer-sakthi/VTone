@@ -1,34 +1,33 @@
-import { View, Text, Pressable, FlatList, Image, Button, TouchableOpacity } from 'react-native';
-import data from '../data/feesdata';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { View, Text, Pressable, FlatList, Image, TouchableOpacity } from 'react-native';
+
 import FilterFeesData from '../components/FilterFeesData';
+import data from '../data/feesdata';
+
 import { FeesDataType } from '~/types/FeesType';
 
 const FeesManagement = () => {
   const [filter, setFilter] = useState<string>('all');
   const [showFilter, setShowFilter] = useState<boolean>(false);
-  const [filteredData, setFilteredData] = useState<FeesDataType[]>();
+  const filteredData = useMemo(() => {
+    return filter === 'all' ? data : data.filter((item: FeesDataType) => item.status === filter);
+  }, [filter, data]);
 
-  useEffect(() => {
-    if (filter === 'all') {
-      setFilteredData(data);
-    } else {
-      setFilteredData(data.filter((item : FeesDataType) => item.status === filter));
-    }
-  }, [filter]);
   return (
-    <View className="flex-1 gap-0 bg-black relative">
+    <View className="relative flex-1 gap-0 bg-black">
       <View className="w-full flex-row justify-between bg-black pl-4 pr-4 pt-4">
         <Text className="mt-2 text-2xl font-semibold text-white">Clients</Text>
-        <Pressable className="flex-row items-center rounded-lg bg-transparent p-2" onPress={()=> setShowFilter(true)}>
+        <Pressable
+          className="flex-row items-center rounded-lg bg-transparent p-2"
+          onPress={() => setShowFilter(true)}>
           <Text className="text-lg font-semibold text-white">Filter</Text>
           <Feather name="filter" size={24} color="white" />
         </Pressable>
       </View>
       {showFilter && (
         <View className="absolute  right-2 top-16 z-10 rounded-lg">
-          <FilterFeesData filter={filter} setFilter={setFilter} closeTab={setShowFilter}/>
+          <FilterFeesData filter={filter} setFilter={setFilter} closeTab={setShowFilter} />
         </View>
       )}
       <View className="flex-1 rounded-t-3xl bg-transparent pl-4 pr-4">

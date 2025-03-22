@@ -1,8 +1,9 @@
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { Pressable, Text, View } from 'react-native';
-import InputField from '~/components/InputField'; // ✅ Correct import for default export
-import CustomTabBar from '../components/CustomTabBar';
 
+import InputField from '~/components/InputField';
+
+import CustomTabBar from '../components/CustomTabBar';
 const Tab = createMaterialTopTabNavigator();
 
 const ManageScreen = () => {
