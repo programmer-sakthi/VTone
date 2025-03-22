@@ -1,22 +1,57 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { AppContextType } from '../types/Context';
+// src/context/AuthContext.tsx
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useState, useEffect } from 'react';
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export type Role = 'admin' | 'client' | 'trainer' | null;
 
-export const AppProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState<string>('Ananymous');
+interface AuthContextProps {
+  role: Role;
+  setRole: (role: Role) => void;
+  login: (username: string, password: string) => Promise<void>;
+  logout: () => void;
+}
 
-    return (
-        <AppContext.Provider value={{ user, setUser }}>
-            {children}
-        </AppContext.Provider>
-    );
-};
+export const AuthContext = createContext<AuthContextProps>({
+  role: null,
+  setRole: () => {},
+  login: async () => {},
+  logout: async () => {},
+});
 
-export const useAppContext = () => {
-    const context = useContext(AppContext);
-    if (context === undefined) {
-        throw new Error('useAppContext must be used within an AppProvider');
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [role, setRole] = useState<Role>(null);
+
+  useEffect(() => {
+    const loadRole = async () => {
+      const storedRole = await AsyncStorage.getItem('userRole');
+      if (storedRole) {
+        setRole(storedRole as Role);
+      }
+    };
+    loadRole();
+  }, []);
+
+  const login = async (username: string, password: string) => {
+    let userRole: Role = null;
+    console.log(username, password);
+    if (username === 'shreyash') userRole = 'admin';
+    else if (username === 'client') userRole = 'client';
+    else if (username === 'trainer') userRole = 'trainer';
+
+    if (userRole) {
+      await AsyncStorage.setItem('userRole', userRole);
+      setRole(userRole);
+    } else {
+      throw new Error('Invalid credentials');
     }
-    return context;
+  };
+
+  const logout = async () => {
+    await AsyncStorage.removeItem('userRole');
+    setRole(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ role, setRole, login, logout }}>{children}</AuthContext.Provider>
+  );
 };
