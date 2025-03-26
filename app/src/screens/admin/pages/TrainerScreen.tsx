@@ -6,11 +6,13 @@ import InputField from '~/components/InputField';
 import CustomTabBar from '../components/CustomTabBar';
 const Tab = createMaterialTopTabNavigator();
 
-const ManageScreen = () => {
+const ManageScreen = ({ navigation }: any) => {
   return (
     <View className="flex-1 items-center justify-center bg-[#111214]">
       <Text className="text-white">Manage Trainer</Text>
-      <Pressable className="rounded-md bg-blue-500 p-4">
+      <Pressable
+        className="rounded-md bg-blue-500 p-4"
+        onPress={() => navigation.navigate('TrainerProfile' ,{trainerId : 1})}>
         <Text className="text-white">Add Trainer</Text>
       </Pressable>
     </View>
