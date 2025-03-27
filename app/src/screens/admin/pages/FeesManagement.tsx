@@ -15,8 +15,8 @@ const FeesManagement = () => {
   }, [filter, data]);
 
   return (
-    <View className="relative flex-1 gap-0 bg-black">
-      <View className="w-full flex-row justify-between bg-black pl-4 pr-4 pt-4">
+    <View className="relative flex-1 gap-0 bg-body_bg">
+      <View className="w-full flex-row justify-between bg-body_bg pl-4 pr-4 pt-4">
         <Text className="mt-2 text-2xl font-semibold text-white">Clients</Text>
         <Pressable
           className="flex-row items-center rounded-lg bg-transparent p-2"

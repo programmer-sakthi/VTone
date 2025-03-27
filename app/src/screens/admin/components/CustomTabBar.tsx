@@ -13,9 +13,9 @@ export default function CustomTabBar({
   type: string;
   }) {
     return (
-      <View className="bg-black">
-        <View className="rounded-b-2xl bg-[#222] p-4">
-          <View className="flex-row rounded-xl bg-black p-1">
+      <View className="bg-body_bg">
+        <View className="rounded-b-3xl bg-header_bg p-4">
+          <View className="flex-row rounded-2xl bg-black p-2">
             {state.routes.map((route: any, index: number) => {
               const isFocused = state.index === index;
   
@@ -23,9 +23,9 @@ export default function CustomTabBar({
                 <TouchableOpacity
                   key={route.key}
                   onPress={() => navigation.navigate(route.name)}
-                  className={`flex-1 rounded-lg p-3 ${isFocused ? 'bg-gray-600' : 'bg-transparent'}`}>
+                  className={`flex-1 h-14 items-center justify-center rounded-xl p-3 ${isFocused ? 'bg-gray-600' : 'bg-transparent'}`}>
                   <Text
-                    className={`text-center text-lg font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
+                    className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
                     {route.name} {type}
                   </Text>
                 </TouchableOpacity>
