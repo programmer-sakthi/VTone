@@ -1,4 +1,5 @@
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { useRoute } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { View, Text, Image, FlatList, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,6 +12,9 @@ const clients = [
 ];
 
 export default function TrainerProfile({ navigation }: { navigation: any }) {
+
+  const route = useRoute();
+  const { trainerId } = route.params as { trainerId: string };
   return (
     <SafeAreaView className="flex-1 bg-body_bg">
       <FlatList
