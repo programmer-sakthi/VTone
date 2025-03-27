@@ -14,6 +14,10 @@ const Colors = {
   whiteShade: '#F5F5F5',
   background: '#111214',
   darkbackground: '#24262BB2',
+  sundayBackground: '#6A2424', // special background for Sundays
+  neutralBackground: '#151619',
+  presentColor: '#4CAF50',
+  absentColor: '#FF4A4A',
 };
 
 export default Colors;
