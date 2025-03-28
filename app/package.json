@@ -18,6 +18,7 @@
     "@react-navigation/native": "^7.0.15",
     "@react-navigation/stack": "^7.1.2",
     "expo": "^52.0.39",
+
     "expo-blur": "^14.0.3",
     "expo-linear-gradient": "^14.0.2",
     "expo-splash-screen": "^0.29.22",
@@ -36,7 +37,8 @@
     "react-native-screens": "~4.4.0",
     "react-native-tab-view": "^4.0.6",
     "react-native-vector-icons": "^10.2.0",
-    "redux": "^5.0.1"
+    "redux": "^5.0.1",
+    "twrnc": "^4.6.1"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

@@ -1,9 +1,10 @@
 import { View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import ProgressBar from 'react-native-progress/Bar';
+import {Bar as ProgressBar} from 'react-native-progress';
 import Colors from '~/constants/colors';
 import textStyle from '~/components/textStyle';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -11,7 +12,7 @@ type HomeScreenProps = {
 
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   return (
-    <View style={{ flex: 1, backgroundColor: Colors.black }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
       {/* Header Section */}
       <View style={{ height: '20%', backgroundColor: Colors.background }}>
         <View
@@ -88,23 +89,30 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           Quick Actions
         </Text>
         {[
-          { title: 'Add Trainer' },
-          { title: 'Add Clients' },
-          { title: 'Allocate Trainer to Client' },
+          { title: 'Add Trainer' ,nav: 'Trainer'},
+          { title: 'Add Clients', nav:'Clients'},
+          { title: 'Allocate Trainer to Client', nav : 'Trainer'},
+          {title : 'Fees Management' , nav : 'Fees Management'}
         ].map((item, index) => (
           <TouchableOpacity
             key={index}
             className="mt-3 flex-row justify-between rounded-xl  px-3 py-6"
             style={{ backgroundColor: Colors.darkbackground }}
-            onPress={() => console.log(`${item.title} pressed`)}>
-            <Text style={textStyle(14, '500', Colors.whiteShade)}>{item.title}</Text>
+            onPress={() => navigation.navigate(item.nav)}>
+            <Text
+              style={[
+                textStyle(14, '500', Colors.whiteShade),
+                { marginTop: 0 },
+              ]}>
+              {item.title}
+            </Text>
             <View style={{ padding: 4, backgroundColor: Colors.background, borderRadius: 7 }}>
               <Ionicons name="chevron-forward" size={18} color={Colors.whiteShade} />
             </View>
           </TouchableOpacity>
         ))}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
