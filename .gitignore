@@ -1,12 +1,28 @@
-# Ignore node_modules
+# Node.js dependencies
 node_modules/
+app/node_modules/
 
-# Ignore environment variables
-.env
-
-# Ignore OS-specific files
+# OS-specific files
 .DS_Store
 
-# Ignore build files
+# Build files
 dist/
 build/
+
+# Environment variables
+.env
+
+# Logs and debugging
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# Lock files
+package-lock.json
+yarn.lock
+app/package-lock.json
+app/yarn.lock
