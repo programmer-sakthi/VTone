@@ -2,6 +2,7 @@ import { View, Text, Image, ScrollView, Dimensions, Pressable } from 'react-nati
 import { LineChart } from 'react-native-chart-kit';
 import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import ClientProgress from '~/components/ClientProgress';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -18,27 +19,27 @@ const weightData = {
 
 const Header = () => {
   return (
-    <View className="bg-header_bg pt-8 pb-6">
+    <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="flex flex-row items-center justify-between px-6">
         <Text className="text-2xl font-bold text-white">Fitness</Text>
-        <View className="flex flex-row items-center space-x-4 gap-4">
+        <View className="flex flex-row items-center gap-4 space-x-4">
           <MaterialCommunityIcons
             name="bell-ring-outline"
             size={24}
             color="white"
-            className="p-3 rounded-xl bg-gray-500"
+            className="rounded-xl bg-gray-500 p-3"
           />
           <MaterialIcons
             name="edit-note"
             size={24}
             color="white"
-            className="p-3 rounded-xl bg-gray-500"
+            className="rounded-xl bg-gray-500 p-3"
           />
         </View>
       </View>
 
       <View className="mt-4 flex flex-row items-center justify-between px-6">
-        <View className="flex flex-row items-center space-x-4 gap-4">
+        <View className="flex flex-row items-center gap-4 space-x-4">
           <Image
             source={{
               uri: 'https://media.istockphoto.com/id/512098356/photo/young-man-hiking-in-the-forest.jpg?s=612x612&w=0&k=20&c=IVoQXCucnPB3ieX0ptfFxnBK-cPCb6YgX4UhC9H9CAI=',
@@ -46,17 +47,19 @@ const Header = () => {
             className="h-20 w-20 rounded-3xl"
           />
           <View>
-            <Text className="text-white text-lg font-semibold">Hello, Pramoth</Text>
+            <Text className="text-lg font-semibold text-white">Hello, Pramoth</Text>
             <Text className="text-gray-300">Your daily check-in</Text>
           </View>
         </View>
-        <Text className="text-2xl text-white"><Entypo name="chevron-right" size={28} color="white" /></Text>
+        <Text className="text-2xl text-white">
+          <Entypo name="chevron-right" size={28} color="white" />
+        </Text>
       </View>
     </View>
   );
 };
 
-export default function ClientHome({ navigation } : any) {
+export default function ClientHome({ navigation }: any) {
   return (
     <ScrollView className="h-full bg-black pt-6">
       <Header />
@@ -65,17 +68,22 @@ export default function ClientHome({ navigation } : any) {
         <ClientProgress />
       </View>
 
-      <Pressable className="relative mt-6 px-6"
-      onPress={() => navigation.navigate('WorkoutPlan')}
-      >
+      <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
         <Image
           source={{
             uri: 'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
           }}
-          className="h-80 w-full rounded-lg"
+          className="h-80 w-full rounded-3xl"
         />
-        <View className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg bg-black/50" />
-        <Text className="absolute bottom-4 left-6 text-3xl font-bold text-white">
+        {/* <View className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg bg-black/50" /> */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.8)']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+        />
+
+        <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
           Chest & Triceps
         </Text>
       </Pressable>
@@ -85,27 +93,32 @@ export default function ClientHome({ navigation } : any) {
           source={{
             uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
           }}
-          className="h-80 w-full rounded-lg"
+          className="h-80 w-full rounded-3xl"
         />
-        <View className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg bg-black/50" />
-        <Text className="absolute bottom-4 left-6 text-3xl font-bold text-white">
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.8)']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+        />
+        <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
           Your Diet Plan
         </Text>
       </Pressable>
 
-      <View className="mb-10 mt-6 rounded-lg bg-gray-800 p-4 mx-6">
+      <View className="mx-6 mb-10 mt-6 rounded-3xl bg-[#24262B] p-4">
         <Text className="text-lg font-bold text-white">Progress</Text>
         <View className="mt-2 flex flex-row items-center justify-between">
           <Text className="text-gray-300">Weight Loss</Text>
           <View className="flex flex-row space-x-2">
             <Text className="text-gray-400">Weekly</Text>
-            <Text className="font-bold text-red-500">Monthly</Text>
+            <Text className="font-bold text-red-500 ml-2">Monthly</Text>
           </View>
         </View>
 
         <LineChart
           data={weightData}
-          width={screenWidth - 48} // considering padding
+          width={screenWidth - 68}
           height={200}
           chartConfig={{
             backgroundColor: 'white',
