@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (username: string, password: string) => {
     let userRole: Role = null;
     console.log(username, password);
-    if (username === 'shreyash') userRole = 'admin';
+    if (username === 'admin') userRole = 'admin';
     else if (username === 'client') userRole = 'client';
     else if (username === 'trainer') userRole = 'trainer';
 

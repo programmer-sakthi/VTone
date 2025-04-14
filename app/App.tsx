@@ -5,9 +5,9 @@ import { AuthProvider, AuthContext } from './src/context/AppContex';
 import * as SplashScreen from 'expo-splash-screen';
 import AdminStack from './src/navigation/admin/AdminStack';
 import './global.css';
-//import ClientStack from './src/navigation/ClientStack';
 //import TrainerStack from './src/navigation/TrainerStack';
 import LoginScreen from '~/screens/auth/LoginScreen';
+import ClientStack from '~/navigation/client/ClientStack';
 
 const RootNavigator = () => {
   const { role } = useContext(AuthContext);
@@ -19,8 +19,8 @@ const RootNavigator = () => {
   switch (role) {
     case 'admin':
       return <AdminStack />;
-    // case 'client':
-    //   return <ClientStack />;
+    case 'client':
+      return <ClientStack />;
     // case 'trainer':
     //   return <TrainerStack />;
     default:
