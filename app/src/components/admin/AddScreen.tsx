@@ -1,73 +1,101 @@
-import { addDoc, collection } from 'firebase/firestore';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
+import { ScrollView } from 'react-native'; // Import ScrollView
 import InputField from '~/components/InputField';
-import { db } from '~/firebase/firebaseConfig';
+import { addUser } from '~/api/admin/addTrainer'; // Import the addUser function
 
 const AddScreen = () => {
-  const [trainerName, setTrainerName] = useState('');
-  const [trainerId, setTrainerId] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [profilePicture, setProfilePicture] = useState('');
+  const [role, setRole] = useState<'admin' | 'client' | 'trainer'>('trainer'); // Default role is 'trainer'
 
   const handleSubmit = async () => {
-    if (!trainerName || !trainerId || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+    if (!name || !email || !password || !phone) {
+      Alert.alert('Error', 'Please fill in all required fields');
       return;
     }
 
     try {
-      await addDoc(collection(db, 'Trainers'), {
-        trainerName,
-        trainerId,
+      await addUser({
+        email,
         password,
+        role,
+        name,
+        phone,
+        profilePicture, // Optional field
       });
-    } catch (error) {
-      console.error('Error adding document: ', error);
+
+      Alert.alert('Success', 'Trainer added successfully');
+      console.log('Trainer Added:', { name, email, phone, role });
+
+      // Clear input fields
+      setName('');
+      setEmail('');
+      setPassword('');
+      setPhone('');
+      setProfilePicture('');
+    } catch (error: any) {
+      console.error('Error adding trainer:', error.message);
       Alert.alert('Error', 'Failed to add trainer');
     }
-
-    console.log('Trainer Added:', { trainerName, trainerId, password });
-
-    setTrainerName('');
-    setTrainerId('');
-    setPassword('');
   };
 
   return (
-    <View className="flex-1 items-center bg-[#111214] p-5">
-      <InputField
-        label="Enter Trainer Name"
-        placeholder="e.g., Lucy"
-        value={trainerName}
-        onChangeText={(text) => {
-          setTrainerName(text);
-        }}
-      />
-      <InputField
-        label="Enter Trainer ID"
-        placeholder="e.g., T001"
-        value={trainerId}
-        onChangeText={(text) => {
-          setTrainerId(text);
-        }}
-      />
-      <InputField
-        label="Enter Password"
-        placeholder="Can be same as Trainer ID"
-        value={password}
-        secureTextEntry
-        onChangeText={(text) => {
-          setPassword(text);
-        }}
-      />
-      <View className="mt-10 w-[90%]">
-        <Pressable
-          className="w-full items-center rounded-xl bg-[#FD5555] p-5"
-          onPress={handleSubmit}>
-          <Text className="font-bold text-white">Add Trainer</Text>
-        </Pressable>
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="bg-[#111214] p-5">
+      <View className="flex-1 items-center">
+        <InputField
+          label="Enter Trainer Name"
+          placeholder="e.g., John Doe"
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+          }}
+        />
+        <InputField
+          label="Enter Trainer Email"
+          placeholder="e.g., trainer@example.com"
+          value={email}
+          onChangeText={(text) => {
+            setEmail(text);
+          }}
+        />
+        <InputField
+          label="Enter Password"
+          placeholder="e.g., securepassword"
+          value={password}
+          secureTextEntry
+          onChangeText={(text) => {
+            setPassword(text);
+          }}
+        />
+        <InputField
+          label="Enter Phone Number"
+          placeholder="e.g., +1234567890"
+          value={phone}
+          onChangeText={(text) => {
+            setPhone(text);
+          }}
+        />
+        <InputField
+          label="Enter Profile Picture URL (Optional)"
+          placeholder="e.g., https://example.com/profile.jpg"
+          value={profilePicture}
+          onChangeText={(text) => {
+            setProfilePicture(text);
+          }}
+        />
+        <View className="mt-10 w-[90%]">
+          <Pressable
+            className="w-full items-center rounded-xl bg-[#FD5555] p-5"
+            onPress={handleSubmit}>
+            <Text className="font-bold text-white">Add Trainer</Text>
+          </Pressable>
+        </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 

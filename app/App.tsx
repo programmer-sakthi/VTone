@@ -1,16 +1,15 @@
-// App.tsx
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { AuthProvider, AuthContext } from './src/context/AppContex';
+import { AuthProvider, AuthContext } from './src/context/AuthContext'; // Corrected import to AuthContext
 import * as SplashScreen from 'expo-splash-screen';
 import AdminStack from './src/navigation/admin/AdminStack';
-import './global.css';
-//import ClientStack from './src/navigation/ClientStack';
-//import TrainerStack from './src/navigation/TrainerStack';
+import ClientStack from './src/navigation/client/ClientStack';
+import TrainerStack from './src/navigation/trainer/TrainerStack';
 import LoginScreen from '~/screens/auth/LoginScreen';
+import './global.css';
 
 const RootNavigator = () => {
-  const { role } = useContext(AuthContext);
+  const { role } = useContext(AuthContext); // Use role from AuthContext
 
   if (role === null) {
     return <LoginScreen />;
@@ -19,10 +18,10 @@ const RootNavigator = () => {
   switch (role) {
     case 'admin':
       return <AdminStack />;
-    // case 'client':
-    //   return <ClientStack />;
-    // case 'trainer':
-    //   return <TrainerStack />;
+    case 'client':
+      return <ClientStack />;
+    case 'trainer':
+      return <TrainerStack />;
     default:
       return <LoginScreen />;
   }
