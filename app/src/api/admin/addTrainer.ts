@@ -4,7 +4,7 @@ import { auth, db } from "~/Firebase/FirebaseConfig";
 
 interface TrainerData {
   trainerName: string;
-  trainerId: string; // This will be used as the Firestore doc ID
+  trainerId: string; 
   password: string;
   email: string;
 }
