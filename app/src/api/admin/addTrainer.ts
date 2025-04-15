@@ -1,5 +1,5 @@
 import { addDoc, collection } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { db } from "~/Firebase/FirebaseConfig";
 interface TrainerData {
   trainerName: string;
   trainerId: string;
@@ -16,3 +16,4 @@ const handleAddTrainer = async (trainerData: TrainerData): Promise<void> => {
 };
 
 export { handleAddTrainer };
+

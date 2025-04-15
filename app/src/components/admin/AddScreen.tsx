@@ -25,12 +25,6 @@ const AddScreen = () => {
       console.error('Error adding document: ', error);
       Alert.alert('Error', 'Failed to add trainer');
     }
-
-    console.log('Trainer Added:', { trainerName, trainerId, password });
-
-    setTrainerName('');
-    setTrainerId('');
-    setPassword('');
   };
 
   return (
