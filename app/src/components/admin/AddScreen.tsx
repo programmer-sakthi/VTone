@@ -1,8 +1,7 @@
-import { addDoc, collection } from 'firebase/firestore';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
+import { handleAddTrainer } from '~/api/admin/addTrainer';
 import InputField from '~/components/InputField';
-import { db } from '~/firebase/firebaseConfig';
 
 const AddScreen = () => {
   const [trainerName, setTrainerName] = useState('');
@@ -16,11 +15,12 @@ const AddScreen = () => {
     }
 
     try {
-      await addDoc(collection(db, 'Trainers'), {
+      handleAddTrainer({
         trainerName,
         trainerId,
         password,
       });
+      Alert.alert('Success', 'Trainer added successfully');
     } catch (error) {
       console.error('Error adding document: ', error);
       Alert.alert('Error', 'Failed to add trainer');
