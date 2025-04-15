@@ -88,7 +88,7 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
-      <Pressable className="relative mt-6 px-6">
+      <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
             uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
