@@ -4,8 +4,9 @@ import { handleAddTrainer } from '~/api/admin/addTrainer';
 import InputField from '~/components/InputField';
 
 const AddScreen = () => {
-  const [trainerName, setTrainerName] = useState('');
   const [trainerId, setTrainerId] = useState('');
+  const [email, setEmail] = useState('');
+  const [trainerName, setTrainerName] = useState('');
   const [password, setPassword] = useState('');
 
   const handleSubmit = async () => {
@@ -19,6 +20,7 @@ const AddScreen = () => {
         trainerName,
         trainerId,
         password,
+        email,
       });
       Alert.alert('Success', 'Trainer added successfully');
     } catch (error) {
@@ -30,11 +32,12 @@ const AddScreen = () => {
   return (
     <View className="flex-1 items-center bg-[#111214] p-5">
       <InputField
-        label="Enter Trainer Name"
-        placeholder="e.g., Lucy"
-        value={trainerName}
+        label="Enter Email"
+        placeholder="Enter the trainer's email"
+        value={email}
+        secureTextEntry
         onChangeText={(text) => {
-          setTrainerName(text);
+          setEmail(text);
         }}
       />
       <InputField
@@ -46,6 +49,14 @@ const AddScreen = () => {
         }}
       />
       <InputField
+        label="Enter Trainer Name"
+        placeholder="e.g., Lucy"
+        value={trainerName}
+        onChangeText={(text) => {
+          setTrainerName(text);
+        }}
+      />
+      <InputField
         label="Enter Password"
         placeholder="Can be same as Trainer ID"
         value={password}
@@ -54,6 +65,7 @@ const AddScreen = () => {
           setPassword(text);
         }}
       />
+
       <View className="mt-10 w-[90%]">
         <Pressable
           className="w-full items-center rounded-xl bg-[#FD5555] p-5"
