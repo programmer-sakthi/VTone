@@ -3,6 +3,8 @@ import { LineChart } from 'react-native-chart-kit';
 import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import ClientProgress from '~/components/ClientProgress';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AuthContext } from '~/context/AuthContext';
+import { useContext } from 'react';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -18,6 +20,7 @@ const weightData = {
 };
 
 const Header = () => {
+  const {logout} = useContext(AuthContext);
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="flex flex-row items-center justify-between px-6">
@@ -34,6 +37,7 @@ const Header = () => {
             size={24}
             color="white"
             className="rounded-xl bg-gray-500 p-3"
+            onPress={logout}
           />
         </View>
       </View>

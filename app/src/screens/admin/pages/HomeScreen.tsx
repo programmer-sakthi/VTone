@@ -6,7 +6,7 @@ import Colors from '~/constants/colors';
 import textStyle from '~/components/textStyle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useContext } from 'react';
-import { AuthContext } from '~/context/AppContex';
+import { AuthContext } from '~/context/AuthContext';
 
 
 type HomeScreenProps = {

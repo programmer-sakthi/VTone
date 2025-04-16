@@ -1,6 +1,6 @@
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { auth, db } from "~/Firebase/FirebaseConfig";
+import { auth, db } from "~/firebase/firebaseConfig";
 
 interface TrainerData {
   trainerName: string;

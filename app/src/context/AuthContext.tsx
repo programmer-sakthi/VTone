@@ -8,7 +8,7 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import React, { createContext, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { auth, db } from '../Firebase/FirebaseConfig';
+import { auth, db } from '../firebase/firebaseConfig';
 
 export type Role = 'admin' | 'client' | 'trainer' | null;
 
