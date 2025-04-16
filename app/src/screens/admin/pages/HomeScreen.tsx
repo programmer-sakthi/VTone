@@ -8,12 +8,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useContext } from 'react';
 import { AuthContext } from '~/context/AppContex';
 
+
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
 };
 
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   const { logout } = useContext(AuthContext);
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
       {/* Header Section */}
@@ -28,10 +30,11 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           <View className="flex-row items-center justify-between">
             {/* Using textStyle with the required arguments */}
             <Text style={textStyle(14, '400', Colors.whiteShade)}>Jan 12, 2025</Text>
-            <TouchableOpacity onPress={() => console.log('Menu pressed')}>
-              <Ionicons name="ellipsis-vertical" size={22} color={Colors.whiteShade} 
-                onPress={logout}
-              />
+            <TouchableOpacity onPress={() => {
+              console.log('Menu pressed')
+              logout();
+            }}>
+              <Ionicons name="ellipsis-vertical" size={22} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
 
