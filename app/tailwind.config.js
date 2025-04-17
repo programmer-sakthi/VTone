@@ -12,6 +12,10 @@ module.exports = {
         btm_tab: '#393C43',
         bottom_sheet_gesture: '#D9D9D9',
         bottom_sheet_border: '#A8A8A8',
+        gray:{
+          90: '#24262B',
+          80: '#151619'
+        }
       },
     },
   },

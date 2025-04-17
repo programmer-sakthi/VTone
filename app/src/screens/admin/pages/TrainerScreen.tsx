@@ -6,30 +6,9 @@ import InputField from '~/components/InputField';
 import CustomTabBar from '../components/CustomTabBar';
 import { useState } from 'react';
 import BottomSheet from '../components/BottomSheet';
+import ManageTrainer from './ManageTrainer';
 const Tab = createMaterialTopTabNavigator();
 
-const ManageScreen = ({ navigation }: any) => {
-  const [isSheetVisible, setSheetVisible] = useState<boolean>(false);
-  const [trainerId, setTrainerId] = useState<number | null>(null);
-  return (
-    <View className="flex-1 items-center justify-center bg-[#111214]">
-      <Text className="text-white">Manage Trainer</Text>
-      {[1, 2, 3, 4].map((id) => (
-        <Pressable key={id} className="rounded-md bg-blue-500 p-4" onPress={() => {setSheetVisible(true); setTrainerId(id)}}>
-          <Text className="text-white">Add Trainer {id}</Text>
-        </Pressable>
-      ))}
-      {isSheetVisible && (
-        <BottomSheet
-          navigation={navigation}
-          isVisible={isSheetVisible}
-          onClose={() => setSheetVisible(false)}
-          trainerId={trainerId}
-        />
-      )}
-    </View>
-  );
-};
 
 const AddScreen = () => {
   return (
@@ -49,7 +28,7 @@ const AddScreen = () => {
 const TrainerScreen = ({ navigation }: { navigation: any }) => {
   return (
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainer" />}>
-      <Tab.Screen name="Manage" component={ManageScreen} />
+      <Tab.Screen name="Manage" component={ManageTrainer} />
       <Tab.Screen name="Add" component={AddScreen} />
     </Tab.Navigator>
   );
