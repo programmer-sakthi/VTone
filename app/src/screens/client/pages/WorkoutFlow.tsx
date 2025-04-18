@@ -103,7 +103,7 @@ const WorkoutFlow = ({ navigation }: any) => {
         onTouchEnd={handleTouchEnd}
         className="relative flex-1 justify-start">
         <Image
-          source={require('~/constants/images/workout-bg.jpeg')}
+          source={require('~/constants/images/workout-flow.jpeg')}
           className="absolute h-[700px] w-full"
           resizeMode="cover"
         />
