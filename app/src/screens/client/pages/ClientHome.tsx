@@ -132,8 +132,10 @@ export default function ClientHome({ navigation }: any) {
             color: () => 'red',
             labelColor: () => 'white',
             style: { borderRadius: 10 },
+            
           }}
           style={{ marginTop: 10, borderRadius: 10 }}
+          bezier
         />
         <Text className="mt-2 text-center text-xs text-gray-400">May 2025</Text>
       </View>
