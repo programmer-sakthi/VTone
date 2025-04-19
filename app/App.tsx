@@ -8,7 +8,6 @@ import { AuthContext, AuthProvider } from './src/context/AuthContext'; // Correc
 import AdminStack from './src/navigation/admin/AdminStack';
 import ClientStack from './src/navigation/client/ClientStack';
 import TrainerStack from './src/navigation/trainer/TrainerStack';
-import TrainerStack from '~/navigation/trainer/TrainerStack';
 
 const RootNavigator = () => {
   const { role } = useContext(AuthContext); // Use role from AuthContext
