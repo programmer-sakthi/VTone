@@ -1,4 +1,12 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient'; // Updated to Expo's linear gradient
@@ -10,9 +18,15 @@ import AttendanceCalendar from '~/components/AttendanceCalendar';
 
 type ClientProfileScreenProps = {
   navigation: NavigationProp<any>;
+  route: {
+    params: {
+      isTrainer?: boolean;
+    };
+  };
 };
 
-const ClientProfileScreen = ({ navigation }: ClientProfileScreenProps) => {
+const ClientProfileScreen = ({ navigation, route }: ClientProfileScreenProps) => {
+  const { isTrainer } = route.params;
   const clientData = {
     name: 'Mäsiee Kurisu',
     trainer: 'Yowane Lacy',
@@ -141,9 +155,57 @@ const ClientProfileScreen = ({ navigation }: ClientProfileScreenProps) => {
           <Text style={[textStyle(16, '600', Colors.whiteShade), { marginTop: 10 }]}>
             Attendance
           </Text>
-          <View style={[styles.chartContainer, { marginBottom: 300, padding: 0 }]}>
+          <View style={[styles.chartContainer, { marginBottom: 10, padding: 0 }]}>
             <AttendanceCalendar />
           </View>
+          {isTrainer && (
+            <>
+              <Text style={[textStyle(16, '600', Colors.whiteShade), { marginTop: 10 }]}>
+                Workout Plan
+              </Text>
+              <Pressable className=" mt-2 " onPress={() => navigation.navigate('WorkoutPlan')}>
+                <Image
+                  source={{
+                    uri: 'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
+                  }}
+                  className="h-80 w-full rounded-3xl"
+                />
+                {/* <View className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg bg-black/50" /> */}
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.8)']}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+                />
+
+                <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+                  Chest & Triceps
+                </Text>
+              </Pressable>
+
+              <Text style={[textStyle(16, '600', Colors.whiteShade), { marginTop: 10 }]}>
+                Diet Plan
+              </Text>
+
+              <Pressable className=" mt-2 " onPress={() => navigation.navigate('DietPlan')}>
+                <Image
+                  source={{
+                    uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
+                  }}
+                  className="h-80 w-full rounded-3xl"
+                />
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.8)']}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+                />
+                <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+                  Your Diet Plan
+                </Text>
+              </Pressable>
+            </>
+          )}
         </View>
       </ScrollView>
     </View>

@@ -29,22 +29,20 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             {/* Using textStyle with the required arguments */}
             <Text style={textStyle(14, '400', Colors.whiteShade)}>Jan 12, 2025</Text>
             <TouchableOpacity onPress={() => console.log('Menu pressed')}>
-              <Ionicons name="ellipsis-vertical" size={22} color={Colors.whiteShade} 
+              <Ionicons
+                name="ellipsis-vertical"
+                size={22}
+                color={Colors.whiteShade}
                 onPress={logout}
               />
             </TouchableOpacity>
           </View>
 
           <View className="mt-4 flex-row items-center">
-            <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('Client Profile');
-              }}>
-              <Image
-                source={{ uri: 'https://api.samplefaces.com/face?width=150&n=1' }}
-                style={{ width: 40, height: 40, borderRadius: 10, marginRight: 8 }}
-              />
-            </TouchableOpacity>
+            <Image
+              source={{ uri: 'https://api.samplefaces.com/face?width=150&n=1' }}
+              style={{ width: 40, height: 40, borderRadius: 10, marginRight: 8 }}
+            />
             <View>
               <Text style={textStyle(18, '600', Colors.whiteShade)}>Hello, Adam</Text>
               <Text style={textStyle(14, '200', Colors.whiteShade)}>34 Clients 12 Trainers</Text>
@@ -94,21 +92,17 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           Quick Actions
         </Text>
         {[
-          { title: 'Add Trainer' ,nav: 'Trainer'},
-          { title: 'Add Clients', nav:'Clients'},
-          { title: 'Allocate Trainer to Client', nav : 'Trainer'},
-          {title : 'Fees Management' , nav : 'Fees Management'}
+          { title: 'Add Trainer', nav: 'Trainer' },
+          { title: 'Add Clients', nav: 'Clients' },
+          { title: 'Allocate Trainer to Client', nav: 'Trainer' },
+          { title: 'Fees Management', nav: 'Fees Management' },
         ].map((item, index) => (
           <TouchableOpacity
             key={index}
             className="mt-3 flex-row justify-between rounded-xl  px-3 py-6"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate(item.nav)}>
-            <Text
-              style={[
-                textStyle(14, '500', Colors.whiteShade),
-                { marginTop: 0 },
-              ]}>
+            <Text style={[textStyle(14, '500', Colors.whiteShade), { marginTop: 0 }]}>
               {item.title}
             </Text>
             <View style={{ padding: 4, backgroundColor: Colors.background, borderRadius: 7 }}>

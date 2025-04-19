@@ -8,6 +8,7 @@ import './global.css';
 //import TrainerStack from './src/navigation/TrainerStack';
 import LoginScreen from '~/screens/auth/LoginScreen';
 import ClientStack from '~/navigation/client/ClientStack';
+import TrainerStack from '~/navigation/trainer/TrainerStack';
 
 const RootNavigator = () => {
   const { role } = useContext(AuthContext);
@@ -21,8 +22,8 @@ const RootNavigator = () => {
       return <AdminStack />;
     case 'client':
       return <ClientStack />;
-    // case 'trainer':
-    //   return <TrainerStack />;
+    case 'trainer':
+      return <TrainerStack />;
     default:
       return <LoginScreen />;
   }
