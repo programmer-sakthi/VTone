@@ -17,6 +17,9 @@ module.exports = {
           80: '#151619'
         }
       },
+      borderRadius: {
+        '4xl': '24px',
+      },
     },
   },
   plugins: [],

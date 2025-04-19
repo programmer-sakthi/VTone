@@ -1,8 +1,18 @@
-import { View, Text, Image, ScrollView, Dimensions, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  Dimensions,
+  Pressable,
+  TouchableOpacity,
+} from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import ClientProgress from '~/components/ClientProgress';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AuthContext } from '~/context/AuthContext';
+import { useContext } from 'react';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -17,7 +27,8 @@ const weightData = {
   ],
 };
 
-const Header = () => {
+const Header = ({navigation} : any) => {
+  const { logout } = useContext(AuthContext);
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="flex flex-row items-center justify-between px-6">
@@ -34,11 +45,13 @@ const Header = () => {
             size={24}
             color="white"
             className="rounded-xl bg-gray-500 p-3"
+            onPress={logout}
           />
         </View>
       </View>
 
-      <View className="mt-4 flex flex-row items-center justify-between px-6">
+      <TouchableOpacity className="mt-4 flex flex-row items-center justify-between px-6"
+        onPress={() => navigation.navigate('ClientProfile')}>
         <View className="flex flex-row items-center gap-4 space-x-4">
           <Image
             source={{
@@ -54,7 +67,7 @@ const Header = () => {
         <Text className="text-2xl text-white">
           <Entypo name="chevron-right" size={28} color="white" />
         </Text>
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -62,7 +75,7 @@ const Header = () => {
 export default function ClientHome({ navigation }: any) {
   return (
     <ScrollView className="h-full bg-black pt-6">
-      <Header />
+      <Header navigation={navigation} />
 
       <View className="mt-4 px-6">
         <ClientProgress />
@@ -112,7 +125,7 @@ export default function ClientHome({ navigation }: any) {
           <Text className="text-gray-300">Weight Loss</Text>
           <View className="flex flex-row space-x-2">
             <Text className="text-gray-400">Weekly</Text>
-            <Text className="font-bold text-red-500 ml-2">Monthly</Text>
+            <Text className="ml-2 font-bold text-red-500">Monthly</Text>
           </View>
         </View>
 
@@ -130,6 +143,7 @@ export default function ClientHome({ navigation }: any) {
             style: { borderRadius: 10 },
           }}
           style={{ marginTop: 10, borderRadius: 10 }}
+          bezier
         />
         <Text className="mt-2 text-center text-xs text-gray-400">May 2025</Text>
       </View>

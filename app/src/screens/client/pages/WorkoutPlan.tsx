@@ -77,7 +77,8 @@ const WorkoutPlan = ({ navigation }: any) => {
       </ScrollView>
 
       <View className="absolute bottom-4 left-4 right-4 z-10">
-        <TouchableOpacity className="flex-row items-center justify-center rounded-full bg-red-500 p-4">
+        <TouchableOpacity className="flex-row items-center justify-center rounded-full bg-red-500 p-4"
+          onPress={() => navigation.navigate('WorkoutFlow')}>
           <Ionicons name="timer-outline" size={20} color="white" />
           <Text className="ml-2 text-2xl font-semibold text-white">Start Workout</Text>
         </TouchableOpacity>

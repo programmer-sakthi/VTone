@@ -1,12 +1,12 @@
 import { View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import {Bar as ProgressBar} from 'react-native-progress';
+import { Bar as ProgressBar } from 'react-native-progress';
 import Colors from '~/constants/colors';
 import textStyle from '~/components/textStyle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useContext } from 'react';
-import { AuthContext } from '~/context/AppContex';
+import { AuthContext } from '~/context/AuthContext';
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -14,6 +14,7 @@ type HomeScreenProps = {
 
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   const { logout } = useContext(AuthContext);
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
       {/* Header Section */}
