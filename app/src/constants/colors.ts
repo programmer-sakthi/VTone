@@ -10,6 +10,7 @@ const Colors = {
   white: '#ffffff',
   black: '#000000',
   gray: '#393C43',
+  anothergray: '#24262B',
   lightgray: '#676C75',
   whiteShade: '#F5F5F5',
   background: '#111214',

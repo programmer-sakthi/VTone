@@ -1,4 +1,12 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient'; // Updated to Expo's linear gradient
@@ -7,13 +15,100 @@ import textStyle from '~/components/textStyle';
 import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
+import CustomBottomSheet from '../components/CustomBottomSheet';
+import tw from 'twrnc';
+import { useState } from 'react';
 
 type ClientProfileScreenProps = {
   navigation: NavigationProp<any>;
+  route: {
+    params: {
+      isTrainer?: boolean;
+    };
+  };
 };
 
-const ClientProfileScreen = ({ navigation }: ClientProfileScreenProps) => {
+type PlanCardProps = {
+  title: string;
+  plan: { name: string; imageUri: string } | {};
+  onCardPress: () => void;
+  onOptionsPress: () => void;
+};
+
+const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: PlanCardProps) => {
+  const hasPlan = Boolean((plan as any).name);
+
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Text style={textStyle(16, '600', Colors.whiteShade)}>{title}</Text>
+      <View style={{ marginTop: 8, position: 'relative' }}>
+        {hasPlan && (
+          <Pressable
+            style={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}
+            onPress={onOptionsPress}>
+            <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
+          </Pressable>
+        )}
+        <Pressable onPress={onCardPress}>
+          {hasPlan ? (
+            <>
+              <Image
+                source={{ uri: (plan as any).imageUri }}
+                style={{ width: '100%', height: 200, borderRadius: 16 }}
+              />
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.8)']}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: '30%',
+                  borderBottomLeftRadius: 16,
+                  borderBottomRightRadius: 16,
+                }}
+              />
+              <Text
+                style={{
+                  position: 'absolute',
+                  bottom: 12,
+                  left: 16,
+                  fontSize: 20,
+                  fontWeight: '700',
+                  color: Colors.whiteShade,
+                }}>
+                {(plan as any).name}
+              </Text>
+            </>
+          ) : (
+            <View
+              style={{
+                width: '100%',
+                height: 200,
+                borderRadius: 16,
+                borderWidth: 2,
+                borderColor: Colors.whiteShade,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Assign {title}</Text>
+            </View>
+          )}
+        </Pressable>
+      </View>
+    </View>
+  );
+};
+
+const ClientProfileScreen = ({ navigation, route }: ClientProfileScreenProps) => {
+  const { isTrainer } = route.params;
   const clientData = {
+    workoutPlan: {
+      imageUri: 'https://api.samplefaces.com/face?width=150&n=2',
+      name: 'Push-Pull-Leg',
+    },
     name: 'Mäsiee Kurisu',
     trainer: 'Yowane Lacy',
     fee: 'Paid',
@@ -67,6 +162,47 @@ const ClientProfileScreen = ({ navigation }: ClientProfileScreenProps) => {
   };
 
   const weightLossProgress = 0.25;
+  const [showSheet, setShowSheet] = useState(false);
+
+  // at top of component:
+  const [workoutPlan, setWorkoutPlan] = useState<{ name: string; imageUri: string } | {}>(
+    clientData.workoutPlan || {}
+  );
+  const [dietPlan, setDietPlan] = useState<{ name: string; imageUri: string } | {}>(
+    clientData.dietPlan || {}
+  );
+
+  // to know which plan the bottom sheet is acting on:
+  const [sheetPlanType, setSheetPlanType] = useState<'workout' | 'diet' | null>(null);
+
+  // helper to open sheet in context:
+  const openPlanSheet = (planType: 'workout' | 'diet') => {
+    setSheetPlanType(planType);
+    setShowSheet(true);
+  };
+
+  // navigate to EditPlanScreen (for both assign & edit):
+  const navigateToEdit = (planType: 'workout' | 'diet', planObj: any) => {
+    navigation.navigate(planType === 'workout' ? 'EditPlanScreen' : 'EditDiet', {
+      plan: planObj,
+    });
+    setShowSheet(false);
+  };
+
+  // handle the three sheet actions:
+  const onSheetAction = (action: 'edit' | 'assign' | 'remove') => {
+    if (!sheetPlanType) return;
+    const isWorkout = sheetPlanType === 'workout';
+    const currPlan = isWorkout ? workoutPlan : dietPlan;
+
+    if (action === 'remove') {
+      isWorkout ? setWorkoutPlan({}) : setDietPlan({});
+      setShowSheet(false);
+    } else {
+      // both 'edit' and 'assign' lead to the same screen
+      navigateToEdit(sheetPlanType, currPlan);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.black }}>
@@ -141,11 +277,43 @@ const ClientProfileScreen = ({ navigation }: ClientProfileScreenProps) => {
           <Text style={[textStyle(16, '600', Colors.whiteShade), { marginTop: 10 }]}>
             Attendance
           </Text>
-          <View style={[styles.chartContainer, { marginBottom: 300, padding: 0 }]}>
+          <View style={[styles.chartContainer, { marginBottom: 10, padding: 0 }]}>
             <AttendanceCalendar />
           </View>
+          {isTrainer && (
+            <>
+              <PlanCard
+                title="Workout Plan"
+                plan={workoutPlan}
+                onCardPress={() => navigateToEdit('workout', workoutPlan)}
+                onOptionsPress={() => openPlanSheet('workout')}
+              />
+
+              <PlanCard
+                title="Diet Plan"
+                plan={dietPlan}
+                onCardPress={() => navigateToEdit('diet', dietPlan)}
+                onOptionsPress={() => openPlanSheet('diet')}
+              />
+            </>
+          )}
         </View>
       </ScrollView>
+      <CustomBottomSheet isVisible={showSheet} onClose={() => setShowSheet(false)}>
+        <TouchableOpacity
+          style={tw`p-4 border-b border-gray-500`}
+          onPress={() => onSheetAction('edit')}>
+          <Text style={tw`text-white text-lg`}>Edit Plan</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={tw`p-4 border-b border-gray-500`}
+          onPress={() => onSheetAction('assign')}>
+          <Text style={tw`text-white text-lg`}>Assign Other Plan</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={tw`p-4`} onPress={() => onSheetAction('remove')}>
+          <Text style={tw`text-white text-lg`}>Remove Plan</Text>
+        </TouchableOpacity>
+      </CustomBottomSheet>
     </View>
   );
 };
