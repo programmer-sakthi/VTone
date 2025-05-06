@@ -1,13 +1,30 @@
-import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, runOnJS } from "react-native-reanimated";
-import { GestureDetector, Gesture } from "react-native-gesture-handler";
-import tw from "twrnc";
+import { useEffect, useState } from 'react';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
+import AllocateTrainerModal from './AllocateTrainerModal';
 
-const BottomSheet = ({ navigation, isVisible, onClose ,trainerId}: {navigation:any, isVisible: boolean; onClose: () => void ,trainerId: number | null}) => {
+const BottomSheet = ({
+  navigation,
+  isVisible,
+  onClose,
+  trainerId,
+}: {
+  navigation: any;
+  isVisible: boolean;
+  onClose: () => void;
+  trainerId: number | null;
+}) => {
   const translateY = useSharedValue(300);
+  const [allocateModalVisible, setAllocateModalVisible] = useState(false);
 
   useEffect(() => {
+    console.log('BottomSheet - isVisible:', isVisible, 'trainerId:', trainerId);
     translateY.value = withSpring(isVisible ? 0 : 300, { damping: 15 });
   }, [isVisible]);
 
@@ -29,29 +46,86 @@ const BottomSheet = ({ navigation, isVisible, onClose ,trainerId}: {navigation:a
     transform: [{ translateY: translateY.value }],
   }));
 
+  const handleAllocatePress = () => {
+    if (!trainerId) {
+      Alert.alert('Error', 'No trainer selected');
+      return;
+    }
+    console.log('Opening AllocateTrainerModal with trainerId:', trainerId);
+    setAllocateModalVisible(true);
+  };
+
+  const handleCloseAllocateModal = () => {
+    console.log('Closing AllocateTrainerModal');
+    setAllocateModalVisible(false);
+  };
+
+  // Hide BottomSheet when modal is open
+  if (allocateModalVisible) {
+    return (
+      <AllocateTrainerModal
+        isVisible={allocateModalVisible}
+        onClose={handleCloseAllocateModal}
+        trainerId={trainerId ? trainerId.toString() : null}
+      />
+    );
+  }
+
   return (
     <GestureDetector gesture={panGesture}>
       <Animated.View
-        style={[
-          tw`absolute bottom-0 left-0 right-0 bg-[#393C43] rounded-t-3xl p-5`,
-          animatedStyle,
-        ]}
-      >
-        <View style={tw`w-12 h-1.5 bg-[#D9D9D9] self-center mb-4 rounded-full`} />
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: '#393C43',
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+          padding: 20,
+        }}>
+        <View
+          style={{
+            width: 48,
+            height: 6,
+            backgroundColor: '#D9D9D9',
+            alignSelf: 'center',
+            marginBottom: 16,
+            borderRadius: 9999,
+          }}
+        />
 
-        <TouchableOpacity style={tw`p-4 border-b border-gray-500`}
-          onPress={() => navigation.navigate('TrainerProfile', { trainerId: trainerId })}
-        >
-          <Text style={tw`text-white text-lg`}>Viwe Profile</Text>
+        <TouchableOpacity
+          style={{
+            padding: 16,
+            borderBottomWidth: 1,
+            borderBottomColor: '#666',
+          }}
+          onPress={() => navigation.navigate('TrainerProfile', { trainerId: trainerId })}>
+          <Text style={{ color: '#fff', fontSize: 18 }}>View Profile</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={tw`p-4 border-b border-gray-500`}>
-          <Text style={tw`text-white text-lg`}>Allocate to</Text>
+
+        <TouchableOpacity
+          style={{
+            padding: 16,
+            borderBottomWidth: 1,
+            borderBottomColor: '#666',
+          }}
+          onPress={handleAllocatePress}>
+          <Text style={{ color: '#fff', fontSize: 18 }}>Allocate to</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={tw`p-4 border-b border-gray-500`}>
-          <Text style={tw`text-white text-lg`}>Edit Trainer</Text>
+
+        <TouchableOpacity
+          style={{
+            padding: 16,
+            borderBottomWidth: 1,
+            borderBottomColor: '#666',
+          }}>
+          <Text style={{ color: '#fff', fontSize: 18 }}>Edit Trainer</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={tw`p-4`}>
-          <Text style={tw`text-white text-lg`}>Remove Trainer</Text>
+
+        <TouchableOpacity style={{ padding: 16 }}>
+          <Text style={{ color: '#fff', fontSize: 18 }}>Remove Trainer</Text>
         </TouchableOpacity>
       </Animated.View>
     </GestureDetector>
