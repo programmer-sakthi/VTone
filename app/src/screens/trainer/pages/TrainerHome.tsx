@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { AntDesign, Entypo, Ionicons } from '@expo/vector-icons';
 import textStyle from '~/components/textStyle';
-import { AuthContext } from '~/context/AppContex';
+import { AuthContext } from '~/context/AuthContext';
 import { useContext } from 'react';
 import Colors from '~/constants/colors';
 
