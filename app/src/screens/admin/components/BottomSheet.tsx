@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { removeTrainer } from '~/api/admin/removeTrainer';
 import AllocateTrainerModal from './AllocateTrainerModal';
+import EditTrainerModal from './EditTrainerModal';
 
 const BottomSheet = ({
   navigation,
@@ -23,6 +24,7 @@ const BottomSheet = ({
 }) => {
   const translateY = useSharedValue(300);
   const [allocateModalVisible, setAllocateModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
 
   useEffect(() => {
     console.log('BottomSheet - isVisible:', isVisible, 'trainerId:', trainerId);
@@ -56,9 +58,21 @@ const BottomSheet = ({
     setAllocateModalVisible(true);
   };
 
+  const handleEditPress = () => {
+    if (!trainerId) {
+      Alert.alert('Error', 'No trainer selected');
+      return;
+    }
+    setEditModalVisible(true);
+  };
+
   const handleCloseAllocateModal = () => {
     console.log('Closing AllocateTrainerModal');
     setAllocateModalVisible(false);
+  };
+
+  const handleCloseEditModal = () => {
+    setEditModalVisible(false);
   };
 
   const handleRemoveTrainer = async () => {
@@ -94,12 +108,22 @@ const BottomSheet = ({
     );
   };
 
-  // Hide BottomSheet when modal is open
+  // Hide BottomSheet when modals are open
   if (allocateModalVisible) {
     return (
       <AllocateTrainerModal
         isVisible={allocateModalVisible}
         onClose={handleCloseAllocateModal}
+        trainerId={trainerId ? trainerId.toString() : null}
+      />
+    );
+  }
+
+  if (editModalVisible) {
+    return (
+      <EditTrainerModal
+        isVisible={editModalVisible}
+        onClose={handleCloseEditModal}
         trainerId={trainerId ? trainerId.toString() : null}
       />
     );
@@ -169,7 +193,8 @@ const BottomSheet = ({
               padding: 16,
               borderBottomWidth: 1,
               borderBottomColor: '#666',
-            }}>
+            }}
+            onPress={handleEditPress}>
             <Text style={{ color: '#fff', fontSize: 18 }}>Edit Trainer</Text>
           </TouchableOpacity>
 
