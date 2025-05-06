@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Text, TouchableOpacity, View, Pressable } from 'react-native';
+import { Alert, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -7,6 +7,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
+import { removeTrainer } from '~/api/admin/removeTrainer';
 import AllocateTrainerModal from './AllocateTrainerModal';
 
 const BottomSheet = ({
@@ -60,6 +61,39 @@ const BottomSheet = ({
     setAllocateModalVisible(false);
   };
 
+  const handleRemoveTrainer = async () => {
+    if (!trainerId) {
+      Alert.alert('Error', 'No trainer selected');
+      return;
+    }
+
+    Alert.alert(
+      'Remove Trainer',
+      'Are you sure you want to remove this trainer? This will unassign all their clients.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await removeTrainer(trainerId.toString());
+              Alert.alert('Success', 'Trainer removed successfully');
+              onClose();
+              navigation.goBack();
+            } catch (error) {
+              console.error('Error removing trainer:', error);
+              Alert.alert('Error', 'Failed to remove trainer');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   // Hide BottomSheet when modal is open
   if (allocateModalVisible) {
     return (
@@ -74,7 +108,7 @@ const BottomSheet = ({
   if (!isVisible) return null;
 
   return (
-    <Pressable 
+    <Pressable
       style={{
         position: 'absolute',
         top: 0,
@@ -83,20 +117,22 @@ const BottomSheet = ({
         bottom: 0,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
       }}
-      onPress={onClose}
-    >
+      onPress={onClose}>
       <GestureDetector gesture={panGesture}>
         <Animated.View
-          style={[{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: '#393C43',
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            padding: 20,
-          }, animatedStyle]}>
+          style={[
+            {
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: '#393C43',
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              padding: 20,
+            },
+            animatedStyle,
+          ]}>
           <View
             style={{
               width: 48,
@@ -137,8 +173,8 @@ const BottomSheet = ({
             <Text style={{ color: '#fff', fontSize: 18 }}>Edit Trainer</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={{ padding: 16 }}>
-            <Text style={{ color: '#fff', fontSize: 18 }}>Remove Trainer</Text>
+          <TouchableOpacity style={{ padding: 16 }} onPress={handleRemoveTrainer}>
+            <Text style={{ color: '#FD5555', fontSize: 18 }}>Remove Trainer</Text>
           </TouchableOpacity>
         </Animated.View>
       </GestureDetector>
