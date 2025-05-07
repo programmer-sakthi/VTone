@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRoute } from '@react-navigation/native';
+import AddMealPopup from '../components/AddMealPopup';
 
 const categories = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
@@ -13,7 +14,16 @@ const bestMatches = [
 const moreResults = Array(4).fill({ title: 'Chicken Breast', kcal: 200 });
 
 export default function AddMealScreen({ navigation }: any) {
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [selectedFood, setSelectedFood] = useState<string>('');
+  const [selectedQuantity, setSelectedQuantity] = useState<string>('');
   const { name } : any = useRoute().params;
+  
+  const onAdd = (quantity: string) => {
+    setSelectedQuantity(quantity);
+  };
+
+
   return (
     <View className="flex-1 bg-black">
       <View className="rounded-b-3xl bg-header_bg p-4 pt-12">
@@ -65,7 +75,11 @@ export default function AddMealScreen({ navigation }: any) {
               <Text className="text-white text-xl font-semibold">{item.title}</Text>
               <Text className="text-gray-400 text-lg italic">100g  {item.kcal}kcal</Text>
             </View>
-            <TouchableOpacity className="w-10 h-10 rounded-xl bg-[#1f1f23] justify-center items-center">
+            <TouchableOpacity className="w-10 h-10 rounded-xl bg-[#1f1f23] justify-center items-center"
+            onPress={() => {
+                setIsModalVisible(true);
+                setSelectedFood(item.title);
+              }}>
               <Text className="text-white text-2xl">+</Text>
             </TouchableOpacity>
           </View>
@@ -81,12 +95,14 @@ export default function AddMealScreen({ navigation }: any) {
               <Text className="text-white text-xl font-semibold">{item.title}</Text>
               <Text className="text-gray-400 text-lg italic">100g  {item.kcal}kcal</Text>
             </View>
-            <TouchableOpacity className="w-10 h-10 rounded-xl bg-[#1f1f23] justify-center items-center">
+            <TouchableOpacity className="w-10 h-10 rounded-xl bg-[#1f1f23] justify-center items-center"
+            onPress={() => setIsModalVisible(true)}>
               <Text className="text-white text-2xl">+</Text>
             </TouchableOpacity>
           </View>
         ))}
       </ScrollView>
+      {isModalVisible && <AddMealPopup onClose={() => setIsModalVisible(false)} onAdd={onAdd} />}
     </View>
   );
 }
