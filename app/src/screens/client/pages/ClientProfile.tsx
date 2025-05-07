@@ -1,11 +1,54 @@
-import React from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { AntDesign, Entypo, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
+import React, { useEffect } from 'react';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { fetchTrainerByClientId } from '~/api/client/fetchTrainerByClientId';
+
+interface Trainer {
+  id: string;
+  name: string;
+  rating: number;
+  activeClients: number;
+  image?: string;
+  email: string;
+  phone: string;
+}
 
 const { width } = Dimensions.get('window');
 
-const ProfileScreen = ({navigation} : any) => {
+const ProfileScreen = ({ navigation }: any) => {
+  const [trainer, setTrainer] = React.useState<Trainer | null>(null);
+  const [trainerLoading, setTrainerLoading] = React.useState<boolean>(true);
+
+  const fetchTrainerDetails = async () => {
+    try {
+      setTrainerLoading(true);
+      const clientId = await AsyncStorage.getItem('userId');
+      if (!clientId) {
+        throw new Error('Client ID not found');
+      }
+      const trainerData = await fetchTrainerByClientId(clientId);
+      setTrainer(trainerData);
+    } catch (e) {
+      console.error('Error fetching trainer details:', e);
+    } finally {
+      setTrainerLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTrainerDetails();
+  }, []);
+
   return (
     <View className="flex-1 bg-black">
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -72,8 +115,8 @@ const ProfileScreen = ({navigation} : any) => {
             ].map(([label, value, color], index, arr) => (
               <View key={label}>
                 <View className="flex-row gap-4 py-4">
-                  <Text className="font-bold text-lg text-white">{label}:</Text>
-                  <Text className={`font-semibold text-lg text-white ${color ? color : 'text-white'}`}>{value}</Text>
+                  <Text className="text-lg font-bold text-white">{label}:</Text>
+                  <Text className={`text-lg font-semibold ${color || 'text-white'}`}>{value}</Text>
                 </View>
                 {index < arr.length - 1 && <View className="h-px bg-gray-400" />}
               </View>
@@ -84,7 +127,7 @@ const ProfileScreen = ({navigation} : any) => {
         <View className="mt-8 px-4">
           <View className="mb-2 flex-row justify-between">
             <Text className="text-2xl font-bold text-white">Goals</Text>
-            <Text className="text-lg mr-2 font-semibold text-gray-400">Edit Goals</Text>
+            <Text className="mr-2 text-lg font-semibold text-gray-400">Edit Goals</Text>
           </View>
           <View className="rounded-4xl bg-gray-90/70 px-4 py-4">
             <View className="pb-3">
@@ -104,49 +147,71 @@ const ProfileScreen = ({navigation} : any) => {
         <View className="mt-8 px-4">
           <Text className="mb-2 text-2xl font-bold text-white">Accessories</Text>
           <View className="rounded-2xl bg-gray-90/70 px-4 py-6">
-            <Text className="text-white text-2xl font-semibold">Smart watch</Text>
+            <Text className="text-2xl font-semibold text-white">Smart watch</Text>
           </View>
         </View>
 
         <View className="mb-6 mt-8 px-4">
           <Text className="mb-2 text-2xl font-bold text-white">Trainer Info</Text>
           <View className="rounded-2xl bg-gray-90/70 p-4">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-3">
-                <Image
-                  source={require('~/constants/images/workout-bg.jpeg')}
-                  className="h-24 w-24 rounded-4xl"
-                  resizeMode="cover"
-                />
-                <View>
-                  <Text className="font-semibold text-white text-2xl">Lucy</Text>
-                  <View className="flex-row items-center">
-                  <View className="mr-2 flex-row items-center">
-                    <AntDesign name="star" size={16} color="#71FD55" />
-                    <Text className="ml-2 text-lg font-bold text-gray-400"> 4.5 </Text>
+            {trainerLoading ? (
+              <View className="items-center justify-center py-8">
+                <ActivityIndicator size="large" color="#FD5555" />
+              </View>
+            ) : trainer ? (
+              <>
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-3">
+                    <Image
+                      source={
+                        trainer.image
+                          ? { uri: trainer.image }
+                          : require('~/constants/images/workout-bg.jpeg')
+                      }
+                      className="h-24 w-24 rounded-4xl"
+                      resizeMode="cover"
+                    />
+                    <View>
+                      <Text className="text-2xl font-semibold text-white">{trainer.name}</Text>
+                      <View className="flex-row items-center">
+                        <View className="mr-2 flex-row items-center">
+                          <AntDesign name="star" size={16} color="#71FD55" />
+                          <Text className="ml-2 text-lg font-bold text-gray-400">
+                            {' '}
+                            {trainer.rating.toFixed(1)}{' '}
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center">
+                          <Entypo name="user" size={14} color="blue" />
+                          <Text className="ml-2 text-lg font-bold text-gray-400">
+                            {trainer.activeClients} Active Clients
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
                   </View>
-                  <View className="flex-row items-center">
-                    <Entypo name="user" size={14} color="blue" />
-                    <Text className="ml-2 text-lg font-bold text-gray-400">
-                      20 Active Clients
-                    </Text>
+                  <View className="flex items-center rounded-xl bg-black/70 p-2">
+                    <Ionicons name="chevron-down" size={20} color="white" />
                   </View>
                 </View>
+                <View className="my-4 h-px bg-gray-700" />
+                <View className="flex-row justify-between">
+                  <TouchableOpacity className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3">
+                    <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity className="ml-2 flex-1 items-center rounded-2xl border border-white py-3">
+                    <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
+                  </TouchableOpacity>
                 </View>
+              </>
+            ) : (
+              <View className="items-center justify-center py-8">
+                <Text className="text-xl font-semibold text-gray-400">No trainer assigned yet</Text>
+                <Text className="mt-2 text-center text-gray-500">
+                  Please contact the admin to get assigned to a trainer
+                </Text>
               </View>
-              <View className="flex items-center rounded-xl bg-black/70 p-2">
-              <Ionicons name="chevron-down" size={20} color="white" />
-              </View>
-            </View>
-            <View className="my-4 h-px bg-gray-700" />
-            <View className="flex-row justify-between">
-              <TouchableOpacity className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3">
-                <Text className="font-semibold text-white text-xl">Contact Trainer</Text>
-              </TouchableOpacity>
-              <TouchableOpacity className="ml-2 flex-1 items-center rounded-2xl border border-white py-3">
-                <Text className="font-semibold text-white text-xl">Rate this Trainer</Text>
-              </TouchableOpacity>
-            </View>
+            )}
           </View>
         </View>
       </ScrollView>
