@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { fetchTrainerByClientId } from '~/api/client/fetchTrainerByClientId';
+import RateTrainerModal from '../components/RateTrainerModal';
 
 interface Trainer {
   id: string;
@@ -28,6 +29,7 @@ const { width } = Dimensions.get('window');
 const ProfileScreen = ({ navigation }: any) => {
   const [trainer, setTrainer] = React.useState<Trainer | null>(null);
   const [trainerLoading, setTrainerLoading] = React.useState<boolean>(true);
+  const [isRatingModalVisible, setIsRatingModalVisible] = React.useState(false);
 
   const fetchTrainerDetails = async () => {
     try {
@@ -48,6 +50,11 @@ const ProfileScreen = ({ navigation }: any) => {
   useEffect(() => {
     fetchTrainerDetails();
   }, []);
+
+  const handleRatingSubmit = async (rating: number) => {
+    // Refresh trainer details after rating
+    await fetchTrainerDetails();
+  };
 
   return (
     <View className="flex-1 bg-black">
@@ -199,7 +206,9 @@ const ProfileScreen = ({ navigation }: any) => {
                   <TouchableOpacity className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3">
                     <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity className="ml-2 flex-1 items-center rounded-2xl border border-white py-3">
+                  <TouchableOpacity
+                    className="ml-2 flex-1 items-center rounded-2xl border border-white py-3"
+                    onPress={() => setIsRatingModalVisible(true)}>
                     <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
                   </TouchableOpacity>
                 </View>
@@ -215,6 +224,16 @@ const ProfileScreen = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
+
+      {trainer && (
+        <RateTrainerModal
+          visible={isRatingModalVisible}
+          onClose={() => setIsRatingModalVisible(false)}
+          onSubmit={handleRatingSubmit}
+          trainerName={trainer.name}
+          trainerId={trainer.id}
+        />
+      )}
     </View>
   );
 };
