@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Dimensions,
   Image,
+  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -54,6 +55,16 @@ const ProfileScreen = ({ navigation }: any) => {
   const handleRatingSubmit = async (rating: number) => {
     // Refresh trainer details after rating
     await fetchTrainerDetails();
+  };
+
+  const handleContactTrainer = async () => {
+    if (trainer?.phone) {
+      try {
+        await Linking.openURL(`tel:${trainer.phone}`);
+      } catch (error) {
+        console.error('Error opening phone dialer:', error);
+      }
+    }
   };
 
   return (
@@ -203,7 +214,9 @@ const ProfileScreen = ({ navigation }: any) => {
                 </View>
                 <View className="my-4 h-px bg-gray-700" />
                 <View className="flex-row justify-between">
-                  <TouchableOpacity className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3">
+                  <TouchableOpacity
+                    className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3"
+                    onPress={handleContactTrainer}>
                     <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
