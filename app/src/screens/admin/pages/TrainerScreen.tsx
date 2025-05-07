@@ -1,21 +1,35 @@
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import AddScreen from '~/components/admin/AddScreen';
-import Manage from '~/components/admin/ManageScreen';
-import CustomTabBar from '../components/CustomTabBar';
-import { useState } from 'react';
-import BottomSheet from '../components/BottomSheet';
 import ManageTrainer from './ManageTrainer';
+import CustomTabBar from '../components/CustomTabBar';
+import { handleAddTrainer } from '~/api/admin/addTrainer';
 
 const TrainerScreen = ({ navigation }: { navigation: any }) => {
-
-const Tab = createMaterialTopTabNavigator();
+  const Tab = createMaterialTopTabNavigator();
 
   return (
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainer" />}>
       <Tab.Screen name="Manage" component={ManageTrainer} />
-      <Tab.Screen name="Add" component={AddScreen} />
+      <Tab.Screen
+  name="Add"
+  component={() => (
+    <AddScreen
+      type="trainer"
+      onSubmit={(data) =>
+        handleAddTrainer({
+          trainerName: data.name,
+          trainerId: data.id,
+          password: data.password,
+          email: data.email,
+          phone: data.phone,
+        })
+      }
+    />
+  )}
+/>
     </Tab.Navigator>
   );
 };
+
 
 export default TrainerScreen;

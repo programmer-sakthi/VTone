@@ -1,12 +1,14 @@
-import { View, Text, Image, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Bar as ProgressBar } from 'react-native-progress';
 import Colors from '~/constants/colors';
 import textStyle from '~/components/textStyle';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '~/context/AuthContext';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -14,6 +16,46 @@ type HomeScreenProps = {
 
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   const { logout } = useContext(AuthContext);
+  const [currentDate, setCurrentDate] = useState<string>('');
+  const [totalTrainers, setTotalTrainers] = useState<number>(0);
+  const [totalClients, setTotalClients] = useState<number>(0);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    // Set the current date
+    const date = new Date();
+    const formattedDate = date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    setCurrentDate(formattedDate);
+
+    // Fetch the number of trainers and clients
+    const fetchCounts = async () => {
+      try {
+        const trainersSnapshot = await getDocs(collection(db, 'Trainers'));
+        const clientsSnapshot = await getDocs(collection(db, 'Clients'));
+
+        setTotalTrainers(trainersSnapshot.size);
+        setTotalClients(clientsSnapshot.size);
+      } catch (error) {
+        console.error('Error fetching counts:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCounts();
+  }, []);
+
+  if (loading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#FD5555" />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
@@ -27,15 +69,10 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             borderBottomRightRadius: 24,
           }}>
           <View className="flex-row items-center justify-between">
-            {/* Using textStyle with the required arguments */}
-            <Text style={textStyle(14, '400', Colors.whiteShade)}>Jan 12, 2025</Text>
-            <TouchableOpacity onPress={() => console.log('Menu pressed')}>
-              <Ionicons
-                name="ellipsis-vertical"
-                size={22}
-                color={Colors.whiteShade}
-                onPress={logout}
-              />
+            {/* Display the current date */}
+            <Text style={textStyle(14, '400', Colors.whiteShade)}>{currentDate}</Text>
+            <TouchableOpacity onPress={logout}>
+              <Ionicons name="ellipsis-vertical" size={22} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
 
@@ -45,8 +82,11 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
               style={{ width: 40, height: 40, borderRadius: 10, marginRight: 8 }}
             />
             <View>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Hello, Adam</Text>
-              <Text style={textStyle(14, '200', Colors.whiteShade)}>34 Clients 12 Trainers</Text>
+              <Text style={textStyle(18, '600', Colors.whiteShade)}>Hello, Admin</Text>
+              {/* Display the total trainers and clients */}
+              <Text style={textStyle(14, '200', Colors.whiteShade)}>
+                {totalClients} Clients {totalTrainers} Trainers
+              </Text>
             </View>
           </View>
         </View>
@@ -60,13 +100,13 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           <View
             className="w-1/2 items-start rounded-xl  p-3"
             style={{ backgroundColor: Colors.darkbackground }}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>14</Text>
+            <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalTrainers}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Trainers</Text>
           </View>
           <View
             className="ml-2 w-1/2 items-start rounded-xl p-3"
             style={{ backgroundColor: Colors.darkbackground }}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>20</Text>
+            <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalClients}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Clients</Text>
           </View>
         </View>
