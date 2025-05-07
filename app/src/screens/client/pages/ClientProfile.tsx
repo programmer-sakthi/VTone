@@ -12,7 +12,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { fetchClientDetails } from '~/api/client/fetchClientDetails';
 import { fetchTrainerByClientId } from '~/api/client/fetchTrainerByClientId';
+import { updateClientDetails } from '~/api/client/updateClientDetails';
+import ClientDetailsModal from '../components/ClientDetailsModal';
+import EditClientDetailsModal from '../components/EditClientDetailsModal';
 import RateTrainerModal from '../components/RateTrainerModal';
 
 interface Trainer {
@@ -25,36 +29,72 @@ interface Trainer {
   phone: string;
 }
 
+interface ClientDetails {
+  id: string;
+  name: string;
+  phone: string;
+  gender: string;
+  weight: number;
+  height: number;
+  goals: {
+    targetWeight: number;
+    dailyCalories: number;
+    macros: {
+      carbs: number;
+      fat: number;
+      protein: number;
+    };
+  };
+  accessories: string[];
+}
+
 const { width } = Dimensions.get('window');
 
 const ProfileScreen = ({ navigation }: any) => {
   const [trainer, setTrainer] = React.useState<Trainer | null>(null);
   const [trainerLoading, setTrainerLoading] = React.useState<boolean>(true);
+  const [clientDetails, setClientDetails] = React.useState<ClientDetails | null>(null);
+  const [clientLoading, setClientLoading] = React.useState<boolean>(true);
   const [isRatingModalVisible, setIsRatingModalVisible] = React.useState(false);
+  const [isDetailsModalVisible, setIsDetailsModalVisible] = React.useState(false);
+  const [isEditModalVisible, setIsEditModalVisible] = React.useState(false);
+  const [clientId, setClientId] = React.useState<string>('');
 
-  const fetchTrainerDetails = async () => {
+  const fetchData = async () => {
     try {
       setTrainerLoading(true);
-      const clientId = await AsyncStorage.getItem('userId');
-      if (!clientId) {
+      setClientLoading(true);
+      const id = await AsyncStorage.getItem('userId');
+      if (!id) {
         throw new Error('Client ID not found');
       }
-      const trainerData = await fetchTrainerByClientId(clientId);
+      setClientId(id);
+      const [trainerData, clientData] = await Promise.all([
+        fetchTrainerByClientId(id),
+        fetchClientDetails(id),
+      ]);
       setTrainer(trainerData);
+      setClientDetails(clientData);
+
+      // Check if any required details are missing
+      if (clientData && (!clientData.gender || !clientData.weight || !clientData.height)) {
+        setIsDetailsModalVisible(true);
+      }
     } catch (e) {
-      console.error('Error fetching trainer details:', e);
+      console.error('Error fetching data:', e);
     } finally {
       setTrainerLoading(false);
+      setClientLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTrainerDetails();
+    fetchData();
   }, []);
 
   const handleRatingSubmit = async (rating: number) => {
     // Refresh trainer details after rating
-    await fetchTrainerDetails();
+    await fetchData();
   };
 
   const handleContactTrainer = async () => {
@@ -66,6 +106,36 @@ const ProfileScreen = ({ navigation }: any) => {
       }
     }
   };
+
+  const handleDetailsSubmit = async (details: {
+    gender: string;
+    weight: number;
+    height: number;
+  }) => {
+    try {
+      const clientId = await AsyncStorage.getItem('userId');
+      if (!clientId) {
+        throw new Error('Client ID not found');
+      }
+      await updateClientDetails(clientId, details);
+      await fetchData(); // Refresh data after update
+      setIsDetailsModalVisible(false);
+    } catch (error) {
+      console.error('Error updating client details:', error);
+    }
+  };
+
+  const handleEditSubmit = async () => {
+    await fetchData(); // Refresh data after update
+  };
+
+  if (clientLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-black">
+        <ActivityIndicator size="large" color="#FD5555" />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-black">
@@ -118,27 +188,31 @@ const ProfileScreen = ({ navigation }: any) => {
         </View>
 
         <View className="mt-16 items-center">
-          <Text className="text-2xl font-semibold text-white">Pramoth Natarajan</Text>
+          <Text className="text-2xl font-semibold text-white">{clientDetails?.name}</Text>
         </View>
 
         <View className="mt-8 px-4">
           <Text className="mb-2 text-xl font-bold text-white">Personal Metrics</Text>
           <View className="rounded-4xl bg-gray-90/70 px-6 py-6">
             {[
-              ['Fees', 'Fees Due', 'text-red-400'],
-              ['Phone', '01234 56789'],
-              ['Gender', 'Male'],
-              ['Weight', '72 kg'],
-              ['Height', '180 cm'],
-            ].map(([label, value, color], index, arr) => (
+              ['Phone', clientDetails?.phone || 'N/A'],
+              ['Gender', clientDetails?.gender || 'N/A'],
+              ['Weight', clientDetails?.weight ? `${clientDetails.weight} kg` : 'N/A'],
+              ['Height', clientDetails?.height ? `${clientDetails.height} cm` : 'N/A'],
+            ].map(([label, value], index, arr) => (
               <View key={label}>
                 <View className="flex-row gap-4 py-4">
                   <Text className="text-lg font-bold text-white">{label}:</Text>
-                  <Text className={`text-lg font-semibold ${color || 'text-white'}`}>{value}</Text>
+                  <Text className="text-lg font-semibold text-white">{value}</Text>
                 </View>
                 {index < arr.length - 1 && <View className="h-px bg-gray-400" />}
               </View>
             ))}
+            <TouchableOpacity
+              className="mt-4 items-center rounded-xl bg-red-500 py-3"
+              onPress={() => setIsEditModalVisible(true)}>
+              <Text className="text-lg font-semibold text-white">Edit Details</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -150,14 +224,22 @@ const ProfileScreen = ({ navigation }: any) => {
           <View className="rounded-4xl bg-gray-90/70 px-4 py-4">
             <View className="pb-3">
               <Text className="text-lg text-gray-200">Weight</Text>
-              <Text className="mt-1 text-[35px] font-bold text-white">60 kg</Text>
+              <Text className="mt-1 text-[35px] font-bold text-white">
+                {clientDetails?.goals.targetWeight || 0} kg
+              </Text>
               <Text className="text-lg text-[#767676]">Lose 0.5 kg per week</Text>
             </View>
             <View className="my-3 h-px bg-gray-700" />
             <View>
               <Text className="text-lg text-gray-200">Daily Calories</Text>
-              <Text className="mt-1 text-[35px] font-bold text-white">1680 kcal</Text>
-              <Text className="text-lg text-[#767676]">Carbs 190g / Fat 40g / Protein 80g</Text>
+              <Text className="mt-1 text-[35px] font-bold text-white">
+                {clientDetails?.goals.dailyCalories || 0} kcal
+              </Text>
+              <Text className="text-lg text-[#767676]">
+                Carbs {clientDetails?.goals.macros.carbs || 0}g / Fat{' '}
+                {clientDetails?.goals.macros.fat || 0}g / Protein{' '}
+                {clientDetails?.goals.macros.protein || 0}g
+              </Text>
             </View>
           </View>
         </View>
@@ -165,7 +247,11 @@ const ProfileScreen = ({ navigation }: any) => {
         <View className="mt-8 px-4">
           <Text className="mb-2 text-2xl font-bold text-white">Accessories</Text>
           <View className="rounded-2xl bg-gray-90/70 px-4 py-6">
-            <Text className="text-2xl font-semibold text-white">Smart watch</Text>
+            {clientDetails?.accessories.map((accessory, index) => (
+              <Text key={index} className="text-2xl font-semibold text-white">
+                {accessory}
+              </Text>
+            ))}
           </View>
         </View>
 
@@ -245,6 +331,26 @@ const ProfileScreen = ({ navigation }: any) => {
           onSubmit={handleRatingSubmit}
           trainerName={trainer.name}
           trainerId={trainer.id}
+        />
+      )}
+
+      <ClientDetailsModal
+        visible={isDetailsModalVisible}
+        onClose={() => setIsDetailsModalVisible(false)}
+        onSubmit={handleDetailsSubmit}
+      />
+
+      {clientDetails && (
+        <EditClientDetailsModal
+          visible={isEditModalVisible}
+          onClose={() => setIsEditModalVisible(false)}
+          onSubmit={handleEditSubmit}
+          clientId={clientId}
+          initialData={{
+            gender: clientDetails.gender || '',
+            weight: clientDetails.weight || 0,
+            height: clientDetails.height || 0,
+          }}
         />
       )}
     </View>
