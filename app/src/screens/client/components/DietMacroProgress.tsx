@@ -1,11 +1,21 @@
-import { View, Text } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-const DietMacroProgress = () => {
-  const macros = [
-    { label: 'CARBS', value: 30, goal: 50, color: '#22c55e' },
-    { label: 'PROTEIN', value: 25, goal: 50, color: '#a855f7' },
-    { label: 'FAT', value: 33.2, goal: 50, color: '#eab308' },
+interface Macro {
+  carbs: number;
+  fat: number;
+  protein: number;
+}
+
+interface DietMacroProgressProps {
+  macros: Macro;
+}
+
+const DietMacroProgress: React.FC<DietMacroProgressProps> = ({ macros }) => {
+  const macroData = [
+    { label: 'CARBS', value: 0, goal: macros.carbs, color: '#22c55e' },
+    { label: 'PROTEIN', value: 0, goal: macros.protein, color: '#a855f7' },
+    { label: 'FAT', value: 0, goal: macros.fat, color: '#eab308' },
   ];
 
   const CIRCLE_RADIUS = 40;
@@ -14,12 +24,12 @@ const DietMacroProgress = () => {
 
   return (
     <View className="mt-2 flex-row justify-between gap-4">
-      {macros.map((macro) => {
+      {macroData.map((macro) => {
         const progress = macro.value >= macro.goal ? 1 : macro.value / macro.goal;
         const strokeDash = progress * CIRCLE_CIRCUMFERENCE;
 
         return (
-          <View key={macro.label} className="bg-gray-80 flex-1 items-center rounded-2xl py-10">
+          <View key={macro.label} className="flex-1 items-center rounded-2xl bg-gray-80 py-10">
             <Svg height="60" width="60" viewBox="0 0 100 100">
               <Circle
                 cx="50"
