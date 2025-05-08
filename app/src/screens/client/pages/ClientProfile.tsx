@@ -17,6 +17,7 @@ import { fetchTrainerByClientId } from '~/api/client/fetchTrainerByClientId';
 import { updateClientDetails } from '~/api/client/updateClientDetails';
 import ClientDetailsModal from '../components/ClientDetailsModal';
 import EditClientDetailsModal from '../components/EditClientDetailsModal';
+import EditGoalsModal from '../components/EditGoalsModal';
 import RateTrainerModal from '../components/RateTrainerModal';
 
 interface Trainer {
@@ -58,7 +59,9 @@ const ProfileScreen = ({ navigation }: any) => {
   const [isRatingModalVisible, setIsRatingModalVisible] = React.useState(false);
   const [isDetailsModalVisible, setIsDetailsModalVisible] = React.useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = React.useState(false);
+  const [isEditGoalsModalVisible, setIsEditGoalsModalVisible] = React.useState(false);
   const [clientId, setClientId] = React.useState<string>('');
+  const [goalsSectionEnabled, setGoalsSectionEnabled] = React.useState(true);
 
   const fetchData = async () => {
     try {
@@ -126,6 +129,10 @@ const ProfileScreen = ({ navigation }: any) => {
   };
 
   const handleEditSubmit = async () => {
+    await fetchData(); // Refresh data after update
+  };
+
+  const handleGoalsSubmit = async () => {
     await fetchData(); // Refresh data after update
   };
 
@@ -219,28 +226,60 @@ const ProfileScreen = ({ navigation }: any) => {
         <View className="mt-8 px-4">
           <View className="mb-2 flex-row justify-between">
             <Text className="text-2xl font-bold text-white">Goals</Text>
-            <Text className="mr-2 text-lg font-semibold text-gray-400">Edit Goals</Text>
+            <TouchableOpacity onPress={() => setIsEditGoalsModalVisible(true)}>
+              <Text className="mr-2 text-lg font-semibold text-gray-400">Edit Goals</Text>
+            </TouchableOpacity>
           </View>
           <View className="rounded-4xl bg-gray-90/70 px-4 py-4">
-            <View className="pb-3">
-              <Text className="text-lg text-gray-200">Weight</Text>
-              <Text className="mt-1 text-[35px] font-bold text-white">
-                {clientDetails?.goals.targetWeight || 0} kg
-              </Text>
-              <Text className="text-lg text-[#767676]">Lose 0.5 kg per week</Text>
-            </View>
-            <View className="my-3 h-px bg-gray-700" />
-            <View>
-              <Text className="text-lg text-gray-200">Daily Calories</Text>
-              <Text className="mt-1 text-[35px] font-bold text-white">
-                {clientDetails?.goals.dailyCalories || 0} kcal
-              </Text>
-              <Text className="text-lg text-[#767676]">
-                Carbs {clientDetails?.goals.macros.carbs || 0}g / Fat{' '}
-                {clientDetails?.goals.macros.fat || 0}g / Protein{' '}
-                {clientDetails?.goals.macros.protein || 0}g
-              </Text>
-            </View>
+            {goalsSectionEnabled ? (
+              clientDetails?.goals &&
+              (clientDetails.goals.targetWeight > 0 ||
+                clientDetails.goals.dailyCalories > 0 ||
+                clientDetails.goals.macros.carbs > 0 ||
+                clientDetails.goals.macros.fat > 0 ||
+                clientDetails.goals.macros.protein > 0) ? (
+                <>
+                  <View className="pb-3">
+                    <Text className="text-lg text-gray-200">Weight</Text>
+                    <Text className="mt-1 text-[35px] font-bold text-white">
+                      {clientDetails?.goals.targetWeight || 0} kg
+                    </Text>
+                    <Text className="text-lg text-[#767676]">Lose 0.5 kg per week</Text>
+                  </View>
+                  <View className="my-3 h-px bg-gray-700" />
+                  <View>
+                    <Text className="text-lg text-gray-200">Daily Calories</Text>
+                    <Text className="mt-1 text-[35px] font-bold text-white">
+                      {clientDetails?.goals.dailyCalories || 0} kcal
+                    </Text>
+                    <Text className="text-lg text-[#767676]">
+                      Carbs {clientDetails?.goals.macros.carbs || 0}g / Fat{' '}
+                      {clientDetails?.goals.macros.fat || 0}g / Protein{' '}
+                      {clientDetails?.goals.macros.protein || 0}g
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <View className="items-center justify-center py-8">
+                  <Text className="text-xl font-semibold text-gray-400">Goals not set yet</Text>
+                  <Text className="mt-2 text-center text-gray-500">
+                    Click on "Edit Goals" to set your fitness goals
+                  </Text>
+                  <TouchableOpacity
+                    className="mt-4 items-center rounded-xl bg-red-500 py-3 px-6"
+                    onPress={() => setIsEditGoalsModalVisible(true)}>
+                    <Text className="text-lg font-semibold text-white">Set Goals</Text>
+                  </TouchableOpacity>
+                </View>
+              )
+            ) : (
+              <View className="items-center justify-center py-8">
+                <Text className="text-xl font-semibold text-gray-400">Goals section disabled</Text>
+                <Text className="mt-2 text-center text-gray-500">
+                  Please complete personal metrics to enable goals section
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -351,6 +390,19 @@ const ProfileScreen = ({ navigation }: any) => {
             weight: clientDetails.weight || 0,
             height: clientDetails.height || 0,
           }}
+          onGoalsSectionChange={(isEnabled) => {
+            setGoalsSectionEnabled(isEnabled);
+          }}
+        />
+      )}
+
+      {clientDetails && (
+        <EditGoalsModal
+          visible={isEditGoalsModalVisible}
+          onClose={() => setIsEditGoalsModalVisible(false)}
+          onSubmit={handleGoalsSubmit}
+          clientId={clientId}
+          initialData={clientDetails.goals}
         />
       )}
     </View>
