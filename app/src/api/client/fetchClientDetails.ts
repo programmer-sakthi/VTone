@@ -11,6 +11,9 @@ interface ClientDetails {
   goals: {
     targetWeight: number;
     dailyCalories: number;
+    timeframe: {
+      weeks: number;
+    };
     macros: {
       carbs: number;
       fat: number;
@@ -40,6 +43,9 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       goals: {
         targetWeight: data.goals?.targetWeight || 0,
         dailyCalories: data.goals?.dailyCalories || 0,
+        timeframe: {
+          weeks: data.goals?.timeframe?.weeks || 0,
+        },
         macros: {
           carbs: data.goals?.macros?.carbs || 0,
           fat: data.goals?.macros?.fat || 0,

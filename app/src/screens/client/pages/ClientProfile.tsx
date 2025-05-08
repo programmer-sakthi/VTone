@@ -244,7 +244,13 @@ const ProfileScreen = ({ navigation }: any) => {
                     <Text className="mt-1 text-[35px] font-bold text-white">
                       {clientDetails?.goals.targetWeight || 0} kg
                     </Text>
-                    <Text className="text-lg text-[#767676]">Lose 0.5 kg per week</Text>
+                    <Text className="text-lg text-[#767676]">
+                      {clientDetails?.goals.timeframe?.weeks ? 
+                        (clientDetails.goals.targetWeight > clientDetails.weight ? 
+                          `Gain ${((clientDetails.goals.targetWeight - clientDetails.weight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week` : 
+                          `Lose ${((clientDetails.weight - clientDetails.goals.targetWeight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week`) : 
+                        'Set timeframe to see weekly progress'}
+                    </Text>
                   </View>
                   <View className="my-3 h-px bg-gray-700" />
                   <View>
@@ -403,6 +409,7 @@ const ProfileScreen = ({ navigation }: any) => {
           onSubmit={handleGoalsSubmit}
           clientId={clientId}
           initialData={clientDetails.goals}
+          currentWeight={clientDetails.weight}
         />
       )}
     </View>

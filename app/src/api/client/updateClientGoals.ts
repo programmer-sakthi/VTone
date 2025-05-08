@@ -4,6 +4,9 @@ import { db } from "~/firebase/firebaseConfig";
 interface ClientGoals {
   targetWeight: number;
   dailyCalories: number;
+  timeframe: {
+    weeks: number;
+  };
   macros: {
     carbs: number;
     fat: number;
@@ -18,6 +21,9 @@ export const updateClientGoals = async (clientId: string, goals: ClientGoals): P
       goals: {
         targetWeight: goals.targetWeight,
         dailyCalories: goals.dailyCalories,
+        timeframe: {
+          weeks: goals.timeframe?.weeks || 0,
+        },
         macros: {
           carbs: goals.macros.carbs,
           fat: goals.macros.fat,

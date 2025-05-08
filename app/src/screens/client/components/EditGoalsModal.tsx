@@ -20,12 +20,16 @@ interface EditGoalsModalProps {
   initialData?: {
     targetWeight: number;
     dailyCalories: number;
+    timeframe?: {
+      weeks: number;
+    };
     macros: {
       carbs: number;
       fat: number;
       protein: number;
     };
   };
+  currentWeight?: number;
 }
 
 const EditGoalsModal = ({
@@ -34,12 +38,16 @@ const EditGoalsModal = ({
   onSubmit,
   clientId,
   initialData,
+  currentWeight = 0,
 }: EditGoalsModalProps) => {
   const [targetWeight, setTargetWeight] = useState(
     initialData?.targetWeight ? initialData.targetWeight.toString() : '0'
   );
   const [dailyCalories, setDailyCalories] = useState(
     initialData?.dailyCalories ? initialData.dailyCalories.toString() : '0'
+  );
+  const [weeks, setWeeks] = useState(
+    initialData?.timeframe?.weeks ? initialData.timeframe.weeks.toString() : '12'
   );
   const [carbs, setCarbs] = useState(
     initialData?.macros?.carbs ? initialData.macros.carbs.toString() : '0'
@@ -51,6 +59,19 @@ const EditGoalsModal = ({
     initialData?.macros?.protein ? initialData.macros.protein.toString() : '0'
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Calculate weekly weight change
+  const calculateWeeklyChange = () => {
+    const targetWeightNum = parseFloat(targetWeight) || 0;
+    const weeksNum = parseInt(weeks) || 1;
+    const weightDiff = targetWeightNum - currentWeight;
+    
+    if (weeksNum <= 0 || weightDiff === 0) return 0;
+    
+    return weightDiff / weeksNum;
+  };
+  
+  const weeklyChange = calculateWeeklyChange();
 
   const handleSubmit = async () => {
     try {
@@ -58,6 +79,9 @@ const EditGoalsModal = ({
       await updateClientGoals(clientId, {
         targetWeight: parseFloat(targetWeight) || 0,
         dailyCalories: parseInt(dailyCalories) || 0,
+        timeframe: {
+          weeks: parseInt(weeks) || 12,
+        },
         macros: {
           carbs: parseInt(carbs) || 0,
           fat: parseInt(fat) || 0,
@@ -98,6 +122,25 @@ const EditGoalsModal = ({
                   placeholder="Enter target weight"
                   placeholderTextColor="#666"
                 />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Timeframe (weeks)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={weeks}
+                  onChangeText={setWeeks}
+                  keyboardType="numeric"
+                  placeholder="Enter number of weeks"
+                  placeholderTextColor="#666"
+                />
+                {weeklyChange !== 0 && (
+                  <Text style={styles.weeklyChangeText}>
+                    {weeklyChange > 0 
+                      ? `Gain ${Math.abs(weeklyChange).toFixed(2)} kg per week` 
+                      : `Lose ${Math.abs(weeklyChange).toFixed(2)} kg per week`}
+                  </Text>
+                )}
               </View>
 
               <View style={styles.inputGroup}>
@@ -217,6 +260,12 @@ const styles = StyleSheet.create({
     padding: 12,
     color: 'white',
     fontSize: 16,
+  },
+  weeklyChangeText: {
+    fontSize: 14,
+    color: '#71FD55',
+    marginTop: 5,
+    fontStyle: 'italic',
   },
   sectionTitle: {
     fontSize: 18,
