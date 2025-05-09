@@ -12,6 +12,8 @@ import WorkoutPlan from '~/screens/client/pages/WorkoutPlan';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
 import TrainerHome from '~/screens/trainer/pages/TrainerHome';
 import { ActivityIndicator, View } from 'react-native';
+import TrainerDietPlan from '~/screens/trainer/pages/TrainerDietPlan';
+import TrainerDietTabNavigation from './TrainerDietTabNavigation';
 
 // Define the Client interface
 interface Client {
@@ -101,13 +103,11 @@ const TrainerStack = () => {
       <Stack.Navigator
         initialRouteName="TrainerHome"
         screenOptions={({ route }) => ({
-          header:
-            route.name !== 'EditPlanScreen' ? undefined : () => <CustomHeader title={route.name} />,
-          headerShown: route.name === 'EditPlanScreen',
+          header:() => <CustomHeader title={route.name} />,
         })}>
-        <Stack.Screen name="TrainerHome" component={TrainerHome} />
+        <Stack.Screen name="TrainerHome" component={TrainerHome} options={{ headerShown: false }} />
         <Stack.Screen name="WorkoutPlan" component={WorkoutPlan} />
-        <Stack.Screen name="DietPlan" component={DietPlan} />
+        <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
         <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
