@@ -33,7 +33,7 @@ const fetchTrainerDetails = async (trainerId: string): Promise<TrainerDetails | 
       phone: data.phone,
       rating: data.rating,
       activeClients: data.activeClients,
-      profilePicture: data.profilePicture || "https://via.placeholder.com/150"
+      profilePicture: data.profilePicture || `https://randomuser.me/api/portraits/men/${Math.floor(Math.random() * 10)}.jpg`
     };
 
     return trainerDetails;

@@ -34,7 +34,7 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
         phone: data.phone,
         trainer: data.trainer.path, // Convert the trainer reference to a string path
         weight: data.weight,
-        profilePicture: data.profilePicture || "https://via.placeholder.com/150", // Use placeholder if no profile picture
+        profilePicture: data.profilePicture || `https://randomuser.me/api/portraits/men/${Math.floor(Math.random() * 10)}.jpg`, // Use placeholder if no profile picture
       };
     });
 
