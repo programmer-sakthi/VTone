@@ -21,11 +21,11 @@ const TrainerDietPlan = ({ navigation }: any) => {
         {[1, 2, 3].map((item) => (
           <Pressable
             className="relative mt-6 px-6"
-            onPress={() => navigation.navigate('DietPlan')}
+            onPress={() => navigation.navigate('Diet Plan')}
             key={item}>
             <Image
               source={{
-                uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
+                uri: 'https://img.freepik.com/free-photo/top-view-table-full-food_23-2149209253.jpg?semt=ais_hybrid&w=740',
               }}
               className="h-80 w-full rounded-3xl"
             />
@@ -36,7 +36,7 @@ const TrainerDietPlan = ({ navigation }: any) => {
               className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
             />
             <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-              Diet Plan - 2
+              Diet Plan - {item}
             </Text>
           </Pressable>
         ))}
