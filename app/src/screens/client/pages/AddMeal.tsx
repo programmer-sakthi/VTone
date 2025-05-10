@@ -36,7 +36,7 @@ export default function AddMealScreen({ navigation }: any) {
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const [selectedFood, setSelectedFood] = useState<string>('');
+  const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [selectedQuantity, setSelectedQuantity] = useState<string>('');
 
   const searchFoods = async (query: string) => {
@@ -140,7 +140,7 @@ export default function AddMealScreen({ navigation }: any) {
                       className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]"
                       onPress={() => {
                         setIsModalVisible(true);
-                        setSelectedFood(item.food_name);
+                        setSelectedFood(item);
                       }}>
                       <Text className="text-2xl text-white">+</Text>
                     </TouchableOpacity>
@@ -164,7 +164,7 @@ export default function AddMealScreen({ navigation }: any) {
                           className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]"
                           onPress={() => {
                             setIsModalVisible(true);
-                            setSelectedFood(item.food_name);
+                            setSelectedFood(item);
                           }}>
                           <Text className="text-2xl text-white">+</Text>
                         </TouchableOpacity>
@@ -177,7 +177,13 @@ export default function AddMealScreen({ navigation }: any) {
           </>
         )}
       </ScrollView>
-      {isModalVisible && <AddMealPopup onClose={() => setIsModalVisible(false)} onAdd={onAdd} />}
+      {isModalVisible && (
+        <AddMealPopup
+          onClose={() => setIsModalVisible(false)}
+          onAdd={onAdd}
+          selectedFood={selectedFood}
+        />
+      )}
     </View>
   );
 }
