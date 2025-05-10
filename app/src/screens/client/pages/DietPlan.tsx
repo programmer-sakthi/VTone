@@ -1,36 +1,42 @@
 // App.js
 import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
+import { getMeals } from '~/api/client/meals';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
 import DietMacroProgress from '../components/DietMacroProgress';
 
+interface MealItem {
+  food_name: string;
+  quantity: number;
+  unit: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  food_description?: string;
+  food_id?: string;
+  food_type?: string;
+  food_url?: string;
+}
+
+interface MealData {
+  [key: string]: MealItem[];
+}
+
+interface Totals {
+  calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
+}
+
 export default function DietPlan({ navigation }: any) {
-  const [food, setFood] = useState([
-    {
-      name: 'Breakfast',
-      items: [
-        { name: 'Chicken Brest', quantity: 100, measurement: 'g', calories: 100 },
-        { name: 'Eggs', quantity: 2, measurement: 'unit', calories: 100 },
-      ],
-    },
-
-    {
-      name: 'Lunch',
-      items: [
-        { name: 'Chicken Brest', quantity: 100, measurement: 'g', calories: 100 },
-        { name: 'Eggs', quantity: 2, measurement: 'unit', calories: 100 },
-      ],
-    },
-    {
-      name: 'Dinner',
-      items: [],
-    },
-  ]);
-
+  const [meals, setMeals] = useState<MealData>({});
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [goals, setGoals] = useState({
     dailyCalories: 0,
@@ -41,67 +47,111 @@ export default function DietPlan({ navigation }: any) {
     },
   });
   const [hasGoals, setHasGoals] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [totals, setTotals] = useState<Totals>({
+    calories: 0,
+    carbs: 0,
+    protein: 0,
+    fat: 0,
+  });
 
-  useEffect(() => {
-    const fetchGoals = async () => {
-      try {
-        const userId = await AsyncStorage.getItem('userId');
-        if (userId) {
-          const clientDetails = await fetchClientDetails(userId);
-          if (clientDetails) {
-            if (
-              clientDetails.goals?.dailyCalories &&
-              clientDetails.goals?.macros?.carbs &&
-              clientDetails.goals?.macros?.fat &&
-              clientDetails.goals?.macros?.protein
-            ) {
-              setGoals({
-                dailyCalories: clientDetails.goals.dailyCalories,
-                macros: clientDetails.goals.macros,
-              });
-              setHasGoals(true);
-            } else {
-              setHasGoals(false);
-              Alert.alert(
-                'Goals Not Set',
-                'Please complete your profile and set your diet goals to track your progress.',
-                [
-                  {
-                    text: 'Go to Profile',
-                    onPress: () => navigation.navigate('ClientProfile'),
-                  },
-                  {
-                    text: 'Later',
-                    style: 'cancel',
-                  },
-                ]
-              );
-            }
-          }
+  const fetchData = async () => {
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return;
+
+      // Fetch client goals
+      const clientDetails = await fetchClientDetails(userId);
+      if (clientDetails) {
+        if (
+          clientDetails.goals?.dailyCalories &&
+          clientDetails.goals?.macros?.carbs &&
+          clientDetails.goals?.macros?.fat &&
+          clientDetails.goals?.macros?.protein
+        ) {
+          setGoals({
+            dailyCalories: clientDetails.goals.dailyCalories,
+            macros: clientDetails.goals.macros,
+          });
+          setHasGoals(true);
+        } else {
+          setHasGoals(false);
+          Alert.alert(
+            'Goals Not Set',
+            'Please complete your profile and set your diet goals to track your progress.',
+            [
+              {
+                text: 'Go to Profile',
+                onPress: () => navigation.navigate('ClientProfile'),
+              },
+              {
+                text: 'Later',
+                style: 'cancel',
+              },
+            ]
+          );
         }
-      } catch (error) {
-        console.error('Error fetching client goals:', error);
       }
-    };
 
-    fetchGoals();
-  }, []);
-
-  const addExtraMeal = (name: string) => {
-    setFood((prevFood) => [
-      ...prevFood,
-      {
-        name: name,
-        items: [],
-      },
-    ]);
-    setIsModalVisible(false);
+      // Fetch today's meals
+      const today = new Date().toISOString().split('T')[0];
+      const mealsData = await getMeals(userId, today);
+      if (mealsData) {
+        console.log('Fetched meals data:', mealsData); // Debug log
+        setMeals(mealsData);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Calculate total calories from food items
-  const totalCalories = food.reduce((total, meal) => {
-    return total + meal.items.reduce((mealTotal, item) => mealTotal + item.calories, 0);
-  }, 0);
+  // Use useFocusEffect to refresh data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [])
+  );
+
+  // Calculate totals whenever meals change
+  useEffect(() => {
+    const calculateTotals = () => {
+      const newTotals = Object.values(meals).reduce(
+        (totals, mealItems) => {
+          const mealTotals = mealItems.reduce(
+            (mealTotal, item) => ({
+              calories: mealTotal.calories + (item.calories || 0),
+              carbs: mealTotal.carbs + (item.carbs || 0),
+              protein: mealTotal.protein + (item.protein || 0),
+              fat: mealTotal.fat + (item.fat || 0),
+            }),
+            { calories: 0, carbs: 0, protein: 0, fat: 0 }
+          );
+
+          return {
+            calories: totals.calories + mealTotals.calories,
+            carbs: totals.carbs + mealTotals.carbs,
+            protein: totals.protein + mealTotals.protein,
+            fat: totals.fat + mealTotals.fat,
+          };
+        },
+        { calories: 0, carbs: 0, protein: 0, fat: 0 }
+      );
+
+      setTotals(newTotals);
+    };
+
+    calculateTotals();
+  }, [meals]);
+
+  const addExtraMeal = (name: string) => {
+    setMeals((prevMeals) => ({
+      ...prevMeals,
+      [name]: [],
+    }));
+    setIsModalVisible(false);
+  };
 
   if (!hasGoals) {
     return (
@@ -148,19 +198,29 @@ export default function DietPlan({ navigation }: any) {
         <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
 
         <View className="rounded-2xl bg-gray-90 p-4">
-          <DailyDietProgress currentCalories={totalCalories} targetCalories={goals.dailyCalories} />
-          <DietMacroProgress macros={goals.macros} />
+          <DailyDietProgress
+            currentCalories={totals.calories}
+            targetCalories={goals.dailyCalories}
+          />
+          <DietMacroProgress
+            macros={{
+              carbs: totals.carbs,
+              protein: totals.protein,
+              fat: totals.fat,
+            }}
+            goals={goals.macros}
+          />
         </View>
 
         <Text className="mb-2 mt-6 text-xl font-bold text-white">Add Food</Text>
 
         <View className="mb-2 flex-1 gap-2">
-          {food.map((meal) => (
-            <View key={meal.name} className="flex-1 gap-4 rounded-3xl bg-gray-90 p-4">
+          {Object.entries(meals).map(([mealName, mealItems]) => (
+            <View key={mealName} className="flex-1 gap-4 rounded-3xl bg-gray-90 p-4">
               <TouchableOpacity
                 className="mb-2 flex-row items-center justify-between py-4"
-                onPress={() => navigation.navigate('AddMeal', { name: meal.name })}>
-                <Text className="text-xl font-bold text-white">Add {meal.name}</Text>
+                onPress={() => navigation.navigate('AddMeal', { name: mealName })}>
+                <Text className="text-xl font-bold text-white">Add {mealName}</Text>
                 <FontAwesome
                   name="plus"
                   size={20}
@@ -169,18 +229,17 @@ export default function DietPlan({ navigation }: any) {
                 />
               </TouchableOpacity>
 
-              {meal.items.length > 0 ? (
-                meal.items.map((item, index) => (
+              {mealItems.length > 0 ? (
+                mealItems.map((item, index) => (
                   <View
                     key={index}
                     className="flex-row items-center justify-between border-t border-gray-700 p-2">
                     <Text className="text-lg text-white">
-                      {item.name}
+                      {item.food_name}
                       {'\n'}
-                      {item.quantity}
-                      {item.measurement}
+                      {item.quantity} {item.unit}
                     </Text>
-                    <Text className="text-sm font-bold text-gray-300">{item.calories}kcal</Text>
+                    <Text className="text-sm font-bold text-gray-300">{item.calories} kcal</Text>
                   </View>
                 ))
               ) : (

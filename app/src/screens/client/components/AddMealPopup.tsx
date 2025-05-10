@@ -1,5 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { addMeal } from '~/api/client/meals';
 
 interface FoodItem {
   food_description: string;
@@ -13,6 +15,7 @@ interface AddMealPopupProps {
   onClose: () => void;
   onAdd: (quantity: string) => void;
   selectedFood: FoodItem | null;
+  mealType: string;
 }
 
 interface NutritionInfo {
@@ -24,7 +27,7 @@ interface NutritionInfo {
   protein: number;
 }
 
-const AddMealPopup = ({ onClose, onAdd, selectedFood }: AddMealPopupProps) => {
+const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType }: AddMealPopupProps) => {
   const [quantity, setQuantity] = useState('');
   const [calculatedValues, setCalculatedValues] = useState({
     calories: 0,
@@ -33,6 +36,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood }: AddMealPopupProps) => {
     protein: 0,
   });
   const [unitInfo, setUnitInfo] = useState<NutritionInfo | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Generic extraction: any unit after the number in 'Per X unit'
   const extractNutritionValues = (description: string): NutritionInfo | null => {
@@ -78,11 +82,38 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood }: AddMealPopupProps) => {
     }
   }, [quantity, unitInfo]);
 
-  const handleSave = () => {
-    if (quantity.trim() !== '') {
+  const handleSave = async () => {
+    if (quantity.trim() === '' || !selectedFood || !unitInfo) return;
+
+    try {
+      setIsSaving(true);
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) throw new Error('User ID not found');
+
+      const mealData = {
+        food_name: selectedFood.food_name,
+        quantity: parseFloat(quantity),
+        unit: unitInfo.baseUnit,
+        calories: Math.round(calculatedValues.calories),
+        protein: Math.round(calculatedValues.protein * 10) / 10,
+        carbs: Math.round(calculatedValues.carbs * 10) / 10,
+        fat: Math.round(calculatedValues.fat * 10) / 10,
+        food_description: selectedFood.food_description,
+        food_id: selectedFood.food_id,
+        food_type: selectedFood.food_type,
+        food_url: selectedFood.food_url,
+      };
+
+      console.log('Saving meal data:', mealData); // Debug log
+      await addMeal(userId, mealType, mealData);
       onAdd(quantity);
+      onClose();
+    } catch (error) {
+      console.error('Error saving meal:', error);
+      // You might want to show an error message to the user here
+    } finally {
+      setIsSaving(false);
     }
-    onClose();
   };
 
   const getUnitLabel = () => {
@@ -135,8 +166,11 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood }: AddMealPopupProps) => {
 
         <TouchableOpacity
           className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
-          onPress={handleSave}>
-          <Text className="text-base text-xl font-semibold text-white">Save Meal</Text>
+          onPress={handleSave}
+          disabled={isSaving}>
+          <Text className="text-base text-xl font-semibold text-white">
+            {isSaving ? 'Saving...' : 'Save Meal'}
+          </Text>
         </TouchableOpacity>
       </View>
     </Pressable>

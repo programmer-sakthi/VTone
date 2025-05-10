@@ -9,13 +9,14 @@ interface Macro {
 
 interface DietMacroProgressProps {
   macros: Macro;
+  goals: Macro;
 }
 
-const DietMacroProgress: React.FC<DietMacroProgressProps> = ({ macros }) => {
+const DietMacroProgress: React.FC<DietMacroProgressProps> = ({ macros, goals }) => {
   const macroData = [
-    { label: 'CARBS', value: 0, goal: macros.carbs, color: '#22c55e' },
-    { label: 'PROTEIN', value: 0, goal: macros.protein, color: '#a855f7' },
-    { label: 'FAT', value: 0, goal: macros.fat, color: '#eab308' },
+    { label: 'CARBS', value: macros.carbs, goal: goals.carbs, color: '#22c55e' },
+    { label: 'PROTEIN', value: macros.protein, goal: goals.protein, color: '#a855f7' },
+    { label: 'FAT', value: macros.fat, goal: goals.fat, color: '#eab308' },
   ];
 
   const CIRCLE_RADIUS = 40;

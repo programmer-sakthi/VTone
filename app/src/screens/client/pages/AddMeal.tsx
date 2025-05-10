@@ -182,6 +182,7 @@ export default function AddMealScreen({ navigation }: any) {
           onClose={() => setIsModalVisible(false)}
           onAdd={onAdd}
           selectedFood={selectedFood}
+          mealType={name}
         />
       )}
     </View>
