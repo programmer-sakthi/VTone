@@ -3,62 +3,34 @@ import {
   Text,
   Image,
   ScrollView,
-  Dimensions,
   Pressable,
   TouchableOpacity,
   SafeAreaView,
   FlatList,
 } from 'react-native';
-import { AntDesign, Entypo, Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import textStyle from '~/components/textStyle';
-import { AuthContext } from '~/context/AuthContext';
-import { useContext } from 'react';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import Colors from '~/constants/colors';
-
-const trainers = [
-  {
-    id: 1,
-    name: 'Pramoth',
-    rating: 4.5,
-    clients: 8,
-    image: 'https://randomuser.me/api/portraits/men/1.jpg',
-  },
-  {
-    id: 2,
-    name: 'Pramoth',
-    rating: 4.5,
-    clients: 8,
-    image: 'https://randomuser.me/api/portraits/men/1.jpg',
-  },
-  {
-    id: 3,
-    name: 'Raj',
-    rating: 4.5,
-    clients: 8,
-    image: 'https://randomuser.me/api/portraits/men/1.jpg',
-  },
-  {
-    id: 4,
-    name: 'Raj',
-    rating: 4.5,
-    clients: 8,
-    image: 'https://randomuser.me/api/portraits/men/1.jpg',
-  },
-  {
-    id: 5,
-    name: 'Raj',
-    rating: 4.5,
-    clients: 8,
-    image: 'https://randomuser.me/api/portraits/men/1.jpg',
-  },
-];
+import { AuthContext } from '~/context/AuthContext';
+import moment from 'moment';
 
 export default function TrainerHome({ navigation }: any) {
   const { logout } = useContext(AuthContext);
-  // const todayDate = useMemo(() => moment().format('DD-MM-YYYY'), []);
+  const { clients, trainerDetails } = useContext(TrainerContext);
+  const todayDate = useMemo(() => moment().format('MMM DD, YYYY'), []);
+
+  const [attendance, setAttendance] = useState(0);
+
+  useEffect(() => {
+    const presentCount = clients.filter((client) => client?.isPresent).length;
+    setAttendance(presentCount);
+  }, [clients]);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
-      <View style={{ height: 150, backgroundColor: Colors.background, justifyContent: 'center' }}>
+    <SafeAreaView className="bg-black flex-1">
+      <View className="flex flex-col h-56">
         <View
           className="flex-1 flex-col p-4 pt-12"
           style={{
@@ -67,100 +39,99 @@ export default function TrainerHome({ navigation }: any) {
             borderBottomRightRadius: 24,
           }}>
           <View className="flex-row items-center justify-between">
-            <Text style={textStyle(14, '400', Colors.whiteShade)}>Jan 12, 2025</Text>
-            <View style={{ flexDirection: 'row', gap: 5 }}>
+            <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity
-                onPress={() => console.log('Menu pressed')}
-                style={{ padding: 5, backgroundColor: '#111214', borderRadius: 10 }}>
-                <Ionicons
-                  name="notifications-outline"
-                  size={24}
-                  color={Colors.whiteShade}
-                  onPress={logout}
-                />
+                className='h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]'>
+                <Ionicons name="notifications-outline" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => console.log('Menu pressed')}
-                style={{ padding: 5, backgroundColor: '#111214', borderRadius: 10 }}>
-                <Ionicons
-                  name="ellipsis-vertical"
-                  size={24}
-                  color={Colors.whiteShade}
-                  onPress={logout}
-                />
+                onPress={logout}
+                className='h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]'>
+                <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
             </View>
           </View>
 
-          <View className="mt-4 flex-row items-center">
+          <View className="mt-4 flex-row items-center gap-4">
             <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('TrainerProfile');
-              }}>
+              onPress={() => navigation.navigate('TrainerProfile', { trainerId : trainerDetails?.trainerId })}>
               <Image
-                source={{ uri: 'https://api.samplefaces.com/face?width=150&n=1' }}
-                style={{ width: 40, height: 40, borderRadius: 10, marginRight: 8 }}
+                source={{
+                  uri: trainerDetails?.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
+                }}
+                className="h-24 w-24 rounded-3xl"
               />
             </TouchableOpacity>
             <View>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Hello, Adam</Text>
-              <Text style={textStyle(14, '200', Colors.whiteShade)}>34 Clients 12 Trainers</Text>
+              <Text className="text-5xl font-bold text-white">
+                Hello, {trainerDetails?.trainerName || 'Trainer'}
+              </Text>
+              {/* <Text style={textStyle(14, '200', Colors.whiteShade)}>
+                {clients.length} Clients | Rating: {trainerDetails?.rating?.toFixed(1) || 'N/A'}
+              </Text> */}
+              <Text className='text-lg font-bold text-gray-400'>{clients.length} Clients Assigned</Text>
             </View>
           </View>
         </View>
       </View>
+
       <ScrollView className="mt-5 h-full flex-1 bg-black px-5">
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
-        <View className="mt-3 flex-row justify-between ">
-          <View
-            className="w-1/3 items-start rounded-xl  p-3"
-            style={{ backgroundColor: Colors.darkbackground }}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>14</Text>
-            <Text style={textStyle(14, '300', Colors.whiteShade)}>Workout Plan</Text>
-          </View>
-          <View
-            className="ml-2 w-1/3 items-start rounded-xl p-3"
-            style={{ backgroundColor: Colors.darkbackground }}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>20</Text>
-            <Text style={textStyle(14, '300', Colors.whiteShade)}>Diet Plan</Text>
-          </View>
+        <View className="mt-3 flex-row justify-between">
+          <Pressable
+            className="w-2/5 items-start rounded-3xl p-5"
+            style={{ backgroundColor: Colors.darkbackground }}
+            onPress={() => navigation.navigate('WorkoutPlan')}>
+            <Text style={textStyle(30, '700', Colors.whiteShade)}>14</Text>
+            <Text style={textStyle(16, '500', Colors.whiteShade)}>Workout Plan</Text>
+          </Pressable>
+          <Pressable
+            className="w-2/5 items-start rounded-3xl p-5"
+            style={{ backgroundColor: Colors.darkbackground }}
+            onPress={() => navigation.navigate('Diet Plan')}>
+            <Text style={textStyle(30, '700', Colors.whiteShade)}>20</Text>
+            <Text style={textStyle(16, '500', Colors.whiteShade)}>Diet Plan</Text>
+          </Pressable>
         </View>
-        <Text style={textStyle(16, '600', Colors.whiteShade)} className="mt-5">
-          Clients
-        </Text>
-        <FlatList
-          className="w-full flex-1 gap-2 "
-          data={trainers}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
+
+        <View className="mt-5 flex-row flex-wrap justify-between">
+          <Text style={textStyle(16, '600', Colors.whiteShade)}>Clients</Text>
+          <Text className="mt-1 text-gray-400">
+            {attendance} / {clients.length} Clients came today
+          </Text>
+
+          {clients.map((item, index) => (
             <Pressable
+              key={item.id}
               className="mt-5 w-full flex-row items-center justify-between rounded-2xl bg-[#24262BB2] p-4"
-              onPress={() => {
-                navigation.navigate('ClientProfile', { isTrainer: true });
-              }}>
-              <View className="flex-row items-center gap-4">
-                <View className="mr-3 h-24 w-24 rounded-xl bg-gray-300">
-                  <Image source={{ uri: item.image }} className="h-full w-full rounded-xl" />
+              onPress={() => {navigation.navigate('ClientProfile', { clientId: item.id });}}
+              >
+              <View className="mr-3 h-20 w-20 overflow-hidden rounded-2xl bg-gray-300">
+                <Image
+                  source={{ uri: item.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg' }}
+                  className="h-full w-full"
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-lg font-bold text-white">{item.name}</Text>
+                <View className="mt-1 flex-row items-center">
+                  <Ionicons name="call" size={14} color="#71FD55" />
+                  <Text className="ml-2 text-sm text-gray-300">{item.phone || 'N/A'}</Text>
                 </View>
-                <View className="flex-1">
-                  <Text className="text-xl font-bold text-white">{item.name}</Text>
-                  <View className="flex-row items-center">
-                    <View className="mr-2 flex-row items-center">
-                      <AntDesign name="star" size={16} color="#71FD55" />
-                      <Text className="ml-2 text-lg font-bold text-gray-400">{item.rating}</Text>
-                    </View>
-                    <View className="flex-row items-center">
-                      <Entypo name="user" size={14} color="blue" />
-                      <Text className="ml-2 text-lg font-bold text-gray-400">
-                        {item.clients} Active Clients
-                      </Text>
-                    </View>
-                  </View>
+                <View className="mt-1 flex-row items-center">
+                  <Ionicons name="calendar-outline" size={14} color="#00F0FF" />
+                  <Text className="ml-2 text-sm text-gray-300">
+                    {item.isPresent ? 'Present' : 'Absent'}
+                  </Text>
                 </View>
               </View>
+              <View className="rounded-xl bg-[#111214] p-2">
+                <Ionicons name="chevron-forward" size={20} color={Colors.whiteShade} />
+              </View>
             </Pressable>
-          )}
-        />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

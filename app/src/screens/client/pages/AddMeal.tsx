@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AddMealPopup from '../components/AddMealPopup';
 
 const categories = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
@@ -34,6 +35,9 @@ export default function AddMealScreen({ navigation }: any) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [selectedFood, setSelectedFood] = useState<string>('');
+  const [selectedQuantity, setSelectedQuantity] = useState<string>('');
 
   const searchFoods = async (query: string) => {
     if (!query.trim()) {
@@ -66,6 +70,12 @@ export default function AddMealScreen({ navigation }: any) {
   const extractCalories = (description: string) => {
     const match = description.match(/Calories: (\d+)kcal/);
     return match ? parseInt(match[1]) : 0;
+  };
+
+  const onAdd = (quantity: string) => {
+    setSelectedQuantity(quantity);
+    // Here you can add logic to save the food with quantity
+    console.log('Adding food:', selectedFood, 'with quantity:', quantity);
   };
 
   return (
@@ -116,7 +126,7 @@ export default function AddMealScreen({ navigation }: any) {
             {searchResults.length > 0 && (
               <>
                 <Text className="mb-2 text-xl font-semibold text-white">Best Matches</Text>
-                {searchResults.slice(0, 2).map((item, index) => (
+                {searchResults.slice(0, 2).map((item) => (
                   <View
                     key={item.food_id}
                     className="mb-3 flex-row items-center justify-between rounded-xl bg-[#2f2f35] px-4 py-4">
@@ -126,7 +136,12 @@ export default function AddMealScreen({ navigation }: any) {
                         {item.food_description}
                       </Text>
                     </View>
-                    <TouchableOpacity className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]">
+                    <TouchableOpacity
+                      className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]"
+                      onPress={() => {
+                        setIsModalVisible(true);
+                        setSelectedFood(item.food_name);
+                      }}>
                       <Text className="text-2xl text-white">+</Text>
                     </TouchableOpacity>
                   </View>
@@ -145,7 +160,12 @@ export default function AddMealScreen({ navigation }: any) {
                             {item.food_description}
                           </Text>
                         </View>
-                        <TouchableOpacity className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]">
+                        <TouchableOpacity
+                          className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]"
+                          onPress={() => {
+                            setIsModalVisible(true);
+                            setSelectedFood(item.food_name);
+                          }}>
                           <Text className="text-2xl text-white">+</Text>
                         </TouchableOpacity>
                       </View>
@@ -157,6 +177,7 @@ export default function AddMealScreen({ navigation }: any) {
           </>
         )}
       </ScrollView>
+      {isModalVisible && <AddMealPopup onClose={() => setIsModalVisible(false)} onAdd={onAdd} />}
     </View>
   );
 }
