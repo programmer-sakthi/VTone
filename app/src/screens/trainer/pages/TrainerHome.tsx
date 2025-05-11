@@ -42,7 +42,8 @@ export default function TrainerHome({ navigation }: any) {
             <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity
-                className='h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]'>
+                className='h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]'
+                onPress={() => navigation.navigate('Notification')}>
                 <Ionicons name="notifications-outline" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
               <TouchableOpacity

@@ -13,6 +13,8 @@ import { ActivityIndicator, View } from 'react-native';
 import TrainerDietTabNavigation from './TrainerDietTabNavigation';
 import TrainerWorkoutTabNavigation from './TrainerWorkoutTabNavigation';
 import AddExerceses from '~/screens/trainer/pages/AddExerceses';
+import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
+import NotificationScreen from '~/screens/trainer/pages/Notification';
 
 // Define the Client interface
 interface Client {
@@ -111,6 +113,11 @@ const TrainerStack = () => {
         <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{exerciseData : null }} />
+        <Stack.Screen
+          name="CreateWorkout"
+          component={CreateWorkout}
+        />
+        <Stack.Screen name="Notification" component={NotificationScreen} />
         <Stack.Screen
           name="TrainerProfile"
           component={TrainerProfile}

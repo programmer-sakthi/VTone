@@ -133,7 +133,8 @@ const AddExercises = ({ navigation }: any) => {
               onChange={onChange}
             />
           ))}
-        <TouchableOpacity className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500">
+        <TouchableOpacity className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
+          onPress={() => navigation.navigate('CreateWorkout')}>
           <Text className="text-xl font-bold text-white">Create new Exercise</Text>
         </TouchableOpacity>
         <TouchableOpacity className="mt-4 mb-10 h-14 items-center justify-center rounded-xl bg-red-500">
