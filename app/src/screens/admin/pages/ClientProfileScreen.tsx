@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient'; // Updated to Expo's linear gradient
+import { LinearGradient } from 'expo-linear-gradient'; 
 
 import textStyle from '~/components/textStyle';
 import ProgressChart from '~/components/weightProgressChart';
