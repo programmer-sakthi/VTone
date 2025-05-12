@@ -1,9 +1,11 @@
 import { AntDesign, Entypo, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Dimensions,
   Image,
   Linking,
@@ -15,6 +17,7 @@ import {
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
 import { fetchTrainerByClientId } from '~/api/client/fetchTrainerByClientId';
 import { updateClientDetails } from '~/api/client/updateClientDetails';
+import { updateClientProfilePicture } from '~/api/client/updateClientProfilePicture';
 import ClientDetailsModal from '../components/ClientDetailsModal';
 import EditClientDetailsModal from '../components/EditClientDetailsModal';
 import EditGoalsModal from '../components/EditGoalsModal';
@@ -37,6 +40,7 @@ interface ClientDetails {
   gender: string;
   weight: number;
   height: number;
+  profileImage?: string | undefined;
   goals: {
     targetWeight: number;
     dailyCalories: number;
@@ -62,6 +66,8 @@ const ProfileScreen = ({ navigation }: any) => {
   const [isEditGoalsModalVisible, setIsEditGoalsModalVisible] = React.useState(false);
   const [clientId, setClientId] = React.useState<string>('');
   const [goalsSectionEnabled, setGoalsSectionEnabled] = React.useState(true);
+  const [profileImage, setProfileImage] = React.useState<string | null>(null);
+  const [isUploading, setIsUploading] = React.useState(false);
 
   const fetchData = async () => {
     try {
@@ -83,6 +89,8 @@ const ProfileScreen = ({ navigation }: any) => {
       if (clientData && (!clientData.gender || !clientData.weight || !clientData.height)) {
         setIsDetailsModalVisible(true);
       }
+
+      setProfileImage(clientData?.profileImage);
     } catch (e) {
       console.error('Error fetching data:', e);
     } finally {
@@ -96,7 +104,6 @@ const ProfileScreen = ({ navigation }: any) => {
   }, []);
 
   const handleRatingSubmit = async (rating: number) => {
-    // Refresh trainer details after rating
     await fetchData();
   };
 
@@ -134,6 +141,58 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const handleGoalsSubmit = async () => {
     await fetchData(); // Refresh data after update
+  };
+
+  const handleProfilePictureEdit = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission Denied',
+          'Please allow access to your photo library to change profile picture.'
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0].uri) {
+        setIsUploading(true);
+        try {
+          // Upload image to Cloudinary
+          const imageUrl = await updateClientProfilePicture(result.assets[0].uri);
+          setProfileImage(imageUrl);
+
+          // Update client details with new profile picture URL
+          const id = await AsyncStorage.getItem('userId');
+          if (id) {
+            const currentClientData = await fetchClientDetails(id);
+            if (currentClientData) {
+              await updateClientDetails(clientId, {
+                gender: currentClientData.gender,
+                weight: currentClientData.weight,
+                height: currentClientData.height,
+                profileImage: imageUrl,
+              });
+              await fetchData(); // Refresh data to show updated profile picture
+            }
+          }
+        } catch (error) {
+          console.error('Error uploading profile picture:', error);
+          Alert.alert('Error', 'Failed to upload profile picture. Please try again.');
+        } finally {
+          setIsUploading(false);
+        }
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Error', 'Failed to pick image. Please try again.');
+    }
   };
 
   if (clientLoading) {
@@ -176,21 +235,31 @@ const ProfileScreen = ({ navigation }: any) => {
                 bottom: -48,
               }}>
               <Image
-                source={{
-                  uri: 'https://i0.wp.com/goldsgym.in/wp-content/uploads/2023/12/compress-strong-man-training-gym-min-scaled.jpg?fit=2560%2C1707&ssl=1',
-                }}
+                source={
+                  profileImage
+                    ? { uri: profileImage }
+                    : {
+                        uri: 'https://i0.wp.com/goldsgym.in/wp-content/uploads/2023/12/compress-strong-man-training-gym-min-scaled.jpg?fit=2560%2C1707&ssl=1',
+                      }
+                }
                 className="h-full w-full"
                 resizeMode="cover"
               />
+              {isUploading && (
+                <View className="absolute inset-0 items-center justify-center bg-black/50">
+                  <ActivityIndicator size="large" color="#FD5555" />
+                </View>
+              )}
             </View>
 
-            <View
+            <TouchableOpacity
               className="absolute -bottom-10 left-1/2 h-10 w-10 items-center justify-center rounded-md bg-gray-400/60"
               style={{
                 transform: [{ translateX: -20 }, { translateY: 20 }],
-              }}>
+              }}
+              onPress={handleProfilePictureEdit}>
               <MaterialIcons name="mode-edit-outline" size={20} color="white" />
-            </View>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -245,11 +314,11 @@ const ProfileScreen = ({ navigation }: any) => {
                       {clientDetails?.goals.targetWeight || 0} kg
                     </Text>
                     <Text className="text-lg text-[#767676]">
-                      {clientDetails?.goals.timeframe?.weeks ? 
-                        (clientDetails.goals.targetWeight > clientDetails.weight ? 
-                          `Gain ${((clientDetails.goals.targetWeight - clientDetails.weight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week` : 
-                          `Lose ${((clientDetails.weight - clientDetails.goals.targetWeight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week`) : 
-                        'Set timeframe to see weekly progress'}
+                      {clientDetails?.goals.timeframe?.weeks
+                        ? clientDetails.goals.targetWeight > clientDetails.weight
+                          ? `Gain ${((clientDetails.goals.targetWeight - clientDetails.weight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week`
+                          : `Lose ${((clientDetails.weight - clientDetails.goals.targetWeight) / clientDetails.goals.timeframe.weeks).toFixed(2)} kg per week`
+                        : 'Set timeframe to see weekly progress'}
                     </Text>
                   </View>
                   <View className="my-3 h-px bg-gray-700" />
@@ -272,7 +341,7 @@ const ProfileScreen = ({ navigation }: any) => {
                     Click on "Edit Goals" to set your fitness goals
                   </Text>
                   <TouchableOpacity
-                    className="mt-4 items-center rounded-xl bg-red-500 py-3 px-6"
+                    className="mt-4 items-center rounded-xl bg-red-500 px-6 py-3"
                     onPress={() => setIsEditGoalsModalVisible(true)}>
                     <Text className="text-lg font-semibold text-white">Set Goals</Text>
                   </TouchableOpacity>

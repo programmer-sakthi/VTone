@@ -8,6 +8,7 @@ interface ClientDetails {
   gender: string;
   weight: number;
   height: number;
+  profileImage?: string;
   goals: {
     targetWeight: number;
     dailyCalories: number;
@@ -40,6 +41,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       gender: data.gender || "",
       weight: data.weight || 0,
       height: data.height || 0,
+      profileImage: data.profileImage || "",
       goals: {
         targetWeight: data.goals?.targetWeight || 0,
         dailyCalories: data.goals?.dailyCalories || 0,

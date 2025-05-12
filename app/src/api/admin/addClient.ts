@@ -8,12 +8,13 @@ interface UserData {
   password: string;
   email: string;
   phone: string;
+  joiningDate?: string
 }
 
 const handleAddClient = async (clientData: UserData): Promise<void> => {
   try {
     const clientRef = doc(db, "Clients", clientData.id); // Use clientId as document ID
-    await setDoc(clientRef, clientData);
+    await setDoc(clientRef, {...clientData,profileImage:"https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png"});
   } catch (error) {
     console.error("Error adding client:", error);
     throw error;
@@ -29,3 +30,4 @@ const handleAddClient = async (clientData: UserData): Promise<void> => {
 };
 
 export { handleAddClient };
+

@@ -5,6 +5,7 @@ interface UpdateClientDetails {
   gender: string;
   weight: number;
   height: number;
+  profileImage?: string;
 }
 
 export const updateClientDetails = async (clientId: string, details: UpdateClientDetails): Promise<void> => {
@@ -14,6 +15,7 @@ export const updateClientDetails = async (clientId: string, details: UpdateClien
       gender: details.gender,
       weight: details.weight,
       height: details.height,
+      ...(details.profileImage && { profileImage: details.profileImage }),
     });
   } catch (error) {
     console.error("Error updating client details:", error);
