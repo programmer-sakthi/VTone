@@ -3,6 +3,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
+import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
 import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
@@ -38,20 +39,32 @@ interface TrainerDetails {
   rating: number;
   activeClients: number;
   profilePicture: string;
-
 }
 
-// Create a context for managing clients and trainer details
+// Define the WorkoutData interface
+interface WorkoutData {
+  workoutId: string;
+  workoutName: string;
+  description: string;
+  targetMuscles: string[];
+  workoutPicture: string;
+}
+
+// Create a context for managing clients, trainer details, and workouts
 export const TrainerContext = createContext<{
   clients: Client[];
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
   trainerDetails: TrainerDetails | null;
   setTrainerDetails: React.Dispatch<React.SetStateAction<TrainerDetails | null>>;
+  workoutData: WorkoutData[];
+  setWorkoutData: React.Dispatch<React.SetStateAction<WorkoutData[]>>;
 }>({
   clients: [],
   setClients: () => {},
   trainerDetails: null,
   setTrainerDetails: () => {},
+  workoutData: [],
+  setWorkoutData: () => {},
 });
 
 const Stack = createStackNavigator();
@@ -59,6 +72,7 @@ const Stack = createStackNavigator();
 const TrainerStack = () => {
   const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
   const [trainerDetails, setTrainerDetails] = useState<TrainerDetails | null>(null); // Trainer details state
+  const [workoutData, setWorkoutData] = useState<WorkoutData[]>([]); // Workout data state
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -81,6 +95,14 @@ const TrainerStack = () => {
         if (fetchedTrainerDetails) {
           setTrainerDetails(fetchedTrainerDetails);
         }
+
+        // Fetch all workouts
+        const fetchedWorkouts = await fetchAllExercises();
+        if (fetchedWorkouts.success) {
+          setWorkoutData(fetchedWorkouts.data || []);
+        } else {
+          console.error('Error fetching workouts:', fetchedWorkouts.message);
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -100,11 +122,11 @@ const TrainerStack = () => {
   }
 
   return (
-    <TrainerContext.Provider value={{ clients, setClients, trainerDetails, setTrainerDetails }}>
+    <TrainerContext.Provider value={{ clients, setClients, trainerDetails, setTrainerDetails, workoutData, setWorkoutData }}>
       <Stack.Navigator
         initialRouteName="TrainerHome"
         screenOptions={({ route }) => ({
-          header:() => <CustomHeader title={route.name} />,
+          header: () => <CustomHeader title={route.name} />,
         })}>
         <Stack.Screen name="TrainerHome" component={TrainerHome} options={{ headerShown: false }} />
         <Stack.Screen name="WorkoutPlan" component={TrainerWorkoutTabNavigation} />
@@ -112,11 +134,8 @@ const TrainerStack = () => {
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
         <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
-        <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{exerciseData : null }} />
-        <Stack.Screen
-          name="CreateWorkout"
-          component={CreateWorkout}
-        />
+        <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
+        <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
         <Stack.Screen name="Notification" component={NotificationScreen} />
         <Stack.Screen
           name="TrainerProfile"
