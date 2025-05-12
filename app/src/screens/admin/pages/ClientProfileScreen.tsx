@@ -102,7 +102,7 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: PlanCardProps) =
   );
 };
 
-const ClientProfileScreen = ({ navigation, route }: ClientProfileScreenProps) => {
+const ClientProfileScreen = ({ navigation, route }: any) => {
   const { isTrainer } = route.params;
   const clientData = {
     workoutPlan: {
@@ -136,7 +136,7 @@ const ClientProfileScreen = ({ navigation, route }: ClientProfileScreenProps) =>
         { date: 9, status: 'present' },
         { date: 10, status: 'absent' },
         { date: 11, status: 'absent' },
-        { date: 12, status: 'present' },
+        { date: 2, status: 'present' },
         { date: 13, status: 'present' },
         { date: 14, status: 'absent' },
         { date: 15, status: 'absent' },

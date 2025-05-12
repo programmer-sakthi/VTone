@@ -4,7 +4,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
-import ClientProfileScreen from '~/screens/admin/pages/ClientProfileScreen';
 import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
@@ -15,6 +14,7 @@ import TrainerWorkoutTabNavigation from './TrainerWorkoutTabNavigation';
 import AddExerceses from '~/screens/trainer/pages/AddExerceses';
 import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
 import NotificationScreen from '~/screens/trainer/pages/Notification';
+import ClientProfile from '~/screens/trainer/pages/ClientProfile';
 
 // Define the Client interface
 interface Client {
@@ -126,7 +126,7 @@ const TrainerStack = () => {
         />
         <Stack.Screen
           name="ClientProfile"
-          component={ClientProfileScreen}
+          component={ClientProfile}
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />
