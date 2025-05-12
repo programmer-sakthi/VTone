@@ -34,7 +34,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
     }
 
     const data = clientDoc.data();
-    return {
+    const clientData : ClientDetails = {
       id: clientDoc.id,
       name: data.name || "",
       phone: data.phone || "",
@@ -55,7 +55,9 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
         },
       },
       accessories: data.accessories || [],
-    };
+    }
+    
+    return clientData;
   } catch (error) {
     console.error("Error fetching client details:", error);
     throw error;
