@@ -21,7 +21,6 @@ const TrainerWorkoutPlan = ({ navigation }: any) => {
         {[1, 2, 3].map((item) => (
           <Pressable
             className="relative mt-6 px-6"
-            onPress={() => navigation.navigate('Diet Plan')}
             key={item}>
             <Image
               source={{
