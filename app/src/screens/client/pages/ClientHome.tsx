@@ -140,7 +140,8 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
-      <View className="mx-6 mb-10 mt-6 rounded-3xl bg-[#24262B] p-4">
+      <Pressable className="mx-6 mb-10 mt-6 rounded-3xl bg-[#24262B] p-4"
+        onPress={() => navigation.navigate('ClientProgress')}>
         <Text className="text-lg font-bold text-white">Progress</Text>
         <View className="mt-2 flex flex-row items-center justify-between">
           <Text className="text-gray-300">Weight Loss</Text>
@@ -167,7 +168,7 @@ export default function ClientHome({ navigation }: any) {
           bezier
         />
         <Text className="mt-2 text-center text-xs text-gray-400">May 2025</Text>
-      </View>
+      </Pressable>
     </ScrollView>
   );
 }

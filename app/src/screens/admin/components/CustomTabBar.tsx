@@ -25,7 +25,7 @@ export default function CustomTabBar({
                 className={`h-14 flex-1 items-center justify-center rounded-xl p-3 ${isFocused ? 'bg-gray-600' : 'bg-transparent'}`}>
                 <Text
                   className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
-                  {route.name} {type}
+                  {type != 'trainerdiet' ? `${route.name} ${type}` : `${route.name}`}
                 </Text>
               </TouchableOpacity>
             );

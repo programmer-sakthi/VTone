@@ -1,45 +1,183 @@
 // App.js
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import DietMacroProgress from '../components/DietMacroProgress';
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { fetchClientDetails } from '~/api/client/fetchClientDetails';
+import { getMeals } from '~/api/client/meals';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
+import DietMacroProgress from '../components/DietMacroProgress';
+
+interface MealItem {
+  food_name: string;
+  quantity: number;
+  unit: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  food_description?: string;
+  food_id?: string;
+  food_type?: string;
+  food_url?: string;
+}
+
+interface MealData {
+  [key: string]: MealItem[];
+}
+
+interface Totals {
+  calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
+}
 
 export default function DietPlan({ navigation }: any) {
-  const [food, setFood] = useState([
-    {
-      name: 'Breakfast',
-      items: [
-        { name: 'Chicken Brest', quantity: 100, measurement: 'g', calories: 100 },
-        { name: 'Eggs', quantity: 2, measurement: 'unit', calories: 100 },
-      ],
-    },
-
-    {
-      name: 'Lunch',
-      items: [
-        { name: 'Chicken Brest', quantity: 100, measurement: 'g', calories: 100 },
-        { name: 'Eggs', quantity: 2, measurement: 'unit', calories: 100 },
-      ],
-    },
-    {
-      name: 'Dinner',
-      items: [],
-    },
-  ]);
-
+  const [meals, setMeals] = useState<MealData>({});
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [goals, setGoals] = useState({
+    dailyCalories: 0,
+    macros: {
+      carbs: 0,
+      fat: 0,
+      protein: 0,
+    },
+  });
+  const [hasGoals, setHasGoals] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [totals, setTotals] = useState<Totals>({
+    calories: 0,
+    carbs: 0,
+    protein: 0,
+    fat: 0,
+  });
+
+  const fetchData = async () => {
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return;
+
+      // Fetch client goals
+      const clientDetails = await fetchClientDetails(userId);
+      if (clientDetails) {
+        if (
+          clientDetails.goals?.dailyCalories &&
+          clientDetails.goals?.macros?.carbs &&
+          clientDetails.goals?.macros?.fat &&
+          clientDetails.goals?.macros?.protein
+        ) {
+          setGoals({
+            dailyCalories: clientDetails.goals.dailyCalories,
+            macros: clientDetails.goals.macros,
+          });
+          setHasGoals(true);
+        } else {
+          setHasGoals(false);
+          Alert.alert(
+            'Goals Not Set',
+            'Please complete your profile and set your diet goals to track your progress.',
+            [
+              {
+                text: 'Go to Profile',
+                onPress: () => navigation.navigate('ClientProfile'),
+              },
+              {
+                text: 'Later',
+                style: 'cancel',
+              },
+            ]
+          );
+        }
+      }
+
+      // Fetch today's meals
+      const today = new Date().toISOString().split('T')[0];
+      const mealsData = await getMeals(userId, today);
+      if (mealsData) {
+        console.log('Fetched meals data:', mealsData); // Debug log
+        setMeals(mealsData);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Use useFocusEffect to refresh data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [])
+  );
+
+  // Calculate totals whenever meals change
+  useEffect(() => {
+    const calculateTotals = () => {
+      const newTotals = Object.values(meals).reduce(
+        (totals, mealItems) => {
+          const mealTotals = mealItems.reduce(
+            (mealTotal, item) => ({
+              calories: mealTotal.calories + (item.calories || 0),
+              carbs: mealTotal.carbs + (item.carbs || 0),
+              protein: mealTotal.protein + (item.protein || 0),
+              fat: mealTotal.fat + (item.fat || 0),
+            }),
+            { calories: 0, carbs: 0, protein: 0, fat: 0 }
+          );
+
+          return {
+            calories: totals.calories + mealTotals.calories,
+            carbs: totals.carbs + mealTotals.carbs,
+            protein: totals.protein + mealTotals.protein,
+            fat: totals.fat + mealTotals.fat,
+          };
+        },
+        { calories: 0, carbs: 0, protein: 0, fat: 0 }
+      );
+
+      setTotals(newTotals);
+    };
+
+    calculateTotals();
+  }, [meals]);
+
   const addExtraMeal = (name: string) => {
-    setFood((prevFood) => [
-      ...prevFood,
-      {
-        name: name,
-        items: [],
-      },
-    ]);
+    setMeals((prevMeals) => ({
+      ...prevMeals,
+      [name]: [],
+    }));
     setIsModalVisible(false);
   };
+
+  if (!hasGoals) {
+    return (
+      <ScrollView className="flex-1 bg-black">
+        <View className="mb-4 flex-1 rounded-b-3xl bg-header_bg px-4 py-12">
+          <TouchableOpacity
+            className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
+            onPress={() => navigation.goBack()}>
+            <FontAwesome name="chevron-left" size={18} color="white" />
+          </TouchableOpacity>
+          <Text className="mb-4 text-4xl font-bold text-white">Diet</Text>
+        </View>
+        <View className="flex-1 items-center justify-center px-4">
+          <Text className="mb-4 text-center text-lg text-white">
+            Please complete your profile and set your diet goals to track your progress.
+          </Text>
+          <TouchableOpacity
+            className="rounded-xl bg-red-500 px-6 py-3"
+            onPress={() => navigation.navigate('ClientProfile')}>
+            <Text className="text-center text-lg font-bold text-white">Go to Profile</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView className="flex-1 bg-black">
       <View className="mb-4 flex-1 rounded-b-3xl bg-header_bg px-4 py-12">
@@ -52,64 +190,74 @@ export default function DietPlan({ navigation }: any) {
         <Text className="mb-4 text-4xl font-bold text-white">Diet</Text>
       </View>
       <View className="mb-4 px-4">
-        <TouchableOpacity className="bg-gray-90 mb-6 flex-row items-center justify-between rounded-xl p-4 py-5">
+        <TouchableOpacity className="mb-6 flex-row items-center justify-between rounded-xl bg-gray-90 p-4 py-5">
           <Text className="text-base text-xl font-bold text-white">View Diet Plan</Text>
           <FontAwesome name="angle-right" size={24} color="white" />
         </TouchableOpacity>
 
         <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
 
-        <View className="bg-gray-90 rounded-2xl p-4">
-          <DailyDietProgress />
-          <DietMacroProgress />
+        <View className="rounded-2xl bg-gray-90 p-4">
+          <DailyDietProgress
+            currentCalories={totals.calories}
+            targetCalories={goals.dailyCalories}
+          />
+          <DietMacroProgress
+            macros={{
+              carbs: totals.carbs,
+              protein: totals.protein,
+              fat: totals.fat,
+            }}
+            goals={goals.macros}
+          />
         </View>
 
         <Text className="mb-2 mt-6 text-xl font-bold text-white">Add Food</Text>
 
         <View className="mb-2 flex-1 gap-2">
-        {food.map((meal) => (
-            <View key={meal.name} className="bg-gray-90 flex-1 gap-4 rounded-3xl p-4">
-          <TouchableOpacity className="mb-2 flex-row items-center justify-between py-4"
-                onPress={() => navigation.navigate('AddMeal', { name: meal.name })}>
-            <Text className="font-bold text-xl text-white">Add {meal.name}</Text>
+          {Object.entries(meals).map(([mealName, mealItems]) => (
+            <View key={mealName} className="flex-1 gap-4 rounded-3xl bg-gray-90 p-4">
+              <TouchableOpacity
+                className="mb-2 flex-row items-center justify-between py-4"
+                onPress={() => navigation.navigate('AddMeal', { name: mealName })}>
+                <Text className="text-xl font-bold text-white">Add {mealName}</Text>
                 <FontAwesome
                   name="plus"
                   size={20}
                   color="white"
-                  className="bg-gray-80 rounded-lg p-1.5"
+                  className="rounded-lg bg-gray-80 p-1.5"
                 />
-          </TouchableOpacity>
+              </TouchableOpacity>
 
-          {meal.items.length > 0 ? (
-            meal.items.map((item, index) => (
+              {mealItems.length > 0 ? (
+                mealItems.map((item, index) => (
                   <View
                     key={index}
                     className="flex-row items-center justify-between border-t border-gray-700 p-2">
                     <Text className="text-lg text-white">
-                  {item.name}{'\n'}
-                  {item.quantity} 
-                  {item.measurement}
-                </Text>
-                <Text className="text-sm font-bold text-gray-300">{item.calories}kcal</Text>
-              </View>
-            ))
-          ) : (
-            <Text className="text-gray-400 text-sm">No items added yet</Text>
-          )}
-        </View>
-      ))}
+                      {item.food_name}
+                      {'\n'}
+                      {item.quantity} {item.unit}
+                    </Text>
+                    <Text className="text-sm font-bold text-gray-300">{item.calories} kcal</Text>
+                  </View>
+                ))
+              ) : (
+                <Text className="text-sm text-gray-400">No items added yet</Text>
+              )}
+            </View>
+          ))}
         </View>
 
-        <TouchableOpacity className="mb-12 items-center rounded-xl border border-white py-4"
-          onPress={() => setIsModalVisible(true)}
-        >
+        <TouchableOpacity
+          className="mb-12 items-center rounded-xl border border-white py-4"
+          onPress={() => setIsModalVisible(true)}>
           <Text className="font-semibold text-white">Add Extra Meal +</Text>
         </TouchableOpacity>
       </View>
-      { isModalVisible && <AddExtraMeal
-      onClose={() => setIsModalVisible(false)}
-        onAdd={addExtraMeal}
-      />}
+      {isModalVisible && (
+        <AddExtraMeal onClose={() => setIsModalVisible(false)} onAdd={addExtraMeal} />
+      )}
     </ScrollView>
   );
 }

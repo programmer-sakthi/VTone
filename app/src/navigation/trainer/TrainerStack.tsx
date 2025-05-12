@@ -1,44 +1,156 @@
+import React, { createContext, useEffect, useState } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
+import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
+import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
-import ClientProfileScreen from '~/screens/admin/pages/ClientProfileScreen';
 import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
-import DietPlan from '~/screens/client/pages/DietPlan';
-import WorkoutPlan from '~/screens/client/pages/WorkoutPlan';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
 import TrainerHome from '~/screens/trainer/pages/TrainerHome';
+import { ActivityIndicator, View } from 'react-native';
+import TrainerDietTabNavigation from './TrainerDietTabNavigation';
+import TrainerWorkoutTabNavigation from './TrainerWorkoutTabNavigation';
+import AddExerceses from '~/screens/trainer/pages/AddExerceses';
+import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
+import NotificationScreen from '~/screens/trainer/pages/Notification';
+import ClientProfile from '~/screens/trainer/pages/ClientProfile';
+
+// Define the Client interface
+interface Client {
+  id: string;
+  name: string;
+  email: string;
+  gender: string;
+  height: number;
+  phone: string;
+  trainer: string;
+  weight: number;
+  profilePicture: string;
+}
+
+// Define the TrainerDetails interface
+interface TrainerDetails {
+  trainerId: string;
+  trainerName: string;
+  email: string;
+  phone: string;
+  rating: number;
+  activeClients: number;
+  profilePicture: string;
+}
+
+// Define the WorkoutData interface
+interface WorkoutData {
+  workoutId: string;
+  workoutName: string;
+  description: string;
+  targetMuscles: string[];
+  workoutPicture: string;
+}
+
+// Create a context for managing clients, trainer details, and workouts
+export const TrainerContext = createContext<{
+  clients: Client[];
+  setClients: React.Dispatch<React.SetStateAction<Client[]>>;
+  trainerDetails: TrainerDetails | null;
+  setTrainerDetails: React.Dispatch<React.SetStateAction<TrainerDetails | null>>;
+  workoutData: WorkoutData[];
+  setWorkoutData: React.Dispatch<React.SetStateAction<WorkoutData[]>>;
+}>({
+  clients: [],
+  setClients: () => {},
+  trainerDetails: null,
+  setTrainerDetails: () => {},
+  workoutData: [],
+  setWorkoutData: () => {},
+});
 
 const Stack = createStackNavigator();
 
 const TrainerStack = () => {
-  return (
-    <Stack.Navigator
-      initialRouteName="TrainerHome"
-      screenOptions={({ route }) => ({
-        header:
-          route.name !== 'EditPlanScreen' ? undefined : () => <CustomHeader title={route.name} />,
-        headerShown: route.name === 'EditPlanScreen',
-      })}>
-      <Stack.Screen name="TrainerHome" component={TrainerHome} />
-      <Stack.Screen name="WorkoutPlan" component={WorkoutPlan} />
-      <Stack.Screen name="DietPlan" component={DietPlan} />
-      <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
-      <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
-      <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
+  const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
+  const [trainerDetails, setTrainerDetails] = useState<TrainerDetails | null>(null); // Trainer details state
+  const [workoutData, setWorkoutData] = useState<WorkoutData[]>([]); // Workout data state
+  const [loading, setLoading] = useState(true);
 
-      <Stack.Screen
-        name="TrainerProfile"
-        component={TrainerProfile}
-        initialParams={{ trainerId: null }}
-        options={{ headerShown: false }} // <-- Disable header here
-      />
-      <Stack.Screen
-        name="ClientProfile"
-        component={ClientProfileScreen}
-        initialParams={{ trainerId: null }}
-        options={{ headerShown: false }} // <-- Disable header here
-      />
-    </Stack.Navigator>
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Retrieve trainer ID from AsyncStorage
+        const trainerId = await AsyncStorage.getItem('userId');
+
+        if (!trainerId) {
+          console.error('Trainer ID not found in AsyncStorage');
+          return;
+        }
+
+        // Fetch clients assigned to the trainer
+        const fetchedClients = await fetchClientsByTrainer(trainerId);
+        setClients(fetchedClients);
+
+        // Fetch trainer details
+        const fetchedTrainerDetails = await fetchTrainerDetails(trainerId);
+        if (fetchedTrainerDetails) {
+          setTrainerDetails(fetchedTrainerDetails);
+        }
+
+        // Fetch all workouts
+        const fetchedWorkouts = await fetchAllExercises();
+        if (fetchedWorkouts.success) {
+          setWorkoutData(fetchedWorkouts.data || []);
+        } else {
+          console.error('Error fetching workouts:', fetchedWorkouts.message);
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#111214' }}>
+        <ActivityIndicator size="large" color="#FD5555" />
+      </View>
+    );
+  }
+
+  return (
+    <TrainerContext.Provider value={{ clients, setClients, trainerDetails, setTrainerDetails, workoutData, setWorkoutData }}>
+      <Stack.Navigator
+        initialRouteName="TrainerHome"
+        screenOptions={({ route }) => ({
+          header: () => <CustomHeader title={route.name} />,
+        })}>
+        <Stack.Screen name="TrainerHome" component={TrainerHome} options={{ headerShown: false }} />
+        <Stack.Screen name="WorkoutPlan" component={TrainerWorkoutTabNavigation} />
+        <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
+        <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
+        <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
+        <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
+        <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
+        <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
+        <Stack.Screen name="Notification" component={NotificationScreen} />
+        <Stack.Screen
+          name="TrainerProfile"
+          component={TrainerProfile}
+          initialParams={{ trainerId: null }}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ClientProfile"
+          component={ClientProfile}
+          initialParams={{ trainerId: null }}
+          options={{ headerShown: false }}
+        />
+      </Stack.Navigator>
+    </TrainerContext.Provider>
   );
 };
 
