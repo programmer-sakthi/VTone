@@ -7,10 +7,11 @@ import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack'; // Import TrainerContext
 
-const PlanCard = ({ title, plan, onCardPress, onOptionsPress } : any) => {
+const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: any) => {
   const hasPlan = Boolean(plan?.name);
 
   return (
@@ -27,7 +28,7 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress } : any) => {
             <>
               <Image source={{ uri: plan.imageUri }} style={tw`w-full h-50 rounded-xl`} />
               <LinearGradient
-                colors={["transparent", "rgba(0,0,0,0.8)"]}
+                colors={['transparent', 'rgba(0,0,0,0.8)']}
                 start={{ x: 0.5, y: 0 }}
                 end={{ x: 0.5, y: 1 }}
                 style={tw`absolute bottom-0 left-0 right-0 h-[30%] rounded-b-xl`}
@@ -47,27 +48,16 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress } : any) => {
   );
 };
 
-const ClientProfile = ({ navigation, route } : any) => {
-  const clientData = {
-    workoutPlan: {},
-    dietPlan: {
-      imageUri: 'https://api.samplefaces.com/face?width=150&n=2',
-      name: 'Basic Diet Plan',
-    },
-    name: 'Pramoth N',
-    trainer: 'Sakthi',
-    fee: 'Paid',
-    points: 400,
-    phone: '01932 56788',
-    gender: 'Male',
-    weight: '72 kg',
-    height: '180 cm',
-    profileImage: 'https://api.samplefaces.com/face?width=150&n=2',
-  };
+const ClientProfile = ({ navigation, route }: any) => {
+  const { clientId } = route.params; // Get clientId from route params
+  const { clients } = useContext(TrainerContext); // Access clients from TrainerContext
+
+  // Find the client from TrainerContext using clientId
+  const clientData = clients.find((client) => client.id === clientId);
 
   const [showSheet, setShowSheet] = useState(false);
-  const [workoutPlan, setWorkoutPlan] = useState(clientData.workoutPlan || {});
-  const [dietPlan, setDietPlan] = useState(clientData.dietPlan || {});
+  const [workoutPlan, setWorkoutPlan] = useState({});
+  const [dietPlan, setDietPlan] = useState({});
   const [sheetPlanType, setSheetPlanType] = useState(null);
 
   const openPlanSheet = (planType: any) => {
@@ -75,12 +65,12 @@ const ClientProfile = ({ navigation, route } : any) => {
     setShowSheet(true);
   };
 
-  const navigateToEdit = (planType : any, planObj: any) => {
+  const navigateToEdit = (planType: any, planObj: any) => {
     navigation.navigate(planType === 'workout' ? 'EditPlanScreen' : 'EditDiet', { plan: planObj });
     setShowSheet(false);
   };
 
-  const onSheetAction = (action : any) => {
+  const onSheetAction = (action: any) => {
     if (!sheetPlanType) return;
     const isWorkout = sheetPlanType === 'workout';
     const currPlan = isWorkout ? workoutPlan : dietPlan;
@@ -97,7 +87,7 @@ const ClientProfile = ({ navigation, route } : any) => {
     <View style={tw`flex-1 bg-black`}>
       <ScrollView>
         <LinearGradient
-          colors={["rgba(253,85,85,0.4)", "rgba(17,18,20,0)"]}
+          colors={['rgba(253,85,85,0.4)', 'rgba(17,18,20,0)']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={tw`px-4 pt-12 pb-4`}
@@ -111,10 +101,10 @@ const ClientProfile = ({ navigation, route } : any) => {
             </TouchableOpacity>
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
-            <Image source={{ uri: clientData.profileImage }} style={tw`w-30 h-30 rounded-lg`} />
-            <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData.name}</Text>
+            <Image source={{ uri: clientData?.profilePicture }} style={tw`w-30 h-30 rounded-lg`} />
+            <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             <Text style={textStyle(12, '400', Colors.whiteShade)}>
-              Trainer {clientData.trainer}
+              Trainer {clientData?.trainer}
             </Text>
           </View>
         </LinearGradient>
@@ -123,12 +113,10 @@ const ClientProfile = ({ navigation, route } : any) => {
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
           <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
             {[
-              ['Fee', clientData.fee],
-              ['Points', clientData.points],
-              ['Phone', clientData.phone],
-              ['Gender', clientData.gender],
-              ['Weight', clientData.weight],
-              ['Height', clientData.height],
+              ['Phone', clientData?.phone],
+              ['Gender', clientData?.gender],
+              ['Weight', clientData?.weight],
+              ['Height', clientData?.height],
             ].map(([label, value], index) => (
               <View key={index} style={tw`flex-row mb-2 border-b border-white/10 pb-1 gap-5`}>
                 <Text style={textStyle(14, '600', Colors.whiteShade)}>{label}:</Text>
@@ -154,20 +142,20 @@ const ClientProfile = ({ navigation, route } : any) => {
             <AttendanceCalendar />
           </View>
 
-            <>
-              <PlanCard
-                title="Workout Plan"
-                plan={workoutPlan}
-                onCardPress={() => navigateToEdit('workout', workoutPlan)}
-                onOptionsPress={() => openPlanSheet('workout')}
-              />
-              <PlanCard
-                title="Diet Plan"
-                plan={dietPlan}
-                onCardPress={() => navigateToEdit('diet', dietPlan)}
-                onOptionsPress={() => openPlanSheet('diet')}
-              />
-            </>
+          <>
+            <PlanCard
+              title="Workout Plan"
+              plan={workoutPlan}
+              onCardPress={() => navigateToEdit('workout', workoutPlan)}
+              onOptionsPress={() => openPlanSheet('workout')}
+            />
+            <PlanCard
+              title="Diet Plan"
+              plan={dietPlan}
+              onCardPress={() => navigateToEdit('diet', dietPlan)}
+              onOptionsPress={() => openPlanSheet('diet')}
+            />
+          </>
         </View>
       </ScrollView>
       <CustomBottomSheet isVisible={showSheet} onClose={() => setShowSheet(false)}>

@@ -1,13 +1,6 @@
-export interface Set {
-  weight: string;
-  reps: string;
-}
-
 export interface Exercise {
-  id: number;
-  img: string;
-  name: string;
-  sets: Set[];
+  description: string;
+  workoutPicture: string;
+  workoutName: string;
   targetMuscles: string[];
-  video?: string | null ;
 }

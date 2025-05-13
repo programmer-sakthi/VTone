@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
 import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
+import { fetchAllWorkoutPlans } from '~/api/trainer/FetchWorkoutPlans'; 
+import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; // Added import for diet plans
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
 import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
@@ -50,7 +52,29 @@ interface WorkoutData {
   workoutPicture: string;
 }
 
-// Create a context for managing clients, trainer details, and workouts
+// Define the WorkoutPlan interface
+interface WorkoutPlan {
+  workoutPlanName: string;
+  workoutPlanPicture: string;
+  workoutPlanTime: string;
+  date: string;
+  trainerId: string;
+  exercises: {
+    workoutName: string;
+    sets: { reps: string; weight: string }[];
+  }[];
+}
+
+// Define the DietPlan interface
+interface DietPlan {
+  dietPlanName: string;
+  dietPlanPicture: string;
+  dietFileUrl: string;
+  trainerId: string;
+  lastEditor: string;
+}
+
+// Create a context for managing clients, trainer details, workouts, workout plans, and diet plans
 export const TrainerContext = createContext<{
   clients: Client[];
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
@@ -58,6 +82,10 @@ export const TrainerContext = createContext<{
   setTrainerDetails: React.Dispatch<React.SetStateAction<TrainerDetails | null>>;
   workoutData: WorkoutData[];
   setWorkoutData: React.Dispatch<React.SetStateAction<WorkoutData[]>>;
+  workoutPlans: WorkoutPlan[];
+  setWorkoutPlans: React.Dispatch<React.SetStateAction<WorkoutPlan[]>>;
+  dietPlans: DietPlan[];
+  setDietPlans: React.Dispatch<React.SetStateAction<DietPlan[]>>;
 }>({
   clients: [],
   setClients: () => {},
@@ -65,6 +93,10 @@ export const TrainerContext = createContext<{
   setTrainerDetails: () => {},
   workoutData: [],
   setWorkoutData: () => {},
+  workoutPlans: [],
+  setWorkoutPlans: () => {},
+  dietPlans: [],
+  setDietPlans: () => {},
 });
 
 const Stack = createStackNavigator();
@@ -73,6 +105,8 @@ const TrainerStack = () => {
   const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
   const [trainerDetails, setTrainerDetails] = useState<TrainerDetails | null>(null); // Trainer details state
   const [workoutData, setWorkoutData] = useState<WorkoutData[]>([]); // Workout data state
+  const [workoutPlans, setWorkoutPlans] = useState<WorkoutPlan[]>([]); // Workout plans state
+  const [dietPlans, setDietPlans] = useState<DietPlan[]>([]); // Diet plans state
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -103,6 +137,20 @@ const TrainerStack = () => {
         } else {
           console.error('Error fetching workouts:', fetchedWorkouts.message);
         }
+
+        // Fetch all workout plans
+        const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
+        if (fetchedWorkoutPlans.success) {
+          setWorkoutPlans(fetchedWorkoutPlans.data || []);
+        } else {
+          console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
+        }
+        
+        // Fetch all diet plans
+        const fetchedDietPlans = await fetchAllDietPlans();
+        if (fetchedDietPlans.success) {
+          setDietPlans(fetchedDietPlans.data || []);
+        } 
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -122,7 +170,19 @@ const TrainerStack = () => {
   }
 
   return (
-    <TrainerContext.Provider value={{ clients, setClients, trainerDetails, setTrainerDetails, workoutData, setWorkoutData }}>
+    <TrainerContext.Provider
+      value={{
+        clients,
+        setClients,
+        trainerDetails,
+        setTrainerDetails,
+        workoutData,
+        setWorkoutData,
+        workoutPlans,
+        setWorkoutPlans,
+        dietPlans,
+        setDietPlans,
+      }}>
       <Stack.Navigator
         initialRouteName="TrainerHome"
         screenOptions={({ route }) => ({
