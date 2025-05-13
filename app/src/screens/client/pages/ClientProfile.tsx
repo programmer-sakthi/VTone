@@ -165,7 +165,7 @@ const ProfileScreen = ({ navigation }: any) => {
         setIsUploading(true);
         try {
           // Upload image to Cloudinary
-          const imageUrl = await updateClientProfilePicture(result.assets[0].uri);
+          const imageUrl = await updateClientProfilePicture(result.assets[0].uri, clientId);
           setProfileImage(imageUrl);
 
           // Update client details with new profile picture URL
