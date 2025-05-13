@@ -101,6 +101,7 @@ const AddWorkoutPlan = ({ navigation }: any) => {
     }
   };
 
+
   const handleAddExercise = () => {
     navigation.navigate('Exercise', { setExercises });
   };

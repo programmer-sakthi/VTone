@@ -27,7 +27,7 @@ export const addWorkoutPlan = async (workoutPlanData: {
     formData.append('file', {
       uri: workoutPlanData.workoutPlanPicture,
       type: 'image/jpeg', // Adjust based on the file type
-      name: `${workoutPlanData.workoutPlanName}_${workoutPlanData.trainerId}.jpeg`,
+      name: `${workoutPlanData.trainerId}_${workoutPlanData.workoutPlanName}.jpeg`,
     } as any);
     formData.append('upload_preset', uploadPreset);
     formData.append('folder', `vtone/workoutplan`); // Store in vtone/workoutplan folder
@@ -45,6 +45,7 @@ export const addWorkoutPlan = async (workoutPlanData: {
     const workoutPlanDataWithCloudUrl = {
       ...workoutPlanData,
       workoutPlanPicture: cloudinaryImageUrl, // Replace local URI with Cloudinary URL
+      lastEditor: workoutPlanData.trainerId, // Add last editor field
     };
 
     await setDoc(workoutPlanRef, workoutPlanDataWithCloudUrl); // Save workout plan data to Firestore
