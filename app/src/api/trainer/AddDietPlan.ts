@@ -73,8 +73,6 @@ export const addDietPlan = async (dietPlanData: {
       ...dietPlanData,
       dietPlanPicture: cloudinaryThumbnailUrl, // Replace local URI with Cloudinary URL for thumbnail
       dietFileUrl: cloudinaryPdfUrl, // Replace local URI with Cloudinary URL for PDF
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     };
 
     await setDoc(dietPlanRef, dietPlanDataWithUrls); // Save diet plan data to Firestore

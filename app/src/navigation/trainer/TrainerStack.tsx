@@ -5,6 +5,7 @@ import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
 import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
 import { fetchAllWorkoutPlans } from '~/api/trainer/FetchWorkoutPlans'; 
+import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; // Added import for diet plans
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
 import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
@@ -64,7 +65,16 @@ interface WorkoutPlan {
   }[];
 }
 
-// Create a context for managing clients, trainer details, workouts, and workout plans
+// Define the DietPlan interface
+interface DietPlan {
+  dietPlanName: string;
+  dietPlanPicture: string;
+  dietFileUrl: string;
+  trainerId: string;
+  lastEditor: string;
+}
+
+// Create a context for managing clients, trainer details, workouts, workout plans, and diet plans
 export const TrainerContext = createContext<{
   clients: Client[];
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
@@ -74,6 +84,8 @@ export const TrainerContext = createContext<{
   setWorkoutData: React.Dispatch<React.SetStateAction<WorkoutData[]>>;
   workoutPlans: WorkoutPlan[];
   setWorkoutPlans: React.Dispatch<React.SetStateAction<WorkoutPlan[]>>;
+  dietPlans: DietPlan[];
+  setDietPlans: React.Dispatch<React.SetStateAction<DietPlan[]>>;
 }>({
   clients: [],
   setClients: () => {},
@@ -83,6 +95,8 @@ export const TrainerContext = createContext<{
   setWorkoutData: () => {},
   workoutPlans: [],
   setWorkoutPlans: () => {},
+  dietPlans: [],
+  setDietPlans: () => {},
 });
 
 const Stack = createStackNavigator();
@@ -91,7 +105,8 @@ const TrainerStack = () => {
   const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
   const [trainerDetails, setTrainerDetails] = useState<TrainerDetails | null>(null); // Trainer details state
   const [workoutData, setWorkoutData] = useState<WorkoutData[]>([]); // Workout data state
-  const [workoutPlans, setWorkoutPlans] = useState<WorkoutPlan[]>([]); // New state for workout plans
+  const [workoutPlans, setWorkoutPlans] = useState<WorkoutPlan[]>([]); // Workout plans state
+  const [dietPlans, setDietPlans] = useState<DietPlan[]>([]); // Diet plans state
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -130,6 +145,12 @@ const TrainerStack = () => {
         } else {
           console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
         }
+        
+        // Fetch all diet plans
+        const fetchedDietPlans = await fetchAllDietPlans();
+        if (fetchedDietPlans.success) {
+          setDietPlans(fetchedDietPlans.data || []);
+        } 
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -159,6 +180,8 @@ const TrainerStack = () => {
         setWorkoutData,
         workoutPlans,
         setWorkoutPlans,
+        dietPlans,
+        setDietPlans,
       }}>
       <Stack.Navigator
         initialRouteName="TrainerHome"
