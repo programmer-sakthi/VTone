@@ -10,12 +10,12 @@ import axios from 'axios';
  */
 export const addWorkoutPlan = async (workoutPlanData: {
   workoutPlanName: string;
-  trainerRef: string;
+  trainerId: string;
   workoutPlanPicture: string; // Local image URI
   exercises: { exerciseRef: string; sets: number; reps: number }[];
   workoutPlanTime: string;
   date: string;
-}, trainerId:String): Promise<{ success: boolean; message: string }> => {
+}): Promise<{ success: boolean; message: string }> => {
   try {
     // Step 1: Upload the workout plan picture to Cloudinary
     const cloudinaryName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -27,7 +27,7 @@ export const addWorkoutPlan = async (workoutPlanData: {
     formData.append('file', {
       uri: workoutPlanData.workoutPlanPicture,
       type: 'image/jpeg', // Adjust based on the file type
-      name: `${workoutPlanData.workoutPlanName}_${trainerId}.jpeg`,
+      name: `${workoutPlanData.workoutPlanName}_${workoutPlanData.trainerId}.jpeg`,
     } as any);
     formData.append('upload_preset', uploadPreset);
     formData.append('folder', `vtone/workoutplan`); // Store in vtone/workoutplan folder
@@ -41,7 +41,7 @@ export const addWorkoutPlan = async (workoutPlanData: {
     const cloudinaryImageUrl = uploadResponse.data.secure_url; // Get the Cloudinary URL
 
     // Step 2: Save the workout plan details in Firestore
-    const workoutPlanRef = doc(db, 'WorkoutPlan', `${trainerId}_${workoutPlanData.workoutPlanName}`); // Use workoutPlanName as document ID
+    const workoutPlanRef = doc(db, 'WorkoutPlan', `${workoutPlanData.trainerId}_${workoutPlanData.workoutPlanName}`); // Use workoutPlanName as document ID
     const workoutPlanDataWithCloudUrl = {
       ...workoutPlanData,
       workoutPlanPicture: cloudinaryImageUrl, // Replace local URI with Cloudinary URL

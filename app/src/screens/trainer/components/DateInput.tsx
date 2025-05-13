@@ -4,7 +4,11 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { format } from 'date-fns';
 import { CalendarDays } from 'lucide-react-native';
 
-export default function DateInput() {
+type DateInputProps = {
+  onChange: (date: string) => void; // Accept an onChange prop
+};
+
+export default function DateInput({ onChange }: DateInputProps) {
   const [date, setDate] = useState('');
   const [isPickerVisible, setPickerVisible] = useState(false);
 
@@ -14,6 +18,7 @@ export default function DateInput() {
   const handleConfirm = (selectedDate: Date) => {
     const formatted = format(selectedDate, 'dd-MM-yyyy');
     setDate(formatted);
+    onChange(formatted); // Call the onChange prop with the selected date
     hidePicker();
   };
 
