@@ -1,18 +1,20 @@
+import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useContext, useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  Image,
-  ScrollView,
   Dimensions,
+  Image,
   Pressable,
+  ScrollView,
+  Text,
   TouchableOpacity,
+  View,
 } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
-import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
-import { LinearGradient } from 'expo-linear-gradient';
 import { AuthContext } from '~/context/AuthContext';
-import { useContext } from 'react';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -27,7 +29,7 @@ const weightData = {
   ],
 };
 
-const Header = ({navigation} : any) => {
+const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
@@ -50,17 +52,18 @@ const Header = ({navigation} : any) => {
         </View>
       </View>
 
-      <TouchableOpacity className="mt-4 flex flex-row items-center justify-between px-6"
+      <TouchableOpacity
+        className="mt-4 flex flex-row items-center justify-between px-6"
         onPress={() => navigation.navigate('ClientProfile')}>
         <View className="flex flex-row items-center gap-4 space-x-4">
           <Image
             source={{
-              uri: 'https://media.istockphoto.com/id/512098356/photo/young-man-hiking-in-the-forest.jpg?s=612x612&w=0&k=20&c=IVoQXCucnPB3ieX0ptfFxnBK-cPCb6YgX4UhC9H9CAI=',
+              uri: clientData?.profileImage || 'https://via.placeholder.com/150', // Fallback image if profileImage is missing
             }}
             className="h-20 w-20 rounded-3xl"
           />
           <View>
-            <Text className="text-lg font-semibold text-white">Hello, Pramoth</Text>
+            <Text className="text-lg font-semibold text-white">Hello, {clientData?.name}</Text>
             <Text className="text-gray-300">Your daily check-in</Text>
           </View>
         </View>
@@ -73,9 +76,29 @@ const Header = ({navigation} : any) => {
 };
 
 export default function ClientHome({ navigation }: any) {
+  const [clientData, setClientData] = useState<any>(null); // Store client data in state
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const clientId = await AsyncStorage.getItem('userId');
+        const data = await fetchClientDetails(clientId); // Replace with actual client ID
+        setClientData(data); // Set the fetched data
+      } catch (error) {
+        console.error('Error fetching client details:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (!clientData) {
+    return <Text>Loading...</Text>; // Show loading state while fetching data
+  }
+
   return (
     <ScrollView className="h-full bg-black pt-6">
-      <Header navigation={navigation} />
+      <Header navigation={navigation} clientData={clientData} />
 
       <View className="mt-4 px-6">
         <ClientProgress />
@@ -88,14 +111,12 @@ export default function ClientHome({ navigation }: any) {
           }}
           className="h-80 w-full rounded-3xl"
         />
-        {/* <View className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg bg-black/50" /> */}
         <LinearGradient
           colors={['transparent', 'rgba(0,0,0,0.8)']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
         />
-
         <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
           Chest & Triceps
         </Text>
