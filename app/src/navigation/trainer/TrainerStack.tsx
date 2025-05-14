@@ -5,9 +5,8 @@ import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
 import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
 import { fetchAllWorkoutPlans } from '~/api/trainer/FetchWorkoutPlans'; 
-import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; // Added import for diet plans
+import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; 
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
-import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
 import TrainerHome from '~/screens/trainer/pages/TrainerHome';
@@ -18,6 +17,7 @@ import AddExerceses from '~/screens/trainer/pages/AddExerceses';
 import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
 import NotificationScreen from '~/screens/trainer/pages/Notification';
 import ClientProfile from '~/screens/trainer/pages/ClientProfile';
+import TrainerProfileEdit from '~/screens/trainer/pages/TrainerProfileEdit';
 
 // Define the Client interface
 interface Client {
@@ -198,8 +198,8 @@ const TrainerStack = () => {
         <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
         <Stack.Screen name="Notification" component={NotificationScreen} />
         <Stack.Screen
-          name="TrainerProfile"
-          component={TrainerProfile}
+          name="TrainerProfileEdit"
+          component={TrainerProfileEdit}
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />

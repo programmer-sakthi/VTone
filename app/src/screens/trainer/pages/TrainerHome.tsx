@@ -50,7 +50,7 @@ export default function TrainerHome({ navigation }: any) {
           <View className="mt-4 flex-row items-center gap-4">
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate('TrainerProfile', { trainerId: trainerDetails?.trainerId })
+                navigation.navigate('TrainerProfileEdit', { trainerDetails })
               }>
               <Image
                 source={{
