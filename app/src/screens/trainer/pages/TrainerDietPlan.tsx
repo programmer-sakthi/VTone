@@ -15,7 +15,6 @@ const TrainerDietPlan = ({ navigation }: any) => {
 
   return (
     <View className="flex-1 bg-black px-4 pt-6">
-      {/* Search Bar */}
       <View className="mb-4 flex-row items-center rounded-4xl bg-[#393C43] px-4 py-3">
         <TextInput
           placeholder="Search Plans"
@@ -29,14 +28,13 @@ const TrainerDietPlan = ({ navigation }: any) => {
 
       <Text className="mb-4 ml-2 text-xl font-bold text-white">Diet Plans</Text>
 
-      {/* Scrollable List of Diet Plans */}
       <ScrollView className="flex-1">
         {filteredDietPlans.length > 0 ? (
           filteredDietPlans.map((plan) => (
             <Pressable
               key={plan.dietPlanName}
               className="relative mt-6 px-6"
-              onPress={() => navigation.navigate('DietPlanDetails', { plan })} // Navigate to details screen
+              onPress={() => navigation.navigate('DietPlan Details', { plan })} // Navigate to details screen
             >
               <Image
                 source={{ uri: plan.dietPlanPicture }}
