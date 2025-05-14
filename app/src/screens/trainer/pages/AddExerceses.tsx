@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, TextInput, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ExerciseCard from '../components/ExerciseCard';
@@ -11,7 +11,7 @@ type Exercise = {
 
 
 const AddExercises = ({ navigation, route }: any) => {
-  const { setExercises } = route.params;
+  const {exercises , setExercises } = route.params;
   const { workoutData } = useContext(TrainerContext); // Fetch workoutData from TrainerContext
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]); // State for selected exercises
@@ -41,6 +41,9 @@ const AddExercises = ({ navigation, route }: any) => {
     );
   };
 
+  useEffect(() => {
+    setSelectedExercises(exercises);
+  }, []);
   const handleSaveExercises = () => {
     setExercises(selectedExercises); // Pass selected exercises back to AddWorkoutPlan
     navigation.goBack(); // Navigate back to AddWorkoutPlan

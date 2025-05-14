@@ -35,7 +35,7 @@ const TrainerWorkoutPlan = ({ navigation }: any) => {
             <Pressable
               key={plan.workoutPlanName}
               className="relative mt-6 px-6"
-              onPress={() => navigation.navigate('WorkoutPlanDetails', { plan })} // Navigate to details screen
+              onPress={() => navigation.navigate('Workout Details', { plan : plan })} // Navigate to details screen
             >
               <Image
                 source={{ uri: plan.workoutPlanPicture }}
