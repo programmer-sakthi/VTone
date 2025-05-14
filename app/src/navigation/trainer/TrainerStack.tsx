@@ -23,6 +23,7 @@ import AddWorkoutPlan from '~/screens/trainer/pages/AddWorkoutPlan';
 import WorkoutDetails from '~/screens/trainer/pages/WorkoutDetails';
 import DietPlanDetails from '~/screens/trainer/pages/DietPlanDetails';
 import AddDietPlan from '~/screens/trainer/pages/AddDietPlan';
+import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 
 // Define the Client interface
 interface Client {
@@ -214,6 +215,7 @@ const TrainerStack = () => {
           component={AddDietPlan}
           initialParams={{ plan: null }}
         />
+        <Stack.Screen name="Assign Plan" component={AssignPlan} initialParams={{ plan: null }} />
         <Stack.Screen
           name="TrainerProfile"
           component={TrainerProfile}
