@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,6 +10,7 @@ import tw from 'twrnc';
 import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
 
 const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
   const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
@@ -54,7 +55,7 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId } = route.params;
-  const { clients, workoutPlans, dietPlans } = useContext(TrainerContext);
+  const { clients, workoutPlans, dietPlans,fetchData } = useContext(TrainerContext);
 
   const clientData = clients.find((client) => client.id === clientId);
 
@@ -94,15 +95,20 @@ const ClientProfile = ({ navigation, route }: any) => {
     const isWorkout = sheetPlanType === 'workout';
 
     if (action === 'remove') {
-      const emptyPlan = {
-        id: '',
-        name: '',
-        workoutPlanPicture: '',
-        dietPlanPicture: '',
-        imageUri: '',
-      };
-      isWorkout ? setWorkoutPlan(emptyPlan) : setDietPlan(emptyPlan);
-      setShowSheet(false);
+      removeClientPlan(clientId, isWorkout ? 'workout' : 'diet')
+        .then((res) => {
+          setShowSheet(false); // Close sheet first
+          setTimeout(() => {
+            Alert.alert("Plan Unassigned",res.message);
+            fetchData();
+          }, 300); // Delay to ensure sheet closes before alert
+        })
+        .catch((err) => {
+          setShowSheet(false);
+          setTimeout(() => {
+            Alert.alert("Error", err.message);
+          }, 300);
+        });
     }
 
     if (action === 'assign') {
@@ -116,11 +122,10 @@ const ClientProfile = ({ navigation, route }: any) => {
 
     if (action === 'edit') {
       const planToEdit = isWorkout ? workoutPlan : dietPlan;
-      navigation.navigate('Assign Plan', {
-        plan: planToEdit,
-        planType: sheetPlanType,
-        clientId,
-      });
+      navigation.navigate(
+        isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan',
+        { plan: planToEdit, edit: true }
+      );
       setShowSheet(false);
     }
   };

@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack'; 
 
 const TrainerWorkoutPlan = ({ navigation }: any) => {
-  const { workoutPlans } = useContext(TrainerContext); // Access workout plans from TrainerContext
+  const { workoutPlans } = useContext(TrainerContext);
   const [searchQuery, setSearchQuery] = useState<string>(''); // State for search query
 
   // Filter workout plans based on search query
@@ -32,25 +32,25 @@ const TrainerWorkoutPlan = ({ navigation }: any) => {
       <ScrollView className="flex-1">
         {filteredWorkoutPlans.length > 0 ? (
           filteredWorkoutPlans.map((plan) => (
-            <Pressable
-              key={plan.workoutPlanName}
-              className="relative mt-6 px-6"
-              onPress={() => navigation.navigate('Workout Details', { plan : plan })} // Navigate to details screen
-            >
-              <Image
-                source={{ uri: plan.workoutPlanPicture }}
-                className="h-80 w-full rounded-3xl"
-              />
-              <LinearGradient
-                colors={['transparent', 'rgba(0,0,0,0.8)']}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
-              />
-              <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-                {plan.workoutPlanName}
-              </Text>
-            </Pressable>
+            <View key={plan.workoutPlanId} className="relative mt-6 px-6">
+              <Pressable
+                onPress={() => navigation.navigate('Workout Details', { plan : plan })}
+              >
+                <Image
+                  source={{ uri: plan.workoutPlanPicture }}
+                  className="h-80 w-full rounded-3xl"
+                />
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.8)']}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
+                  className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+                />
+                <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+                  {plan.workoutPlanName}
+                </Text>
+              </Pressable>
+            </View>
           ))
         ) : (
           <View className="flex-1 items-center justify-center">

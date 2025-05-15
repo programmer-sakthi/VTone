@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -8,14 +8,18 @@ import {
   ScrollView,
   Alert,
   Image,
+  StatusBar,
+  Platform,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '~/constants/colors';
-import { editTrainer } from '~/api/trainer/EditTrainer'; // Import the backend function
+import { editTrainer } from '~/api/trainer/EditTrainer';
+import { AuthContext } from '~/context/AuthContext';
 
 const TrainerProfileEdit = ({ navigation, route }: any) => {
-  const { trainerDetails } = route.params; // Get trainer details from navigation params
+  const { trainerDetails } = route.params;
+  const { logout } = useContext(AuthContext);
 
   const [trainerName, setTrainerName] = useState(trainerDetails?.trainerName || '');
   const [email, setEmail] = useState(trainerDetails?.email || '');
@@ -58,7 +62,7 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
         profilePicture,
       };
 
-      const result = await editTrainer(trainerDetails.trainerId, updatedTrainerDetails); // Call the backend function
+      const result = await editTrainer(trainerDetails.trainerId, updatedTrainerDetails);
       if (result.success) {
         Alert.alert('Success', 'Trainer details updated successfully.', [
           { text: 'OK', onPress: () => navigation.goBack() },
@@ -74,67 +78,115 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
     }
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Log Out',
+      'Do you want to log out?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Log Out',
+          style: 'destructive',
+          onPress: () => {
+            logout();
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <View className="flex-row items-center justify-between mb-6">
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
+      <StatusBar barStyle="light-content" backgroundColor="black" />
+      
+      {/* Fixed Header */}
+      <View className="px-4 py-4 bg-black border-b border-gray-800 flex-row items-center justify-between">
+        <TouchableOpacity onPress={() => navigation.goBack()} className="p-2">
+          <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
+        </TouchableOpacity>
+        <Text className="text-xl font-bold text-white">Edit Profile</Text>
+        <View style={{ width: 32 }} />
+      </View>
+      
+      <ScrollView 
+        className="flex-1" 
+        contentContainerClassName="p-4"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Profile Picture */}
+        <View className="items-center mt-6 mb-8">
+          <View className="rounded-full overflow-hidden border-2 border-red-500 p-1">
+            <Image
+              source={{
+                uri: profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
+              }}
+              className="h-32 w-32 rounded-full"
+            />
+          </View>
+          <TouchableOpacity 
+            className="mt-4 bg-gray-800 px-4 py-2 rounded-full" 
+            onPress={pickImage}
+          >
+            <Text className="text-base font-semibold text-red-500">Change Picture</Text>
           </TouchableOpacity>
-          <Text className="text-xl font-bold text-white">Edit Profile</Text>
-          <View />
         </View>
 
-        <View className="items-center mb-6">
-          <Image
-            source={{
-              uri: profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
-            }}
-            className="h-32 w-32 rounded-full"
+        {/* Form Fields */}
+        <View className="mb-4">
+          <Text className="mb-2 text-base font-bold text-white">Name</Text>
+          <TextInput
+            value={trainerName}
+            onChangeText={setTrainerName}
+            placeholder="Enter your name"
+            placeholderTextColor="#999"
+            className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
           />
-          <TouchableOpacity className="mt-4" onPress={pickImage}>
-            <Text className="text-lg font-bold text-red-500">Change Picture</Text>
-          </TouchableOpacity>
         </View>
 
-        <Text className="mb-2 text-lg font-bold text-white">Name</Text>
-        <TextInput
-          value={trainerName}
-          onChangeText={setTrainerName}
-          placeholder="Enter your name"
-          placeholderTextColor="#999"
-          className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
-        />
+        <View className="mb-4">
+          <Text className="mb-2 text-base font-bold text-white">Email</Text>
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            placeholder="Enter your email"
+            placeholderTextColor="#999"
+            keyboardType="email-address"
+            className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
+          />
+        </View>
 
-        <Text className="mb-2 text-lg font-bold text-white">Email</Text>
-        <TextInput
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Enter your email"
-          placeholderTextColor="#999"
-          keyboardType="email-address"
-          className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
-        />
+        <View className="mb-8">
+          <Text className="mb-2 text-base font-bold text-white">Phone</Text>
+          <TextInput
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="Enter your phone number"
+            placeholderTextColor="#999"
+            keyboardType="phone-pad"
+            className="h-12 rounded-lg bg-gray-800 px-4 text-white"
+          />
+        </View>
 
-        <Text className="mb-2 text-lg font-bold text-white">Phone</Text>
-        <TextInput
-          value={phone}
-          onChangeText={setPhone}
-          placeholder="Enter your phone number"
-          placeholderTextColor="#999"
-          keyboardType="phone-pad"
-          className="mb-6 h-12 rounded-lg bg-gray-800 px-4 text-white"
-        />
-
+        {/* Save Button */}
         <TouchableOpacity
           onPress={handleSave}
           disabled={isUploading}
-          className={`h-12 items-center justify-center rounded-lg ${
+          className={`h-14 items-center justify-center rounded-lg ${
             isUploading ? 'bg-gray-500' : 'bg-red-500'
-          }`}>
+          } mb-8`}>
           <Text className="text-lg font-bold text-white">
             {isUploading ? 'Saving...' : 'Save Changes'}
           </Text>
+        </TouchableOpacity>
+
+        {/* Logout Button */}
+        <TouchableOpacity
+          onPress={handleLogout}
+          className="h-14 items-center justify-center rounded-lg bg-gray-800 mb-8 flex-row"
+        >
+          <Ionicons name="alert-circle-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
+          <Text className="text-lg font-bold text-red-500">Log Out</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

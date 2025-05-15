@@ -7,7 +7,6 @@ import { fetchAllExercises } from '~/api/trainer/FetchExcercise';
 import { fetchAllWorkoutPlans } from '~/api/trainer/FetchWorkoutPlans'; 
 import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; 
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
-import AddMealScreen from '~/screens/client/pages/AddMeal';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
 import TrainerHome from '~/screens/trainer/pages/TrainerHome';
 import { ActivityIndicator, View } from 'react-native';
@@ -15,10 +14,8 @@ import TrainerDietTabNavigation from './TrainerDietTabNavigation';
 import TrainerWorkoutTabNavigation from './TrainerWorkoutTabNavigation';
 import AddExerceses from '~/screens/trainer/pages/AddExerceses';
 import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
-import NotificationScreen from '~/screens/trainer/pages/Notification';
 import ClientProfile from '~/screens/trainer/pages/ClientProfile';
 import TrainerProfileEdit from '~/screens/trainer/pages/TrainerProfileEdit';
-import TrainerWorkoutPlan from '~/screens/trainer/pages/TrainerWorkoutPlan';
 import AddWorkoutPlan from '~/screens/trainer/pages/AddWorkoutPlan';
 import WorkoutDetails from '~/screens/trainer/pages/WorkoutDetails';
 import DietPlanDetails from '~/screens/trainer/pages/DietPlanDetails';
@@ -210,11 +207,9 @@ const TrainerStack = () => {
         <Stack.Screen name="WorkoutPlan" component={TrainerWorkoutTabNavigation} />
         <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
-        <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
-        <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
         <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
-        <Stack.Screen name="Notification" component={NotificationScreen} />
+        {/* <Stack.Screen name="Notification" component={NotificationScreen} /> */}
         <Stack.Screen name="Workout Details" component={WorkoutDetails} initialParams={{plan : null}} />
         <Stack.Screen name="Edit Workout Plan" component={AddWorkoutPlan} initialParams={{ plan: null }} />
         <Stack.Screen
