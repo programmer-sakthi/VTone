@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import {
   View,
@@ -17,8 +17,9 @@ import ImageUploadBox from '../components/ImageUploadBox';
 import SelectInput from '../components/SelectInput';
 import { addWorkoutPlan } from '~/api/trainer/AddWorkoutPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRoute } from '@react-navigation/native';
 
-const AddWorkoutPlan = ({ navigation }: any) => {
+const AddWorkoutPlan = ({ navigation}: any) => {
   const [workoutPlanName, setWorkoutPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] =
@@ -27,6 +28,19 @@ const AddWorkoutPlan = ({ navigation }: any) => {
   const [timeUnit, setTimeUnit] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(''); // State for the selected date
   const [exercises, setExercises] = useState<any[]>([]); // Array of exercises
+
+  const { plan } : any = useRoute().params;
+
+  useEffect(() =>{
+      if(plan){
+      setWorkoutPlanName(plan.workoutPlanName);
+      setSelectedImageUri(plan.workoutPlanPicture);
+      setTimeDuration(plan.workoutPlanTime.split(' ')[0]);
+      setTimeUnit(plan.workoutPlanTime.split(' ')[1]);
+      setSelectedDate(plan.date);
+      setExercises(plan.exercises);
+    }
+  },[plan]);
 
   const pickDocument = async () => {
     try {
@@ -103,11 +117,12 @@ const AddWorkoutPlan = ({ navigation }: any) => {
 
 
   const handleAddExercise = () => {
-    navigation.navigate('Exercise', { setExercises });
+    navigation.navigate('Exercise', { exercises , setExercises });
   };
 
   return (
     <SafeAreaView className="flex-1 bg-black">
+      {plan && <View className='mb-4 h-4 rounded-b-4xl bg-header_bg px-4'/>}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
@@ -118,16 +133,18 @@ const AddWorkoutPlan = ({ navigation }: any) => {
           <TextInput
             placeholder="eg: Full Body Workout"
             placeholderTextColor="#A1A1AA"
+            value={workoutPlanName}
             onChangeText={(text) => setWorkoutPlanName(text)}
             className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
 
           <Text className="mb-1 text-xl font-semibold text-white">Enter Date</Text>
-          <DateInput onChange={(date: string) => setSelectedDate(date)} /> {/* Pass the date to state */}
+          <DateInput value={selectedDate} onChange={(date: string) => setSelectedDate(date)} /> {/* Pass the date to state */}
           <Text className="mb-1 text-xl font-semibold text-white">Minimum Time to Complete</Text>
           <View className="mb-6 flex-row items-center flex-1 gap-6 py-3">
             <TextInput
               placeholder="eg: 55"
+              value={timeDuration.toString()}
               placeholderTextColor="#A1A1AA"
               onChangeText={(text) => setTimeDuration(parseInt(text))}
               className="h-16 rounded-3xl w-52 bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
@@ -147,7 +164,7 @@ const AddWorkoutPlan = ({ navigation }: any) => {
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
             onPress={handleAddExercise}>
-            <Text className="text-xl font-bold text-white">Add Exercise + </Text>
+            <Text className="text-xl font-bold text-white">{plan ? `Edit Exercises` :`Add Exercise +`} </Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"

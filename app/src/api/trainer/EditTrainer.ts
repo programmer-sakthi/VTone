@@ -3,10 +3,10 @@ import { db } from '~/firebase/firebaseConfig';
 import axios from 'axios';
 import * as ImageManipulator from 'expo-image-manipulator';
 
+const BACKEND_URL = process.env.BACKEND_URL;
 const PLACEHOLDER_IMAGE_URL = `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`;
 // Your server endpoint for profile picture uploads
-const SERVER_UPLOAD_URL = 'http://your-server-url/api/cloudinary/uploadProfilePicture';
-
+const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadProfilePicture`;
 /**
  * Updates the trainer's profile picture and details in Firebase and Cloudinary.
  * @param trainerId The ID of the trainer.
@@ -15,6 +15,7 @@ const SERVER_UPLOAD_URL = 'http://your-server-url/api/cloudinary/uploadProfilePi
  */
 export const editTrainer = async (trainerId: string, updatedDetails: any): Promise<{ success: boolean; message: string }> => {
   try {
+
     let profilePictureUrl = updatedDetails.profilePicture;
     
     // Debugging: Log the initial profilePictureUrl

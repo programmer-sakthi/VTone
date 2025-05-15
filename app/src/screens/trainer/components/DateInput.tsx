@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { format } from 'date-fns';
 import { CalendarDays } from 'lucide-react-native';
 
 type DateInputProps = {
+  value: string;
   onChange: (date: string) => void; // Accept an onChange prop
 };
 
-export default function DateInput({ onChange }: DateInputProps) {
+export default function DateInput({ value , onChange }: DateInputProps) {
   const [date, setDate] = useState('');
   const [isPickerVisible, setPickerVisible] = useState(false);
-
+  useEffect(() => {
+    setDate(value);
+  }, [value]);
   const showPicker = () => setPickerVisible(true);
   const hidePicker = () => setPickerVisible(false);
 

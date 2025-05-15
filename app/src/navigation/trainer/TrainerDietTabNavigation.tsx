@@ -10,7 +10,7 @@ const TrainerDietTabNavigation = () => {
   return (
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainerdiet" />}>
       <Tab.Screen name="All Plan" component={TrainerDietPlan} />
-      <Tab.Screen name="Create Plan" component={AddDietPlan} />
+      <Tab.Screen name="Create Plan" component={AddDietPlan} initialParams={{ plan: null }} />
     </Tab.Navigator>
   );
 };

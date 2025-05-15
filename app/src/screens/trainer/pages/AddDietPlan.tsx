@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -16,31 +16,41 @@ import ImageUploadBox from '../components/ImageUploadBox';
 import { addDietPlan } from '~/api/trainer/AddDietPlan'; // Import the backend function
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const AddDietPlan = ({ navigation }: any) => {
+const AddDietPlan = ({ navigation, route }: any) => {
+  const { plan }: any = route.params;
   const [dietPlanName, setDietPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(
+    null
+  );
 
-  const pickDocument = async () => {
-  try {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: ['image/jpeg', 'image/png', 'application/pdf'],
-      copyToCacheDirectory: true,
-    });
-
-    if (!result.canceled) {
-      // In newer versions of expo-document-picker, the result structure has changed
-      // The file info is in the assets array
-      const asset = result.assets[0];
-      setSelectedDocument({ uri: asset.uri, name: asset.name || 'Unnamed File' });
-      console.log('Selected file:', asset.name);
-    } else {
-      console.log('Document selection canceled');
+  useEffect(() => {
+    if (plan) {
+      setDietPlanName(plan.dietPlanName);
+      setSelectedImageUri(plan.dietPlanPicture);
+      setSelectedDocument({ uri: plan.dietFileUrl, name: plan.dietFileUrl });
     }
-  } catch (err) {
-    console.log('File pick error:', err);
-  }
-};
+  }, []);
+  const pickDocument = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['image/jpeg', 'image/png', 'application/pdf'],
+        copyToCacheDirectory: true,
+      });
+
+      if (!result.canceled) {
+        // In newer versions of expo-document-picker, the result structure has changed
+        // The file info is in the assets array
+        const asset = result.assets[0];
+        setSelectedDocument({ uri: asset.uri, name: asset.name || 'Unnamed File' });
+        console.log('Selected file:', asset.name);
+      } else {
+        console.log('Document selection canceled');
+      }
+    } catch (err) {
+      console.log('File pick error:', err);
+    }
+  };
 
   const handleAddDietPlan = async () => {
     if (!dietPlanName.trim()) {
@@ -69,7 +79,7 @@ const AddDietPlan = ({ navigation }: any) => {
       dietPlanPicture: selectedImageUri,
       dietFileUrl: selectedDocument.uri,
       trainerId,
-      lastEditor: trainerId 
+      lastEditor: trainerId,
     };
 
     try {
@@ -89,6 +99,7 @@ const AddDietPlan = ({ navigation }: any) => {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
+      {plan && <View className="h-10 rounded-b-4xl bg-header_bg" />}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
