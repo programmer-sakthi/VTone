@@ -80,7 +80,6 @@ interface DietPlan {
   lastEditor: string;
 }
 
-// Create a context for managing clients, trainer details, workouts, workout plans, and diet plans
 export const TrainerContext = createContext<{
   clients: Client[];
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
@@ -92,6 +91,7 @@ export const TrainerContext = createContext<{
   setWorkoutPlans: React.Dispatch<React.SetStateAction<WorkoutPlan[]>>;
   dietPlans: DietPlan[];
   setDietPlans: React.Dispatch<React.SetStateAction<DietPlan[]>>;
+  fetchData: () => Promise<void>;
 }>({
   clients: [],
   setClients: () => {},
@@ -103,6 +103,7 @@ export const TrainerContext = createContext<{
   setWorkoutPlans: () => {},
   dietPlans: [],
   setDietPlans: () => {},
+  fetchData: async () => {},
 });
 
 const Stack = createStackNavigator();
@@ -115,55 +116,55 @@ const TrainerStack = () => {
   const [dietPlans, setDietPlans] = useState<DietPlan[]>([]); // Diet plans state
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Retrieve trainer ID from AsyncStorage
-        const trainerId = await AsyncStorage.getItem('userId');
+  const fetchData = async () => {
+    try {
+      // Retrieve trainer ID from AsyncStorage
+      const trainerId = await AsyncStorage.getItem('userId');
 
-        if (!trainerId) {
-          console.error('Trainer ID not found in AsyncStorage');
-          return;
-        }
-
-        // Fetch clients assigned to the trainer
-        const fetchedClients = await fetchClientsByTrainer(trainerId);
-        setClients(fetchedClients);
-
-        // Fetch trainer details
-        const fetchedTrainerDetails = await fetchTrainerDetails(trainerId);
-        if (fetchedTrainerDetails) {
-          setTrainerDetails(fetchedTrainerDetails);
-        }
-
-        // Fetch all workouts
-        const fetchedWorkouts = await fetchAllExercises();
-        if (fetchedWorkouts.success) {
-          setWorkoutData(fetchedWorkouts.data || []);
-        } else {
-          console.error('Error fetching workouts:', fetchedWorkouts.message);
-        }
-
-        // Fetch all workout plans
-        const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
-        if (fetchedWorkoutPlans.success) {
-          setWorkoutPlans(fetchedWorkoutPlans.data || []);
-        } else {
-          console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
-        }
-        
-        // Fetch all diet plans
-        const fetchedDietPlans = await fetchAllDietPlans();
-        if (fetchedDietPlans.success) {
-          setDietPlans(fetchedDietPlans.data || []);
-        } 
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
+      if (!trainerId) {
+        console.error('Trainer ID not found in AsyncStorage');
+        return;
       }
-    };
 
+      // Fetch clients assigned to the trainer
+      const fetchedClients = await fetchClientsByTrainer(trainerId);
+      setClients(fetchedClients);
+
+      // Fetch trainer details
+      const fetchedTrainerDetails = await fetchTrainerDetails(trainerId);
+      if (fetchedTrainerDetails) {
+        setTrainerDetails(fetchedTrainerDetails);
+      }
+
+      // Fetch all workouts
+      const fetchedWorkouts = await fetchAllExercises();
+      if (fetchedWorkouts.success) {
+        setWorkoutData(fetchedWorkouts.data || []);
+      } else {
+        console.error('Error fetching workouts:', fetchedWorkouts.message);
+      }
+
+      // Fetch all workout plans
+      const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
+      if (fetchedWorkoutPlans.success) {
+        setWorkoutPlans(fetchedWorkoutPlans.data || []);
+      } else {
+        console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
+      }
+      
+      // Fetch all diet plans
+      const fetchedDietPlans = await fetchAllDietPlans();
+      if (fetchedDietPlans.success) {
+        setDietPlans(fetchedDietPlans.data || []);
+      } 
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -188,6 +189,7 @@ const TrainerStack = () => {
         setWorkoutPlans,
         dietPlans,
         setDietPlans,
+        fetchData,
       }}>
       <Stack.Navigator
         initialRouteName="TrainerHome"

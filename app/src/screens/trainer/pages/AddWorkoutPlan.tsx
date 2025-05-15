@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import {
   View,
@@ -18,8 +18,10 @@ import SelectInput from '../components/SelectInput';
 import { addWorkoutPlan } from '~/api/trainer/AddWorkoutPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute } from '@react-navigation/native';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const AddWorkoutPlan = ({ navigation}: any) => {
+  const {fetchData}=useContext(TrainerContext);
   const [workoutPlanName, setWorkoutPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] =
@@ -103,9 +105,13 @@ const AddWorkoutPlan = ({ navigation}: any) => {
     try {
       const result = await addWorkoutPlan(workoutPlanData); // Call the Firebase API
       if (result.success) {
+        
         Alert.alert('Success', result.message, [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
+
+        fetchData();
+
       } else {
         Alert.alert('Error', result.message);
       }
