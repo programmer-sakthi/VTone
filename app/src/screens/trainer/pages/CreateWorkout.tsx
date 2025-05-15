@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import ImageUploadBox from '../components/ImageUploadBox';
 import { handleAddExercise } from '~/api/trainer/AddExcercise'; // Import the AddExercise API
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const CreateWorkout = ({ navigation }: any) => {
   const [exerciseName, setExerciseName] = useState<string>('');
@@ -20,7 +21,7 @@ const CreateWorkout = ({ navigation }: any) => {
   const [muscleName, setMuscleName] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false); // State to handle loading
-
+  const {fetchData} = useContext(TrainerContext);
   const handleAddMuscle = () => {
     if (muscleName.trim() !== '') {
       setTargetMuscles([...targetMuscles, muscleName]);
@@ -68,6 +69,8 @@ const CreateWorkout = ({ navigation }: any) => {
         Alert.alert('Success', result.message, [
           { text: 'OK', onPress: () => navigation.goBack() }, // Navigate back on success
         ]);
+
+        fetchData(); 
       } else {
         Alert.alert('Error', result.message);
       }

@@ -1,9 +1,9 @@
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
-// Define the DietPlan interface
-interface DietPlan {
-  id: string;
+// Define the DietPlan interface (should match everywhere in your app)
+export interface DietPlan {
+  dietPlanId: string;
   dietPlanName: string;
   dietPlanPicture: string;
   dietFileUrl: string;
@@ -35,7 +35,7 @@ export const fetchAllDietPlans = async (): Promise<{
     const dietPlans: DietPlan[] = dietPlansSnapshot.docs.map((doc) => {
       const data = doc.data();
       return {
-        id: doc.id,
+        dietPlanId: doc.id, // Use doc.id for Firestore document ID
         dietPlanName: data.dietPlanName,
         dietPlanPicture: data.dietPlanPicture,
         dietFileUrl: data.dietFileUrl,

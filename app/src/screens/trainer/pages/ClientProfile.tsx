@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,12 +7,13 @@ import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
 
 const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
-  const hasPlan = Boolean(plan?.name);
+  const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
 
   return (
     <View style={tw`mt-4`}>
@@ -54,7 +55,7 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId } = route.params;
-  const { clients, workoutPlans, dietPlans } = useContext(TrainerContext);
+  const { clients, workoutPlans, dietPlans,fetchData } = useContext(TrainerContext);
 
   const clientData = clients.find((client) => client.id === clientId);
 
@@ -62,6 +63,26 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
+
+  // Set workoutPlan and dietPlan based on clientData
+  useEffect(() => {
+    if (clientData?.workoutPlanId) {
+      const foundWorkoutPlan = workoutPlans.find(
+        (plan) => plan.workoutPlanId === clientData.workoutPlanId
+      );
+      setWorkoutPlan(foundWorkoutPlan || {});
+    } else {
+      setWorkoutPlan({});
+    }
+    if (clientData?.dietPlanId) {
+      const foundDietPlan = dietPlans.find(
+        (plan) => plan.dietPlanId === clientData.dietPlanId
+      );
+      setDietPlan(foundDietPlan || {});
+    } else {
+      setDietPlan({});
+    }
+  }, [clientData, workoutPlans, dietPlans]);
 
   const openPlanSheet = (planType: string) => {
     setSheetPlanType(planType);
@@ -74,15 +95,20 @@ const ClientProfile = ({ navigation, route }: any) => {
     const isWorkout = sheetPlanType === 'workout';
 
     if (action === 'remove') {
-      const emptyPlan = {
-        id: '',
-        name: '',
-        workoutPlanPicture: '',
-        dietPlanPicture: '',
-        imageUri: '',
-      };
-      isWorkout ? setWorkoutPlan(emptyPlan) : setDietPlan(emptyPlan);
-      setShowSheet(false);
+      removeClientPlan(clientId, isWorkout ? 'workout' : 'diet')
+        .then((res) => {
+          setShowSheet(false); // Close sheet first
+          setTimeout(() => {
+            Alert.alert("Plan Unassigned",res.message);
+            fetchData();
+          }, 300); // Delay to ensure sheet closes before alert
+        })
+        .catch((err) => {
+          setShowSheet(false);
+          setTimeout(() => {
+            Alert.alert("Error", err.message);
+          }, 300);
+        });
     }
 
     if (action === 'assign') {
@@ -96,11 +122,10 @@ const ClientProfile = ({ navigation, route }: any) => {
 
     if (action === 'edit') {
       const planToEdit = isWorkout ? workoutPlan : dietPlan;
-      navigation.navigate('Assign Plan', {
-        plan: planToEdit,
-        planType: sheetPlanType,
-        clientId,
-      });
+      navigation.navigate(
+        isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan',
+        { plan: planToEdit, edit: true }
+      );
       setShowSheet(false);
     }
   };
@@ -155,6 +180,7 @@ const ClientProfile = ({ navigation, route }: any) => {
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
             <AttendanceCalendar />
           </View>
+          <View>
           <Pressable
             onPress={() =>
               navigation.navigate('Assign Plan', {
@@ -171,6 +197,7 @@ const ClientProfile = ({ navigation, route }: any) => {
               clientId={clientId}
             />
           </Pressable>
+          </View>
           <Pressable
             onPress={() =>{
               navigation.navigate('Assign Plan', {

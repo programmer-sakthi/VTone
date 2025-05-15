@@ -5,10 +5,8 @@ import { fetchClientsByTrainer } from '~/api/trainer/FetchClientCollection';
 import { fetchTrainerDetails } from '~/api/trainer/FetchTrainerDetails';
 import { fetchAllExercises } from '~/api/trainer/FetchExcercise'; 
 import { fetchAllWorkoutPlans } from '~/api/trainer/FetchWorkoutPlans'; 
-import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; // Added import for diet plans
+import { fetchAllDietPlans } from '~/api/trainer/FetchDietPlans'; 
 import CustomHeader from '~/screens/admin/components/CustomStackHeader';
-import TrainerProfile from '~/screens/admin/pages/TrainerProfile';
-import AddMealScreen from '~/screens/client/pages/AddMeal';
 import WorkoutScreen from '~/screens/trainer/pages/EditWorkout';
 import TrainerHome from '~/screens/trainer/pages/TrainerHome';
 import { ActivityIndicator, View } from 'react-native';
@@ -16,9 +14,8 @@ import TrainerDietTabNavigation from './TrainerDietTabNavigation';
 import TrainerWorkoutTabNavigation from './TrainerWorkoutTabNavigation';
 import AddExerceses from '~/screens/trainer/pages/AddExerceses';
 import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
-import NotificationScreen from '~/screens/trainer/pages/Notification';
 import ClientProfile from '~/screens/trainer/pages/ClientProfile';
-import TrainerWorkoutPlan from '~/screens/trainer/pages/TrainerWorkoutPlan';
+import TrainerProfileEdit from '~/screens/trainer/pages/TrainerProfileEdit';
 import AddWorkoutPlan from '~/screens/trainer/pages/AddWorkoutPlan';
 import WorkoutDetails from '~/screens/trainer/pages/WorkoutDetails';
 import DietPlanDetails from '~/screens/trainer/pages/DietPlanDetails';
@@ -26,6 +23,11 @@ import AddDietPlan from '~/screens/trainer/pages/AddDietPlan';
 import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 
 // Define the Client interface
+interface WeightProgressEntry {
+  date: string;
+  weight: number;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -36,6 +38,9 @@ interface Client {
   trainer: string;
   weight: number;
   profilePicture: string;
+  workoutPlanId?: string;
+  dietPlanId?: string;
+  weightProgress?: WeightProgressEntry[];
 }
 
 // Define the TrainerDetails interface
@@ -60,6 +65,7 @@ interface WorkoutData {
 
 // Define the WorkoutPlan interface
 interface WorkoutPlan {
+  workoutPlanId: string;
   workoutPlanName: string;
   workoutPlanPicture: string;
   workoutPlanTime: string;
@@ -73,6 +79,7 @@ interface WorkoutPlan {
 
 // Define the DietPlan interface
 interface DietPlan {
+  dietPlanId: string;
   dietPlanName: string;
   dietPlanPicture: string;
   dietFileUrl: string;
@@ -80,7 +87,6 @@ interface DietPlan {
   lastEditor: string;
 }
 
-// Create a context for managing clients, trainer details, workouts, workout plans, and diet plans
 export const TrainerContext = createContext<{
   clients: Client[];
   setClients: React.Dispatch<React.SetStateAction<Client[]>>;
@@ -92,6 +98,7 @@ export const TrainerContext = createContext<{
   setWorkoutPlans: React.Dispatch<React.SetStateAction<WorkoutPlan[]>>;
   dietPlans: DietPlan[];
   setDietPlans: React.Dispatch<React.SetStateAction<DietPlan[]>>;
+  fetchData: () => Promise<void>;
 }>({
   clients: [],
   setClients: () => {},
@@ -103,6 +110,7 @@ export const TrainerContext = createContext<{
   setWorkoutPlans: () => {},
   dietPlans: [],
   setDietPlans: () => {},
+  fetchData: async () => {},
 });
 
 const Stack = createStackNavigator();
@@ -115,55 +123,55 @@ const TrainerStack = () => {
   const [dietPlans, setDietPlans] = useState<DietPlan[]>([]); // Diet plans state
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Retrieve trainer ID from AsyncStorage
-        const trainerId = await AsyncStorage.getItem('userId');
+  const fetchData = async () => {
+    try {
+      // Retrieve trainer ID from AsyncStorage
+      const trainerId = await AsyncStorage.getItem('userId');
 
-        if (!trainerId) {
-          console.error('Trainer ID not found in AsyncStorage');
-          return;
-        }
-
-        // Fetch clients assigned to the trainer
-        const fetchedClients = await fetchClientsByTrainer(trainerId);
-        setClients(fetchedClients);
-
-        // Fetch trainer details
-        const fetchedTrainerDetails = await fetchTrainerDetails(trainerId);
-        if (fetchedTrainerDetails) {
-          setTrainerDetails(fetchedTrainerDetails);
-        }
-
-        // Fetch all workouts
-        const fetchedWorkouts = await fetchAllExercises();
-        if (fetchedWorkouts.success) {
-          setWorkoutData(fetchedWorkouts.data || []);
-        } else {
-          console.error('Error fetching workouts:', fetchedWorkouts.message);
-        }
-
-        // Fetch all workout plans
-        const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
-        if (fetchedWorkoutPlans.success) {
-          setWorkoutPlans(fetchedWorkoutPlans.data || []);
-        } else {
-          console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
-        }
-        
-        // Fetch all diet plans
-        const fetchedDietPlans = await fetchAllDietPlans();
-        if (fetchedDietPlans.success) {
-          setDietPlans(fetchedDietPlans.data || []);
-        } 
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
+      if (!trainerId) {
+        console.error('Trainer ID not found in AsyncStorage');
+        return;
       }
-    };
 
+      // Fetch clients assigned to the trainer
+      const fetchedClients = await fetchClientsByTrainer(trainerId);
+      setClients(fetchedClients);
+
+      // Fetch trainer details
+      const fetchedTrainerDetails = await fetchTrainerDetails(trainerId);
+      if (fetchedTrainerDetails) {
+        setTrainerDetails(fetchedTrainerDetails);
+      }
+
+      // Fetch all workouts
+      const fetchedWorkouts = await fetchAllExercises();
+      if (fetchedWorkouts.success) {
+        setWorkoutData(fetchedWorkouts.data || []);
+      } else {
+        console.error('Error fetching workouts:', fetchedWorkouts.message);
+      }
+
+      // Fetch all workout plans
+      const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
+      if (fetchedWorkoutPlans.success) {
+        setWorkoutPlans(fetchedWorkoutPlans.data as WorkoutPlan[] || []);
+      } else {
+        console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
+      }
+      
+      // Fetch all diet plans
+      const fetchedDietPlans = await fetchAllDietPlans();
+      if (fetchedDietPlans.success) {
+        setDietPlans(fetchedDietPlans.data as DietPlan[] || []);
+      } 
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
 
@@ -188,6 +196,7 @@ const TrainerStack = () => {
         setWorkoutPlans,
         dietPlans,
         setDietPlans,
+        fetchData,
       }}>
       <Stack.Navigator
         initialRouteName="TrainerHome"
@@ -198,11 +207,9 @@ const TrainerStack = () => {
         <Stack.Screen name="WorkoutPlan" component={TrainerWorkoutTabNavigation} />
         <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
-        <Stack.Screen name="AddExcercise" component={AddMealScreen} initialParams={{ name: null }} />
-        <Stack.Screen name="AddMeal" component={AddMealScreen} initialParams={{ name: null }} />
         <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
         <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
-        <Stack.Screen name="Notification" component={NotificationScreen} />
+        {/* <Stack.Screen name="Notification" component={NotificationScreen} /> */}
         <Stack.Screen name="Workout Details" component={WorkoutDetails} initialParams={{plan : null}} />
         <Stack.Screen name="Edit Workout Plan" component={AddWorkoutPlan} initialParams={{ plan: null }} />
         <Stack.Screen
@@ -217,8 +224,8 @@ const TrainerStack = () => {
         />
         <Stack.Screen name="Assign Plan" component={AssignPlan} initialParams={{ plan: null }} />
         <Stack.Screen
-          name="TrainerProfile"
-          component={TrainerProfile}
+          name="TrainerProfileEdit"
+          component={TrainerProfileEdit}
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />

@@ -34,13 +34,13 @@ export default function TrainerHome({ navigation }: any) {
           <View className="flex-row items-center justify-between">
             <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 className="h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]"
                 onPress={() => navigation.navigate('Notification')}>
                 <Ionicons name="notifications-outline" size={24} color={Colors.whiteShade} />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
               <TouchableOpacity
-                onPress={logout}
+                onPress={() => console.log("home menu pressed")}
                 className="h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]">
                 <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
@@ -50,7 +50,7 @@ export default function TrainerHome({ navigation }: any) {
           <View className="mt-4 flex-row items-center gap-4">
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate('TrainerProfile', { trainerId: trainerDetails?.trainerId })
+                navigation.navigate('TrainerProfileEdit', { trainerDetails })
               }>
               <Image
                 source={{
@@ -60,7 +60,7 @@ export default function TrainerHome({ navigation }: any) {
               />
             </TouchableOpacity>
             <View>
-              <Text className="text-5xl font-bold text-white">
+              <Text className="text-xl font-bold text-white">
                 Hello, {trainerDetails?.trainerName || 'Trainer'}
               </Text>
               <Text className="text-lg font-bold text-gray-400">{clients.length} Clients Assigned</Text>
@@ -99,7 +99,7 @@ export default function TrainerHome({ navigation }: any) {
               <View className="mr-3 h-20 w-20 overflow-hidden rounded-2xl bg-gray-300">
                 <Image
                   source={{
-                    uri: client.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
+                    uri: client.profilePicture,
                   }}
                   className="h-full w-full"
                 />

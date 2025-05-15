@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import {
   View,
@@ -11,53 +11,38 @@ import {
   SafeAreaView,
   Alert,
 } from 'react-native';
-import { FileSearch, ImageUp } from 'lucide-react-native';
 import DateInput from '../components/DateInput';
 import ImageUploadBox from '../components/ImageUploadBox';
 import SelectInput from '../components/SelectInput';
 import { addWorkoutPlan } from '~/api/trainer/AddWorkoutPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute } from '@react-navigation/native';
+import { editWorkoutPlan } from '~/api/trainer/EditWorkoutPlan';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
-const AddWorkoutPlan = ({ navigation}: any) => {
+const AddWorkoutPlan = ({ navigation }: any) => {
+  const { fetchData } = useContext(TrainerContext);
   const [workoutPlanName, setWorkoutPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [selectedDocument, setSelectedDocument] =
-    useState<DocumentPicker.DocumentPickerAsset | null>(null);
   const [timeDuration, setTimeDuration] = useState<number>(0);
   const [timeUnit, setTimeUnit] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(''); // State for the selected date
   const [exercises, setExercises] = useState<any[]>([]); // Array of exercises
+  const [saving, setSaving] = useState(false);
+  const { plan }: any = useRoute().params;
+  const [workoutPlanId, setWorkoutPlanId] = useState<string>(plan?.workoutPlanId || '');
 
-  const { plan } : any = useRoute().params;
-
-  useEffect(() =>{
-      if(plan){
+  useEffect(() => {
+    if (plan) {
       setWorkoutPlanName(plan.workoutPlanName);
       setSelectedImageUri(plan.workoutPlanPicture);
       setTimeDuration(plan.workoutPlanTime.split(' ')[0]);
       setTimeUnit(plan.workoutPlanTime.split(' ')[1]);
       setSelectedDate(plan.date);
       setExercises(plan.exercises);
+      setWorkoutPlanId(plan.workoutPlanId);
     }
-  },[plan]);
-
-  const pickDocument = async () => {
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ['image/jpeg', 'image/png', 'application/pdf'],
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
-
-      if (result.assets && result.assets.length > 0) {
-        setSelectedDocument(result.assets[0]);
-        console.log('Selected file:', selectedDocument);
-      }
-    } catch (err) {
-      console.log('File pick error:', err);
-    }
-  };
+  }, [plan]);
 
   const handleSaveWorkoutPlan = async () => {
     if (!workoutPlanName.trim()) {
@@ -91,38 +76,66 @@ const AddWorkoutPlan = ({ navigation}: any) => {
       return;
     }
 
+    let finalWorkoutPlanId = workoutPlanId;
+    if (!plan) {
+      const now = new Date();
+      const formattedDate =
+        now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0') +
+        '_' +
+        String(now.getHours()).padStart(2, '0') +
+        String(now.getMinutes()).padStart(2, '0') +
+        String(now.getSeconds()).padStart(2, '0');
+      finalWorkoutPlanId = `${trainerId}_${formattedDate}`;
+      setWorkoutPlanId(finalWorkoutPlanId);
+    }
+
     const workoutPlanData = {
+      workoutPlanId: finalWorkoutPlanId,
       workoutPlanName,
       workoutPlanPicture: selectedImageUri,
       exercises, // Array of exercise references with sets and reps
       workoutPlanTime: `${timeDuration} ${timeUnit}`,
       date: selectedDate, // Add the selected date
-      trainerId, // Add the trainer ID
+      trainerId: plan ? plan.trainerId : trainerId, // Add the trainer ID
     };
 
+    setSaving(true);
+
     try {
-      const result = await addWorkoutPlan(workoutPlanData); // Call the Firebase API
+      let result;
+      if (plan) {
+        // Edit mode
+        result = await editWorkoutPlan(workoutPlanData);
+      } else {
+        // Add mode
+        result = await addWorkoutPlan(workoutPlanData);
+      }
       if (result.success) {
         Alert.alert('Success', result.message, [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
+
+        fetchData();
       } else {
         Alert.alert('Error', result.message);
       }
     } catch (error) {
       console.error('Error saving workout plan:', error);
       Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+    } finally {
+      setSaving(false);
     }
   };
 
-
   const handleAddExercise = () => {
-    navigation.navigate('Exercise', { exercises , setExercises });
+    navigation.navigate('Exercise', { exercises, setExercises });
   };
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      {plan && <View className='mb-4 h-4 rounded-b-4xl bg-header_bg px-4'/>}
+      {plan && <View className="mb-4 h-4 rounded-b-4xl bg-header_bg px-4" />}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
@@ -164,12 +177,16 @@ const AddWorkoutPlan = ({ navigation}: any) => {
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
             onPress={handleAddExercise}>
-            <Text className="text-xl font-bold text-white">{plan ? `Edit Exercises` :`Add Exercise +`} </Text>
+            <Text className="text-xl font-bold text-white">{plan ? `Edit Exercises` : `Add Exercise +`} </Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"
-            onPress={handleSaveWorkoutPlan}>
-            <Text className="text-xl font-bold text-white">Save Plan</Text>
+            onPress={handleSaveWorkoutPlan}
+            disabled={saving}
+          >
+            <Text className="text-xl font-bold text-white">
+              {saving ? 'Saving...' : 'Save Plan'}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
