@@ -1,6 +1,6 @@
 import express from "express";
 import multer from "multer";
-import { uploadProfilePicture } from "../controllers/cloudinaryController.js";
+import { uploadProfilePicture, uploadWorkoutPlanPicture } from "../controllers/cloudinaryController.js";
 
 const router = express.Router();
 
@@ -12,6 +12,13 @@ router.post(
   "/uploadProfilePicture",
   upload.single("profilePicture"),
   uploadProfilePicture
+);
+
+// New route for workout plan picture
+router.post(
+  "/uploadWorkoutPlanPicture",
+  upload.single("workoutPlanPicture"),
+  uploadWorkoutPlanPicture
 );
 
 router.get("/test", (req, res) => {

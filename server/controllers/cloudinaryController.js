@@ -35,10 +35,10 @@ const ensureUploadsDir = () => {
   }
 };
 
-// Use this middleware in your routes file before calling uploadProfilePicture
-// For example: router.post('/uploadProfilePicture', upload.single('profilePicture'), uploadProfilePicture);
+// Middleware for profile picture (not used directly in routes, but available if needed)
 export const uploadProfilePictureMiddleware = upload.single("profilePicture");
 
+// Controller: Upload Profile Picture
 export const uploadProfilePicture = async (req, res) => {
   try {
     ensureUploadsDir();
@@ -69,6 +69,51 @@ export const uploadProfilePicture = async (req, res) => {
 
     res.status(200).json({
       message: "Profile picture uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+
+    res.status(500).json({
+      message: "Upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// Controller: Upload Workout Plan Picture
+export const uploadWorkoutPlanPicture = async (req, res) => {
+  try {
+    ensureUploadsDir();
+
+    console.log("Request body:", req.body);
+    console.log("Request file:", req.file);
+
+    const { trainerId, workoutPlanName } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    if (!trainerId || !workoutPlanName) {
+      return res.status(400).json({ message: "trainerId and workoutPlanName are required" });
+    }
+
+    // Use a unique public_id for each workout plan (overwrites if exists)
+    const publicId = `vtone/workoutPlans/${trainerId}_${workoutPlanName}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/workoutPlans",
+      overwrite: true,
+    });
+
+    // Delete local temp file
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Workout plan picture uploaded successfully",
       url: result.secure_url,
     });
   } catch (error) {
