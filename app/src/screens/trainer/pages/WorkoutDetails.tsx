@@ -29,7 +29,7 @@ const WorkoutDetails = ({ navigation, route }: any) => {
               exercise.sets.map((set: any, setIndex: number) => (
                 <View key={setIndex} className="mb-2 ml-2">
                   <Text className="text-gray-300">
-                    Set {setIndex + 1}: {set.reps} reps @ {set.weight} kg
+                    Set {setIndex + 1}: {set.reps} reps ----- {set.weight} kg
                   </Text>
                 </View>
               ))

@@ -125,3 +125,32 @@ export const uploadWorkoutPlanPicture = async (req, res) => {
     });
   }
 };
+
+export const deleteWorkoutPlanPicture = async (req, res) => {
+  try {
+    const { publicId } = req.body;
+
+    if (!publicId) {
+      return res.status(400).json({ message: "publicId is required" });
+    }
+
+    // Delete the image from Cloudinary
+    const result = await cloudinary.uploader.destroy(publicId);
+
+    if (result.result === "not found") {
+      return res.status(404).json({ message: "Image not found in Cloudinary" });
+    }
+
+    res.status(200).json({
+      message: "Workout plan picture deleted successfully",
+      result,
+    });
+  } catch (error) {
+    console.error("Delete error:", error);
+
+    res.status(500).json({
+      message: "Delete failed",
+      error: error.message,
+    });
+  }
+};

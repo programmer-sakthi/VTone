@@ -18,7 +18,9 @@ import SelectInput from '../components/SelectInput';
 import { addWorkoutPlan } from '~/api/trainer/AddWorkoutPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute } from '@react-navigation/native';
+import { editWorkoutPlan } from '~/api/trainer/EditWorkoutPlan';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+
 
 const AddWorkoutPlan = ({ navigation}: any) => {
   const {fetchData}=useContext(TrainerContext);
@@ -30,7 +32,8 @@ const AddWorkoutPlan = ({ navigation}: any) => {
   const [timeUnit, setTimeUnit] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(''); // State for the selected date
   const [exercises, setExercises] = useState<any[]>([]); // Array of exercises
-
+  const [oldWorkoutPlanName, setOldName] = useState<string>('');
+  
   const { plan } : any = useRoute().params;
 
   useEffect(() =>{
@@ -41,6 +44,7 @@ const AddWorkoutPlan = ({ navigation}: any) => {
       setTimeUnit(plan.workoutPlanTime.split(' ')[1]);
       setSelectedDate(plan.date);
       setExercises(plan.exercises);
+      setOldName(plan.workoutPlanName);
     }
   },[plan]);
 
@@ -103,7 +107,14 @@ const AddWorkoutPlan = ({ navigation}: any) => {
     };
 
     try {
-      const result = await addWorkoutPlan(workoutPlanData); // Call the Firebase API
+    let result;
+    if (plan) {
+      // Edit mode
+      result = await editWorkoutPlan(workoutPlanData,oldWorkoutPlanName);
+    } else {
+      // Add mode
+      result = await addWorkoutPlan(workoutPlanData);
+    }
       if (result.success) {
         
         Alert.alert('Success', result.message, [
