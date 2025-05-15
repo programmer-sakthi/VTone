@@ -60,7 +60,7 @@ export default function TrainerHome({ navigation }: any) {
               />
             </TouchableOpacity>
             <View>
-              <Text className="text-5xl font-bold text-white">
+              <Text className="text-xl font-bold text-white">
                 Hello, {trainerDetails?.trainerName || 'Trainer'}
               </Text>
               <Text className="text-lg font-bold text-gray-400">{clients.length} Clients Assigned</Text>
@@ -99,7 +99,7 @@ export default function TrainerHome({ navigation }: any) {
               <View className="mr-3 h-20 w-20 overflow-hidden rounded-2xl bg-gray-300">
                 <Image
                   source={{
-                    uri: client.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
+                    uri: client.profilePicture,
                   }}
                   className="h-full w-full"
                 />

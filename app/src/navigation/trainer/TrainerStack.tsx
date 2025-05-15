@@ -26,6 +26,11 @@ import AddDietPlan from '~/screens/trainer/pages/AddDietPlan';
 import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 
 // Define the Client interface
+interface WeightProgressEntry {
+  date: string;
+  weight: number;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -36,6 +41,9 @@ interface Client {
   trainer: string;
   weight: number;
   profilePicture: string;
+  workoutPlanId?: string;
+  dietPlanId?: string;
+  weightProgress?: WeightProgressEntry[];
 }
 
 // Define the TrainerDetails interface
@@ -60,6 +68,7 @@ interface WorkoutData {
 
 // Define the WorkoutPlan interface
 interface WorkoutPlan {
+  workoutPlanId: string;
   workoutPlanName: string;
   workoutPlanPicture: string;
   workoutPlanTime: string;
@@ -73,6 +82,7 @@ interface WorkoutPlan {
 
 // Define the DietPlan interface
 interface DietPlan {
+  dietPlanId: string;
   dietPlanName: string;
   dietPlanPicture: string;
   dietFileUrl: string;
@@ -147,7 +157,7 @@ const TrainerStack = () => {
       // Fetch all workout plans
       const fetchedWorkoutPlans = await fetchAllWorkoutPlans();
       if (fetchedWorkoutPlans.success) {
-        setWorkoutPlans(fetchedWorkoutPlans.data || []);
+        setWorkoutPlans(fetchedWorkoutPlans.data as WorkoutPlan[] || []);
       } else {
         console.error('Error fetching workout plans:', fetchedWorkoutPlans.message);
       }
@@ -155,7 +165,7 @@ const TrainerStack = () => {
       // Fetch all diet plans
       const fetchedDietPlans = await fetchAllDietPlans();
       if (fetchedDietPlans.success) {
-        setDietPlans(fetchedDietPlans.data || []);
+        setDietPlans(fetchedDietPlans.data as DietPlan[] || []);
       } 
     } catch (error) {
       console.error('Error fetching data:', error);

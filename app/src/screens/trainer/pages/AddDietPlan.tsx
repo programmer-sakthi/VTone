@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -13,24 +13,29 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { FileSearch } from 'lucide-react-native';
 import ImageUploadBox from '../components/ImageUploadBox';
-import { addDietPlan } from '~/api/trainer/AddDietPlan'; // Import the backend function
+import { addDietPlan } from '~/api/trainer/AddDietPlan';
+import { editDietPlan } from '~/api/trainer/EditDietPlan';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const AddDietPlan = ({ navigation, route }: any) => {
   const { plan }: any = route.params;
+  const { fetchData } = useContext(TrainerContext);
+  const [dietPlanId, setDietPlanId] = useState<string>(plan?.dietPlanId || '');
   const [dietPlanName, setDietPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(
-    null
-  );
+  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (plan) {
+      setDietPlanId(plan.dietPlanId);
       setDietPlanName(plan.dietPlanName);
       setSelectedImageUri(plan.dietPlanPicture);
       setSelectedDocument({ uri: plan.dietFileUrl, name: plan.dietFileUrl });
     }
-  }, []);
+  }, [plan]);
+
   const pickDocument = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -39,8 +44,6 @@ const AddDietPlan = ({ navigation, route }: any) => {
       });
 
       if (!result.canceled) {
-        // In newer versions of expo-document-picker, the result structure has changed
-        // The file info is in the assets array
         const asset = result.assets[0];
         setSelectedDocument({ uri: asset.uri, name: asset.name || 'Unnamed File' });
         console.log('Selected file:', asset.name);
@@ -52,7 +55,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
     }
   };
 
-  const handleAddDietPlan = async () => {
+  const handleSaveDietPlan = async () => {
     if (!dietPlanName.trim()) {
       Alert.alert('Error', 'Diet Plan Name is required.');
       return;
@@ -74,26 +77,53 @@ const AddDietPlan = ({ navigation, route }: any) => {
       return;
     }
 
+    setSaving(true);
+
+    let finalDietPlanId = dietPlanId;
+    if (!plan) {
+      const now = new Date();
+      const formattedDate =
+        now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0') +
+        '_' +
+        String(now.getHours()).padStart(2, '0') +
+        String(now.getMinutes()).padStart(2, '0') +
+        String(now.getSeconds()).padStart(2, '0');
+      finalDietPlanId = `${trainerId}_${formattedDate}`;
+      setDietPlanId(finalDietPlanId);
+    }
+
     const dietPlan = {
+      dietPlanId: finalDietPlanId,
       dietPlanName,
       dietPlanPicture: selectedImageUri,
-      dietFileUrl: selectedDocument.uri,
-      trainerId,
+      dietFileUrl: selectedDocument?.uri,
+      trainerId: plan? plan.trainerId : trainerId,
       lastEditor: trainerId,
     };
 
     try {
-      const result = await addDietPlan(dietPlan); // Call the backend function
+      let result;
+      if (plan) {
+        result = await editDietPlan(dietPlan);
+      } else {
+        result = await addDietPlan(dietPlan);
+      }
       if (result.success) {
         Alert.alert('Success', result.message, [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
+
+        fetchData();
       } else {
         Alert.alert('Error', result.message);
       }
     } catch (error) {
       console.error('Error saving diet plan:', error);
       Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -121,7 +151,9 @@ const AddDietPlan = ({ navigation, route }: any) => {
           <Text className="mb-1 text-xl font-semibold text-white">Upload Diet File</Text>
           <TouchableOpacity
             className="flex-row items-center rounded-xl bg-gray-800 px-4 py-3"
-            onPress={pickDocument}>
+            onPress={pickDocument}
+            disabled={saving}
+          >
             <FileSearch size={24} color="#A1A1AA" />
             <Text className="ml-2 text-xl font-semibold text-gray-400">
               {selectedDocument ? selectedDocument.name : 'Browse File'}
@@ -133,8 +165,12 @@ const AddDietPlan = ({ navigation, route }: any) => {
 
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"
-            onPress={handleAddDietPlan}>
-            <Text className="text-xl font-bold text-white">Save Plan</Text>
+            onPress={handleSaveDietPlan}
+            disabled={saving}
+          >
+            <Text className="text-xl font-bold text-white">
+              {saving ? 'Saving...' : plan ? 'Update Plan' : 'Save Plan'}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

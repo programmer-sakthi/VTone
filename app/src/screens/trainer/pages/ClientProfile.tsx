@@ -7,12 +7,12 @@ import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
-  const hasPlan = Boolean(plan?.name);
+  const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
 
   return (
     <View style={tw`mt-4`}>
@@ -62,6 +62,26 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
+
+  // Set workoutPlan and dietPlan based on clientData
+  useEffect(() => {
+    if (clientData?.workoutPlanId) {
+      const foundWorkoutPlan = workoutPlans.find(
+        (plan) => plan.workoutPlanId === clientData.workoutPlanId
+      );
+      setWorkoutPlan(foundWorkoutPlan || {});
+    } else {
+      setWorkoutPlan({});
+    }
+    if (clientData?.dietPlanId) {
+      const foundDietPlan = dietPlans.find(
+        (plan) => plan.dietPlanId === clientData.dietPlanId
+      );
+      setDietPlan(foundDietPlan || {});
+    } else {
+      setDietPlan({});
+    }
+  }, [clientData, workoutPlans, dietPlans]);
 
   const openPlanSheet = (planType: string) => {
     setSheetPlanType(planType);
@@ -155,6 +175,7 @@ const ClientProfile = ({ navigation, route }: any) => {
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
             <AttendanceCalendar />
           </View>
+          <View>
           <Pressable
             onPress={() =>
               navigation.navigate('Assign Plan', {
@@ -171,6 +192,7 @@ const ClientProfile = ({ navigation, route }: any) => {
               clientId={clientId}
             />
           </Pressable>
+          </View>
           <Pressable
             onPress={() =>{
               navigation.navigate('Assign Plan', {

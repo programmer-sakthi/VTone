@@ -2,14 +2,19 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 import axios from 'axios';
 
+const BACKEND_URL = process.env.BACKEND_URL;
+const SERVER_UPLOAD_THUMBNAIL_URL = `${BACKEND_URL}/api/cloudinary/uploadDietPlanThumbnail`;
+const SERVER_UPLOAD_FILE_URL = `${BACKEND_URL}/api/cloudinary/uploadDietPlanFile`;
+
 /**
  * Adds a new diet plan to the Firestore 'DietPlan' collection.
- * Uploads both the diet plan thumbnail and PDF file to Cloudinary,
+ * Uploads both the diet plan thumbnail and PDF file to your server (which uploads to Cloudinary),
  * and stores the diet plan details in Firestore.
  * @param dietPlanData - The diet plan data to be added.
  * @returns A promise resolving to a success message or rejecting with an error message.
  */
 export const addDietPlan = async (dietPlanData: {
+  dietPlanId: string;
   dietPlanName: string;
   trainerId: string;
   dietPlanPicture: string; // Local image URI for thumbnail
@@ -17,65 +22,50 @@ export const addDietPlan = async (dietPlanData: {
   lastEditor: string;
 }): Promise<{ success: boolean; message: string }> => {
   try {
-    // Common Cloudinary config
-    const cloudinaryName = process.env.CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
-    const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${cloudinaryName}/image/upload`;
-    const pdfUploadUrl = `https://api.cloudinary.com/v1_1/${cloudinaryName}/raw/upload`;
-
-    // Step 1: Upload the diet plan thumbnail to Cloudinary
+    // Step 1: Upload the diet plan thumbnail to your server
+    const thumbnailFormat = dietPlanData.dietPlanPicture.split('.').pop() || 'jpeg';
     const thumbnailFormData = new FormData();
     thumbnailFormData.append('file', {
       uri: dietPlanData.dietPlanPicture,
-      type: 'image/jpeg', // Adjust based on the file type
-      name: `${dietPlanData.trainerId}_${dietPlanData.dietPlanName}_thumbnail.jpeg`,
+      type: `image/${thumbnailFormat}`,
+      name: `${dietPlanData.dietPlanId}.${thumbnailFormat}`,
     } as any);
-    thumbnailFormData.append('upload_preset', uploadPreset);
-    thumbnailFormData.append('folder', `vtone/DietPlan/thumbnails`); // Store in DietPlan/thumbnails folder
+    thumbnailFormData.append('dietPlanId', dietPlanData.dietPlanId);
 
-    const thumbnailUploadResponse = await axios.post(cloudinaryUrl, thumbnailFormData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    const thumbnailUploadResponse = await axios.post(SERVER_UPLOAD_THUMBNAIL_URL, thumbnailFormData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
 
-    const cloudinaryThumbnailUrl = thumbnailUploadResponse.data.secure_url; // Get the Cloudinary URL for thumbnail
+    const cloudinaryThumbnailUrl = thumbnailUploadResponse.data.url;
 
-    // Step 2: Upload the diet PDF file to Cloudinary
-    // Determine file type from extension
+    // Step 2: Upload the diet PDF file to your server
     const fileExtension = dietPlanData.dietFileUrl.split('.').pop()?.toLowerCase() || 'pdf';
-    const fileType = fileExtension === 'pdf' ? 'application/pdf' : 
-                    (fileExtension === 'png' ? 'image/png' : 'image/jpeg');
-    
-    const pdfFormData = new FormData();
-    pdfFormData.append('file', {
+    const fileType = fileExtension === 'pdf' ? 'application/pdf' :
+      (fileExtension === 'png' ? 'image/png' : 'image/jpeg');
+
+    const fileFormData = new FormData();
+    fileFormData.append('file', {
       uri: dietPlanData.dietFileUrl,
       type: fileType,
-      name: `${dietPlanData.trainerId}_${dietPlanData.dietPlanName}.${fileExtension}`,
+      name: `${dietPlanData.dietPlanId}.${fileExtension}`,
     } as any);
-    pdfFormData.append('upload_preset', uploadPreset);
-    pdfFormData.append('folder', `vtone/DietPlan/documents`); // Store in DietPlan/documents folder
-    
-    // Use different endpoint based on file type
-    const fileUploadUrl = fileExtension === 'pdf' ? pdfUploadUrl : cloudinaryUrl;
-    
-    const pdfUploadResponse = await axios.post(fileUploadUrl, pdfFormData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+    fileFormData.append('dietPlanId', dietPlanData.dietPlanId);
+
+    const fileUploadResponse = await axios.post(SERVER_UPLOAD_FILE_URL, fileFormData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
 
-    const cloudinaryPdfUrl = pdfUploadResponse.data.secure_url; // Get the Cloudinary URL for PDF
+    const cloudinaryFileUrl = fileUploadResponse.data.url;
 
     // Step 3: Save the diet plan details in Firestore
-    const dietPlanRef = doc(db, 'DietPlan', `${dietPlanData.trainerId}_${dietPlanData.dietPlanName}`);
+    const dietPlanRef = doc(db, 'DietPlan', dietPlanData.dietPlanId);
     const dietPlanDataWithUrls = {
       ...dietPlanData,
-      dietPlanPicture: cloudinaryThumbnailUrl, // Replace local URI with Cloudinary URL for thumbnail
-      dietFileUrl: cloudinaryPdfUrl, // Replace local URI with Cloudinary URL for PDF
+      dietPlanPicture: cloudinaryThumbnailUrl,
+      dietFileUrl: cloudinaryFileUrl,
     };
 
-    await setDoc(dietPlanRef, dietPlanDataWithUrls); // Save diet plan data to Firestore
+    await setDoc(dietPlanRef, dietPlanDataWithUrls);
 
     return { success: true, message: 'Diet Plan added successfully!' };
   } catch (error: any) {
