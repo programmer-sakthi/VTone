@@ -35,10 +35,10 @@ const ensureUploadsDir = () => {
   }
 };
 
-// Use this middleware in your routes file before calling uploadProfilePicture
-// For example: router.post('/uploadProfilePicture', upload.single('profilePicture'), uploadProfilePicture);
+// Middleware for profile picture (not used directly in routes, but available if needed)
 export const uploadProfilePictureMiddleware = upload.single("profilePicture");
 
+// Controller: Upload Profile Picture
 export const uploadProfilePicture = async (req, res) => {
   try {
     ensureUploadsDir();
@@ -59,7 +59,7 @@ export const uploadProfilePicture = async (req, res) => {
 
     // Upload to Cloudinary with folder and filename as userId
     const result = await cloudinary.uploader.upload(file.path, {
-      public_id: `vtone/profilePictures/${userId}`,
+      public_id: `${userId}`,
       folder: "vtone/profilePictures",
       overwrite: true,
     });
@@ -76,6 +76,293 @@ export const uploadProfilePicture = async (req, res) => {
 
     res.status(500).json({
       message: "Upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// Controller: Upload Workout Plan Picture
+export const uploadWorkoutPlanPicture = async (req, res) => {
+  try {
+    ensureUploadsDir();
+            console.log("BODY:", req.body);
+    console.log("file:", req.file);
+    const { workoutPlanId } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    if (!workoutPlanId) {
+      return res.status(400).json({ message: "workoutPlanId is required" });
+    }
+
+    const fileFormat = file.originalname.split('.').pop() || 'jpeg';
+    const publicId = `${workoutPlanId}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/workoutPlans",
+      overwrite: true,
+      resource_type: "image",
+    });
+
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Workout plan picture uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+
+    res.status(500).json({
+      message: "Upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// Delete Workout Plan Picture
+export const deleteWorkoutPlanPicture = async (req, res) => {
+  try {
+    const { workoutPlanId } = req.body;
+    if (!workoutPlanId) {
+      return res.status(400).json({ message: "workoutPlanId is required" });
+    }
+
+    const result = await cloudinary.uploader.destroy(
+      `vtone/workoutPlans/${workoutPlanId}`,
+      { resource_type: "image" }
+    );
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Workout plan picture deletion processed",
+        result: result.result,
+      });
+    } else {
+      return res.status(500).json({ message: "Failed to delete image", result });
+    }
+  } catch (error) {
+    console.error("Delete Workout Plan Error:", error);
+    res.status(500).json({
+      message: "Cloudinary delete failed",
+      error: error.message,
+    });
+  }
+};
+
+export const uploadDietPlanThumbnail = async (req, res) => {
+  try {
+    ensureUploadsDir();
+
+    const { dietPlanId } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    if (!dietPlanId) {
+      return res.status(400).json({ message: "dietPlanId is required" });
+    }
+
+    const fileFormat = file.originalname.split('.').pop() || 'jpeg';
+    const publicId = `${dietPlanId}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/DietPlan/thumbnails",
+      overwrite: true,
+      resource_type: "image",
+    });
+
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Diet plan thumbnail uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload thumbnail error:", error);
+
+    res.status(500).json({
+      message: "Thumbnail upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// Controller: Upload Diet Plan File (PDF or image)
+export const uploadDietPlanFile = async (req, res) => {
+  try {
+    ensureUploadsDir();
+
+    const { dietPlanId } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    if (!dietPlanId) {
+      return res.status(400).json({ message: "dietPlanId is required" });
+    }
+
+    const fileFormat = file.originalname.split('.').pop() || 'pdf';
+    const publicId = `${dietPlanId}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/DietPlan/documents",
+      overwrite: true,
+      resource_type: fileFormat === 'pdf' ? "raw" : "image",
+    });
+
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Diet plan file uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload file error:", error);
+
+    res.status(500).json({
+      message: "File upload failed",
+      error: error.message,
+    });
+  }
+};
+
+export const uploadExercisePicture = async (req, res) => {
+  try {
+    ensureUploadsDir();
+
+    const { workoutName } = req.body;
+    const file = req.file;
+
+    console.log("Received workoutName:", workoutName);
+console.log("Received file:", file);
+
+    if (!file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    if (!workoutName) {
+      return res.status(400).json({ message: "workoutName is required" });
+    }
+
+    const fileFormat = file.originalname.split('.').pop() || 'jpeg';
+    const publicId = `${workoutName}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/exercises",
+      overwrite: true,
+      resource_type: "image",
+    });
+
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Exercise picture uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload exercise picture error:", error);
+
+    res.status(500).json({
+      message: "Exercise picture upload failed",
+      error: error.message,
+    });
+  }
+};
+
+// Delete Diet Plan Thumbnail
+export const deleteDietPlanThumbnail = async (req, res) => {
+  try {
+    const { dietPlanId } = req.body;
+    if (!dietPlanId) {
+      return res.status(400).json({ message: "dietPlanId is required" });
+    }
+
+    const result = await cloudinary.uploader.destroy(
+      `vtone/DietPlan/thumbnails/${dietPlanId}`,
+      { resource_type: "image" }
+    );
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Diet plan thumbnail deletion processed",
+        result: result.result,
+      });
+    } else {
+      return res.status(500).json({ message: "Failed to delete thumbnail", result });
+    }
+  } catch (error) {
+    console.error("Delete Diet Plan Thumbnail Error:", error);
+    res.status(500).json({
+      message: "Cloudinary delete failed",
+      error: error.message,
+    });
+  }
+};
+
+// Delete Diet Plan File
+export const deleteDietPlanFile = async (req, res) => {
+  try {
+    const { dietPlanId } = req.body;
+    if (!dietPlanId) {
+      return res.status(400).json({ message: "dietPlanId is required" });
+    }
+
+    const result = await cloudinary.uploader.destroy(
+      `vtone/DietPlan/documents/${dietPlanId}`,
+      { resource_type: "raw" }
+    );
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Diet plan file deletion processed",
+        result: result.result,
+      });
+    } else {
+      return res.status(500).json({ message: "Failed to delete file", result });
+    }
+  } catch (error) {
+    console.error("Delete Diet Plan File Error:", error);
+    res.status(500).json({
+      message: "Cloudinary delete failed",
+      error: error.message,
+    });
+  }
+};
+
+// Delete Exercise Picture
+export const deleteExercisePicture = async (req, res) => {
+  try {
+    const { workoutName } = req.body;
+    if (!workoutName) {
+      return res.status(400).json({ message: "workoutName is required" });
+    }
+
+    const result = await cloudinary.uploader.destroy(
+      `vtone/exercises/${workoutName}`,
+      { resource_type: "raw" }
+    );
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        success:true,
+        message: "Exercise picture deletion processed",
+        result: result.result,
+      });
+    } else {
+      return res.status(500).json({ message: "Failed to delete image", result });
+    }
+  } catch (error) {
+    console.error("Delete Exercise Picture Error:", error);
+    res.status(500).json({
+      message: "Cloudinary delete failed",
       error: error.message,
     });
   }

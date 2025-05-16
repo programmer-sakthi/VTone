@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,12 +7,13 @@ import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack'; // Import TrainerContext
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
 
-const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: any) => {
-  const hasPlan = Boolean(plan?.name);
+const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
+  const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
 
   return (
     <View style={tw`mt-4`}>
@@ -23,10 +24,13 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: any) => {
             <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
           </Pressable>
         )}
-        <Pressable onPress={onCardPress}>
+        <Pressable>
           {hasPlan ? (
             <>
-              <Image source={{ uri: plan.imageUri }} style={tw`w-full h-50 rounded-xl`} />
+              <Image
+                source={{ uri: plan.imageUri || plan.workoutPlanPicture || plan.dietPlanPicture }}
+                style={tw`w-full h-50 rounded-xl`}
+              />
               <LinearGradient
                 colors={['transparent', 'rgba(0,0,0,0.8)']}
                 start={{ x: 0.5, y: 0 }}
@@ -38,7 +42,8 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: any) => {
               </Text>
             </>
           ) : (
-            <View style={tw`w-full h-50 rounded-xl border-2 border-white justify-center items-center`}>
+            <View
+              style={tw`w-full h-50 rounded-xl border-2 border-white justify-center items-center`}>
               <Text style={textStyle(16, '600', Colors.whiteShade)}>Assign {title}</Text>
             </View>
           )}
@@ -49,37 +54,79 @@ const PlanCard = ({ title, plan, onCardPress, onOptionsPress }: any) => {
 };
 
 const ClientProfile = ({ navigation, route }: any) => {
-  const { clientId } = route.params; // Get clientId from route params
-  const { clients } = useContext(TrainerContext); // Access clients from TrainerContext
+  const { clientId } = route.params;
+  const { clients, workoutPlans, dietPlans,fetchData } = useContext(TrainerContext);
 
-  // Find the client from TrainerContext using clientId
   const clientData = clients.find((client) => client.id === clientId);
 
   const [showSheet, setShowSheet] = useState(false);
-  const [workoutPlan, setWorkoutPlan] = useState({});
-  const [dietPlan, setDietPlan] = useState({});
-  const [sheetPlanType, setSheetPlanType] = useState(null);
+  const [workoutPlan, setWorkoutPlan] = useState<any>({});
+  const [dietPlan, setDietPlan] = useState<any>({});
+  const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
 
-  const openPlanSheet = (planType: any) => {
+  // Set workoutPlan and dietPlan based on clientData
+  useEffect(() => {
+    if (clientData?.workoutPlanId) {
+      const foundWorkoutPlan = workoutPlans.find(
+        (plan) => plan.workoutPlanId === clientData.workoutPlanId
+      );
+      setWorkoutPlan(foundWorkoutPlan || {});
+    } else {
+      setWorkoutPlan({});
+    }
+    if (clientData?.dietPlanId) {
+      const foundDietPlan = dietPlans.find(
+        (plan) => plan.dietPlanId === clientData.dietPlanId
+      );
+      setDietPlan(foundDietPlan || {});
+    } else {
+      setDietPlan({});
+    }
+  }, [clientData, workoutPlans, dietPlans]);
+
+  const openPlanSheet = (planType: string) => {
     setSheetPlanType(planType);
     setShowSheet(true);
   };
 
-  const navigateToEdit = (planType: any, planObj: any) => {
-    navigation.navigate(planType === 'workout' ? 'EditPlanScreen' : 'EditDiet', { plan: planObj });
-    setShowSheet(false);
-  };
-
-  const onSheetAction = (action: any) => {
+  const onSheetAction = (action: string) => {
     if (!sheetPlanType) return;
+
     const isWorkout = sheetPlanType === 'workout';
-    const currPlan = isWorkout ? workoutPlan : dietPlan;
 
     if (action === 'remove') {
-      isWorkout ? setWorkoutPlan({ imageUri: '', name: '' }) : setDietPlan({ imageUri: '', name: '' });
+      removeClientPlan(clientId, isWorkout ? 'workout' : 'diet')
+        .then((res) => {
+          setShowSheet(false); // Close sheet first
+          setTimeout(() => {
+            Alert.alert("Plan Unassigned",res.message);
+            fetchData();
+          }, 300); // Delay to ensure sheet closes before alert
+        })
+        .catch((err) => {
+          setShowSheet(false);
+          setTimeout(() => {
+            Alert.alert("Error", err.message);
+          }, 300);
+        });
+    }
+
+    if (action === 'assign') {
+      navigation.navigate('Assign Plan', {
+        plan: {},
+        planType: sheetPlanType,
+        clientId,
+      });
       setShowSheet(false);
-    } else {
-      navigateToEdit(sheetPlanType, currPlan);
+    }
+
+    if (action === 'edit') {
+      const planToEdit = isWorkout ? workoutPlan : dietPlan;
+      navigation.navigate(
+        isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan',
+        { plan: planToEdit, edit: true }
+      );
+      setShowSheet(false);
     }
   };
 
@@ -90,8 +137,7 @@ const ClientProfile = ({ navigation, route }: any) => {
           colors={['rgba(253,85,85,0.4)', 'rgba(17,18,20,0)']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
-          style={tw`px-4 pt-12 pb-4`}
-        >
+          style={tw`px-4 pt-12 pb-4`}>
           <View style={tw`flex-row justify-between items-center`}>
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
@@ -120,14 +166,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             ].map(([label, value], index) => (
               <View key={index} style={tw`flex-row mb-2 border-b border-white/10 pb-1 gap-5`}>
                 <Text style={textStyle(14, '600', Colors.whiteShade)}>{label}:</Text>
-                <Text
-                  style={textStyle(
-                    14,
-                    '600',
-                    label === 'Fee' && value === 'Paid' ? 'green' : Colors.whiteShade
-                  )}>
-                  {value}
-                </Text>
+                <Text style={textStyle(14, '600', Colors.whiteShade)}>{value}</Text>
               </View>
             ))}
           </View>
@@ -141,28 +180,53 @@ const ClientProfile = ({ navigation, route }: any) => {
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
             <AttendanceCalendar />
           </View>
-
-          <>
+          <View>
+          <Pressable
+            onPress={() =>
+              navigation.navigate('Assign Plan', {
+                plan: workoutPlan,
+                planType: 'workout',
+                clientId,
+              })
+            }>
             <PlanCard
               title="Workout Plan"
               plan={workoutPlan}
-              onCardPress={() => navigateToEdit('workout', workoutPlan)}
               onOptionsPress={() => openPlanSheet('workout')}
+              navigation={navigation}
+              clientId={clientId}
             />
+          </Pressable>
+          </View>
+          <Pressable
+            onPress={() =>{
+              navigation.navigate('Assign Plan', {
+                plan: dietPlan,
+                planType: 'diet',
+                clientId,
+              });
+              console.log('pressed');
+            }}>
             <PlanCard
               title="Diet Plan"
               plan={dietPlan}
-              onCardPress={() => navigateToEdit('diet', dietPlan)}
               onOptionsPress={() => openPlanSheet('diet')}
+              navigation={navigation}
+              clientId={clientId}
             />
-          </>
+          </Pressable>
         </View>
       </ScrollView>
+
       <CustomBottomSheet isVisible={showSheet} onClose={() => setShowSheet(false)}>
-        <TouchableOpacity style={tw`p-4 border-b border-gray-500`} onPress={() => onSheetAction('edit')}>
+        <TouchableOpacity
+          style={tw`p-4 border-b border-gray-500`}
+          onPress={() => onSheetAction('edit')}>
           <Text style={tw`text-white text-lg`}>Edit Plan</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={tw`p-4 border-b border-gray-500`} onPress={() => onSheetAction('assign')}>
+        <TouchableOpacity
+          style={tw`p-4 border-b border-gray-500`}
+          onPress={() => onSheetAction('assign')}>
           <Text style={tw`text-white text-lg`}>Assign Other Plan</Text>
         </TouchableOpacity>
         <TouchableOpacity style={tw`p-4`} onPress={() => onSheetAction('remove')}>

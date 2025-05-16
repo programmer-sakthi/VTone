@@ -6,54 +6,56 @@ interface WorkoutData {
   workoutName: string;
   description: string;
   targetMuscles: string[];
-  workoutPicture: string; // Local image URI
+  workoutPicture: string; // Local image URI or existing URL
 }
 
+const BACKEND_URL = process.env.BACKEND_URL;
+const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadExercisePicture`;
+
 /**
- * Adds a new workout to the Firestore 'Workout' collection.
- * Uploads the workout image to Cloudinary and stores the workout details in Firestore.
+ * Adds a new workout to the Firestore 'Workouts' collection.
+ * Uploads the workout image to your server (which uploads to Cloudinary) and stores the workout details in Firestore.
  * @param workoutData - The workout data to be added.
  * @returns A promise resolving to a success message or rejecting with an error message.
  */
-const handleAddExercise = async (workoutData: WorkoutData): Promise<{ success: boolean; message: string }> => {
+const handleAddExercise = async (
+  workoutData: WorkoutData
+): Promise<{ success: boolean; message: string }> => {
   try {
-    // Step 1: Upload the image to Cloudinary
-    const cloudinaryName = process.env.CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+    let workoutPictureUrl = workoutData.workoutPicture;
 
-    const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${cloudinaryName}/image/upload`;
+    // Step 1: Upload the image to your server if it's a local file
+    if (workoutPictureUrl && workoutPictureUrl.startsWith("file://")) {
+      const fileFormat = workoutPictureUrl.split(".").pop() || "jpeg";
+      const formData = new FormData();
+      formData.append("file", {
+        uri: workoutPictureUrl,
+        type: `image/${fileFormat}`,
+        name: `${workoutData.workoutName}.${fileFormat}`,
+      } as any);
+      formData.append("workoutName", workoutData.workoutName);
 
-    const formData = new FormData();
-    formData.append("file", {
-      uri: workoutData.workoutPicture,
-      type: "image/jpeg", // Adjust based on the file type
-      name: `${workoutData.workoutName}.jpeg`, // Use workoutName as the file name
-    } as any);
-    formData.append("upload_preset", uploadPreset);
-    formData.append("folder", "vtone/workout"); // Store in vtone/workout folder
+      const response = await axios.post(SERVER_UPLOAD_URL, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-    const uploadResponse = await axios.post(cloudinaryUrl, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-
-    const cloudinaryImageUrl = uploadResponse.data.secure_url; // Get the Cloudinary URL
+      workoutPictureUrl = response.data.url;
+    }
 
     // Step 2: Save the workout details in Firestore
     const workoutRef = doc(db, "Workouts", workoutData.workoutName); // Use workoutName as document ID
     const workoutDataWithCloudUrl = {
       ...workoutData,
-      workoutPicture: cloudinaryImageUrl, // Replace local URI with Cloudinary URL
+      workoutPicture: workoutPictureUrl, // Replace local URI with uploaded URL
     };
 
-    await setDoc(workoutRef, workoutDataWithCloudUrl); // Save workout data to Firestore
+    await setDoc(workoutRef, workoutDataWithCloudUrl);
 
     console.log("Workout added successfully");
-    return { success: true, message: "Workout added successfully" }; // Return success message
+    return { success: true, message: "Workout added successfully" };
   } catch (error: any) {
     console.error("Error adding workout:", error);
-    return { success: false, message: "Error adding workout: " + error.message }; // Return error message
+    return { success: false, message: "Error adding workout: " + error.message };
   }
 };
 

@@ -1,6 +1,11 @@
 import { collection, query, where, getDocs, doc } from "firebase/firestore";
 import { db } from "~/firebase/firebaseConfig";
 
+interface WeightProgressEntry {
+  date: string;
+  weight: number;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -11,6 +16,9 @@ interface Client {
   trainer: string; // Trainer reference as a string
   weight: number;
   profilePicture: string; // URL for the profile picture
+  workoutPlanId?: string;
+  dietPlanId?: string;
+  weightProgress?: WeightProgressEntry[];
 }
 
 const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
@@ -23,20 +31,44 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
     const querySnapshot = await getDocs(clientsQuery);
 
     // Map the query results to an array of Client objects
-    const clients: Client[] = querySnapshot.docs.map((doc) => {
-      const data = doc.data();
-      return {
-        id: doc.id,
+    const clients: Client[] = [];
+    for (const docSnap of querySnapshot.docs) {
+      const data = docSnap.data();
+      const client: Client = {
+        id: docSnap.id,
         name: data.name,
         email: data.email,
         gender: data.gender,
         height: data.height,
         phone: data.phone,
-        trainer: data.trainer.path, // Convert the trainer reference to a string path
+        trainer: data.trainer.path,
         weight: data.weight,
-        profilePicture: data.profilePicture || `https://randomuser.me/api/portraits/men/${Math.floor(Math.random() * 10)}.jpg`, // Use placeholder if no profile picture
+        profilePicture: data.profileImage || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`,
       };
-    });
+
+      // Fetch workoutPlanId and dietPlanId if present
+      if (data.workoutPlanId) {
+        client.workoutPlanId = data.workoutPlanId;
+      }
+      if (data.dietPlanId) {
+        client.dietPlanId = data.dietPlanId;
+      }
+
+      // Fetch WeightProgress subcollection if it exists
+      const weightProgressRef = collection(db, "Clients", docSnap.id, "WeightProgress");
+      const weightProgressSnapshot = await getDocs(weightProgressRef);
+      if (!weightProgressSnapshot.empty) {
+        client.weightProgress = weightProgressSnapshot.docs.map((wpDoc) => {
+          const wpData = wpDoc.data();
+          return {
+            date: wpData.date,
+            weight: wpData.weight,
+          };
+        });
+      }
+
+      clients.push(client);
+    }
 
     return clients;
   } catch (error) {

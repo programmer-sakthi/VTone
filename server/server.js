@@ -4,6 +4,7 @@ import express from "express";
 import cloudinaryRoutes from "./routes/cloudinaryRoutes.js";
 
 const app = express();
+app.use(express.json());
 
 app.use("/api/cloudinary", cloudinaryRoutes);
 

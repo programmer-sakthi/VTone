@@ -2,53 +2,60 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 import axios from 'axios';
 
+const BACKEND_URL = process.env.BACKEND_URL;
+const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadWorkoutPlanPicture`;
+
 /**
- * Adds a new workout plan to the Firestore 'WorkoutPlan' collection.
- * Uploads the workout plan picture to Cloudinary and stores the workout plan details in Firestore.
+ * Adds a workout plan in the Firestore 'WorkoutPlan' collection.
+ * Uploads the workout plan picture to Cloudinary via the server and stores the workout plan details in Firestore.
+ * The workoutPlanId is used as the Firestore document ID and as the Cloudinary image name.
  * @param workoutPlanData - The workout plan data to be added.
  * @returns A promise resolving to a success message or rejecting with an error message.
  */
 export const addWorkoutPlan = async (workoutPlanData: {
+  workoutPlanId: string;
   workoutPlanName: string;
   trainerId: string;
-  workoutPlanPicture: string; // Local image URI
+  workoutPlanPicture: string; // Local image URI or existing Cloudinary URL
   exercises: { exerciseRef: string; sets: number; reps: number }[];
   workoutPlanTime: string;
   date: string;
 }): Promise<{ success: boolean; message: string }> => {
   try {
-    // Step 1: Upload the workout plan picture to Cloudinary
-    const cloudinaryName = process.env.CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+    let workoutPlanPictureUrl = workoutPlanData.workoutPlanPicture;
 
-    const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${cloudinaryName}/image/upload`;
+    // Step 1: Check if the workoutPlanPicture is a local URI or an existing Cloudinary URL
+    if (workoutPlanPictureUrl.startsWith('file://')) {
+      // Extract file format from URI (e.g., jpg, png)
+      const fileFormat = workoutPlanPictureUrl.split('.').pop() || 'jpeg';
 
-    const formData = new FormData();
-    formData.append('file', {
-      uri: workoutPlanData.workoutPlanPicture,
-      type: 'image/jpeg', // Adjust based on the file type
-      name: `${workoutPlanData.trainerId}_${workoutPlanData.workoutPlanName}.jpeg`,
-    } as any);
-    formData.append('upload_preset', uploadPreset);
-    formData.append('folder', `vtone/workoutplan`); // Store in vtone/workoutplan folder
+      // Create a FormData object to send to the server
+      const formData = new FormData();
+      formData.append('file', {
+        uri: workoutPlanPictureUrl,
+        type: `image/${fileFormat}`,
+        name: `${workoutPlanData.workoutPlanId}.${fileFormat}`,
+      } as any);
+      formData.append('workoutPlanId', workoutPlanData.workoutPlanId);
 
-    const uploadResponse = await axios.post(cloudinaryUrl, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+      // Send the image to your server endpoint
+      const response = await axios.post(SERVER_UPLOAD_URL, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
 
-    const cloudinaryImageUrl = uploadResponse.data.secure_url; // Get the Cloudinary URL
+      // Get the uploaded image URL from your server's response
+      workoutPlanPictureUrl = response.data.url;
+    }
 
-    // Step 2: Save the workout plan details in Firestore
-    const workoutPlanRef = doc(db, 'WorkoutPlan', `${workoutPlanData.trainerId}_${workoutPlanData.workoutPlanName}`); // Use workoutPlanName as document ID
+    // Step 2: Save the workout plan details in Firestore using workoutPlanId as document ID
+    const workoutPlanRef = doc(db, 'WorkoutPlan', workoutPlanData.workoutPlanId);
     const workoutPlanDataWithCloudUrl = {
       ...workoutPlanData,
-      workoutPlanPicture: cloudinaryImageUrl, // Replace local URI with Cloudinary URL
+      workoutPlanPicture: workoutPlanPictureUrl, // Replace local URI with Cloudinary URL
       lastEditor: workoutPlanData.trainerId, // Add last editor field
     };
 
-    await setDoc(workoutPlanRef, workoutPlanDataWithCloudUrl); // Save workout plan data to Firestore
+    await setDoc(workoutPlanRef, workoutPlanDataWithCloudUrl); // Save workout plan data in Firestore
 
     return { success: true, message: 'Workout Plan added successfully!' };
   } catch (error: any) {

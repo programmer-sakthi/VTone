@@ -1,6 +1,16 @@
 import express from "express";
 import multer from "multer";
-import { uploadProfilePicture } from "../controllers/cloudinaryController.js";
+import {
+  uploadProfilePicture,
+  uploadWorkoutPlanPicture,
+  deleteWorkoutPlanPicture,
+  uploadDietPlanThumbnail,
+  uploadDietPlanFile,
+  uploadExercisePicture,
+  deleteDietPlanThumbnail,
+  deleteDietPlanFile,
+  deleteExercisePicture, 
+} from "../controllers/cloudinaryController.js";
 
 const router = express.Router();
 
@@ -12,6 +22,51 @@ router.post(
   "/uploadProfilePicture",
   upload.single("profilePicture"),
   uploadProfilePicture
+);
+
+router.post(
+  "/uploadWorkoutPlanPicture",
+  upload.single("file"),
+  uploadWorkoutPlanPicture
+);
+
+router.post(
+  "/deleteWorkoutPlanPicture",
+  deleteWorkoutPlanPicture
+);
+
+// Add these routes for deleting diet plan assets
+router.post(
+  "/deleteDietPlanThumbnail",
+  deleteDietPlanThumbnail
+);
+
+router.post(
+  "/deleteDietPlanFile",
+  deleteDietPlanFile
+);
+
+router.post(
+  "/uploadDietPlanThumbnail",
+  upload.single("file"),
+  uploadDietPlanThumbnail
+);
+
+router.post(
+  "/uploadDietPlanFile",
+  upload.single("file"),
+  uploadDietPlanFile
+);
+
+router.post(
+  "/uploadExercisePicture",
+  upload.single("file"),
+  uploadExercisePicture
+);
+
+router.post(
+  "/deleteExercisePicture",
+  deleteExercisePicture
 );
 
 router.get("/test", (req, res) => {
