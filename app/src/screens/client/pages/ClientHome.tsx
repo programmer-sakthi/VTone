@@ -11,23 +11,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
 import { AuthContext } from '~/context/AuthContext';
+import WeightLossTracker from '../components/WeightLossTracker';
 
 const screenWidth = Dimensions.get('window').width;
-
-const weightData = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [
-    {
-      data: [70, 71, 69, 72, 71, 73],
-      color: () => 'red',
-      strokeWidth: 2,
-    },
-  ],
-};
 
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
@@ -140,34 +129,9 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
-      <Pressable className="mx-6 mb-10 mt-6 rounded-3xl bg-[#24262B] p-4"
-        onPress={() => navigation.navigate('ClientProgress')}>
-        <Text className="text-lg font-bold text-white">Progress</Text>
-        <View className="mt-2 flex flex-row items-center justify-between">
-          <Text className="text-gray-300">Weight Loss</Text>
-          <View className="flex flex-row space-x-2">
-            <Text className="text-gray-400">Weekly</Text>
-            <Text className="ml-2 font-bold text-red-500">Monthly</Text>
-          </View>
-        </View>
-
-        <LineChart
-          data={weightData}
-          width={screenWidth - 68}
-          height={200}
-          chartConfig={{
-            backgroundColor: 'white',
-            backgroundGradientFrom: '#100c08',
-            backgroundGradientTo: '#2100c08',
-            decimalPlaces: 1,
-            color: () => 'red',
-            labelColor: () => 'white',
-            style: { borderRadius: 10 },
-          }}
-          style={{ marginTop: 10, borderRadius: 10 }}
-          bezier
-        />
-        <Text className="mt-2 text-center text-xs text-gray-400">May 2025</Text>
+      {/* Replace the existing chart section with the WeightLossTracker component */}
+      <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
+        <WeightLossTracker navigation={navigation} />
       </Pressable>
     </ScrollView>
   );
