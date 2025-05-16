@@ -36,7 +36,8 @@ const AssignPlan = ({ navigation, route }: any) => {
   };
 
   return (
-    <View className="flex-1 bg-black px-4 pt-6">
+    <View className="flex-1 bg-black">
+      <View className="h-4 rounded-b-3xl bg-header_bg" />
       <Text className="mb-4 ml-2 text-xl font-bold text-white">
         Assign {planType === 'workout' ? 'Workout' : 'Diet'} Plan
       </Text>
@@ -83,14 +84,14 @@ const AssignPlan = ({ navigation, route }: any) => {
         onPress={handleAssignPlan}
         disabled={!selectedPlan || assigning}
         className={`mx-6 mb-2 mt-6 rounded-full py-4 ${
-          selectedPlan && !assigning ? 'bg-[#3688F7]' : 'bg-gray-600'
+          selectedPlan && !assigning ? 'bg-red-500' : 'bg-gray-600'
         }`}>
         <Text className="text-center text-lg font-bold text-white">
           {assigning ? 'Assigning...' : 'Assign Plan'}
         </Text>
       </Pressable>
       {assigning && (
-        <Text className="mb-8 text-center text-white text-base">Assigning, please wait...</Text>
+        <Text className="mb-8 text-center text-base text-white">Assigning, please wait...</Text>
       )}
     </View>
   );
