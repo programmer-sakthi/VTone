@@ -9,6 +9,7 @@ import {
   uploadExercisePicture,
   deleteDietPlanThumbnail,
   deleteDietPlanFile,
+  deleteExercisePicture, 
 } from "../controllers/cloudinaryController.js";
 
 const router = express.Router();
@@ -61,6 +62,11 @@ router.post(
   "/uploadExercisePicture",
   upload.single("file"),
   uploadExercisePicture
+);
+
+router.post(
+  "/deleteExercisePicture",
+  deleteExercisePicture
 );
 
 router.get("/test", (req, res) => {
