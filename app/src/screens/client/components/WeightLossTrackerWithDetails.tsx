@@ -1,5 +1,6 @@
 import { Entypo } from '@expo/vector-icons';
-import { useRef, useState } from 'react';
+import { format } from 'date-fns';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, PanResponder, Text, TouchableOpacity, View } from 'react-native';
 import Svg, {
   Circle,
@@ -10,34 +11,56 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
+import {
+  fetchLastSevenDaysWeightProgress,
+  WeightProgressWithDate,
+} from '~/api/client/fetchWeightProgress';
 
 const screenWidth = Dimensions.get('window').width;
 
 const WeightLossTracker = () => {
   const [activeTab, setActiveTab] = useState('monthly');
-  const [currentYear, setCurrentYear] = useState(2025);
-  const [selectedIndex, setSelectedIndex] = useState(4); // Default to May (index 4)
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+  const [selectedIndex, setSelectedIndex] = useState(6); // Default to today (last index)
+  const [weeklyData, setWeeklyData] = useState<WeightProgressWithDate[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Chart dimensions
-  const chartWidth = screenWidth - 48; // Adjusted to match your padding
+  const chartWidth = screenWidth - 48;
   const chartHeight = 220;
   const paddingHorizontal = 10;
   const paddingBottom = 30;
   const paddingTop = 20;
 
-  // Monthly data
+  // Monthly data (keeping this for now, can be updated later)
   const monthlyData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
     values: [78, 82, 78.5, 74, 75.5, 74],
   };
 
-  // Weekly data
-  const weeklyData = {
-    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    values: [75.5, 75.3, 75.1, 75.0, 74.8, 74.7, 74.5],
+  // Fetch weekly data
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await fetchLastSevenDaysWeightProgress();
+        setWeeklyData(data);
+      } catch (error) {
+        console.error('Error fetching weight data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // Process weekly data for display
+  const processedWeeklyData = {
+    labels: weeklyData.map((item) => format(new Date(item.date), 'EEE')),
+    values: weeklyData.map((item) => item.weight),
   };
 
-  const data = activeTab === 'weekly' ? weeklyData : monthlyData;
+  const data = activeTab === 'weekly' ? processedWeeklyData : monthlyData;
 
   // Find min and max values for scaling
   const minValue = Math.min(...data.values) - 2;
@@ -88,7 +111,7 @@ const WeightLossTracker = () => {
   ).current;
 
   // Handle touch on the chart
-  const handleTouch = (x) => {
+  const handleTouch = (x: number) => {
     // Calculate which point is closest to the touch
     const effectiveWidth = chartWidth - 2 * paddingHorizontal;
     const segmentWidth = effectiveWidth / (data.labels.length - 1);
@@ -110,6 +133,14 @@ const WeightLossTracker = () => {
 
   // Selected point
   const selectedPoint = points[selectedIndex];
+
+  if (isLoading) {
+    return (
+      <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
+        <Text className="text-lg font-bold text-white">Loading...</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
@@ -161,7 +192,7 @@ const WeightLossTracker = () => {
           {/* Line chart */}
           <Path d={linePath} stroke="#ff5757" strokeWidth={3} fill="none" />
 
-          {/* Month labels */}
+          {/* Day/Month labels */}
           {data.labels.map((label, i) => (
             <SvgText
               key={i}
