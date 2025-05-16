@@ -1,8 +1,36 @@
-import React from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useContext } from 'react';
+import { View, Text, Image, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { handleDeleteWorkoutPlan } from '~/api/trainer/DeleteWorkoutPlan';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const WorkoutDetails = ({ navigation, route }: any) => {
   const { plan } = route.params;
+  const { fetchData } = useContext(TrainerContext);
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Delete Workout Plan',
+      `Are you sure you want to delete "${plan.workoutPlanName}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            const res = await handleDeleteWorkoutPlan(plan.workoutPlanId, plan.workoutPlanPicture);
+            if (res.success) {
+              Alert.alert('Deleted', res.message);
+              fetchData();
+              navigation.goBack();
+            } else {
+              Alert.alert('Error', res.message);
+            }
+          }
+        }
+      ]
+    );
+  };
 
   return (
     <View className="flex-1 bg-black">
@@ -29,7 +57,7 @@ const WorkoutDetails = ({ navigation, route }: any) => {
               exercise.sets.map((set: any, setIndex: number) => (
                 <View key={setIndex} className="mb-2 ml-2">
                   <Text className="text-gray-300">
-                    Set {setIndex + 1}: {set.reps} reps @ {set.weight} kg
+                    Set {setIndex + 1}: {set.reps} reps ----- {set.weight} kg
                   </Text>
                 </View>
               ))
@@ -38,12 +66,20 @@ const WorkoutDetails = ({ navigation, route }: any) => {
             )}
           </View>
         ))}
-        
+
         <TouchableOpacity
           onPress={() => navigation.navigate('Edit Workout Plan', { plan })}
           className="mt-6 h-14 items-center justify-center rounded-xl bg-red-500"
         >
           <Text className="text-xl font-bold text-white">Edit Plan</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={handleDelete}
+          className="mt-4 h-14 flex-row items-center justify-center rounded-xl bg-gray-800"
+        >
+          <Ionicons name="trash-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
+          <Text className="text-lg font-bold text-red-500">Delete Plan</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>
