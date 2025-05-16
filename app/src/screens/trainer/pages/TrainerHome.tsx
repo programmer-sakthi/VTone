@@ -22,14 +22,9 @@ export default function TrainerHome({ navigation }: any) {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <View className="flex h-56 flex-col">
+      <View className="flex h-60 flex-col">
         <View
-          className="flex-1 flex-col p-4 pt-12"
-          style={{
-            backgroundColor: Colors.gray,
-            borderBottomLeftRadius: 24,
-            borderBottomRightRadius: 24,
-          }}>
+ className="flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12 pb6">
           <View className="flex-row items-center justify-between">
             <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
