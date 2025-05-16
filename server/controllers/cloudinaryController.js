@@ -59,7 +59,7 @@ export const uploadProfilePicture = async (req, res) => {
 
     // Upload to Cloudinary with folder and filename as userId
     const result = await cloudinary.uploader.upload(file.path, {
-      public_id: `vtone/profilePictures/${userId}`,
+      public_id: `${userId}`,
       folder: "vtone/profilePictures",
       overwrite: true,
     });
@@ -98,7 +98,7 @@ export const uploadWorkoutPlanPicture = async (req, res) => {
     }
 
     const fileFormat = file.originalname.split('.').pop() || 'jpeg';
-    const publicId = `vtone/workoutPlans/${workoutPlanId}`;
+    const publicId = `${workoutPlanId}`;
 
     const result = await cloudinary.uploader.upload(file.path, {
       public_id: publicId,
@@ -123,44 +123,32 @@ export const uploadWorkoutPlanPicture = async (req, res) => {
   }
 };
 
+// Delete Workout Plan Picture
 export const deleteWorkoutPlanPicture = async (req, res) => {
   try {
     const { workoutPlanId } = req.body;
-
-    console.log("workoutplanid : "+workoutPlanId)
     if (!workoutPlanId) {
       return res.status(400).json({ message: "workoutPlanId is required" });
     }
 
-    // Use the correct public ID format and resource_type
-    const publicId = `vtone/workoutPlans/${workoutPlanId}`;
-    console.log(`Attempting to delete Cloudinary image with public ID: ${publicId}`);
+    const result = await cloudinary.uploader.destroy(
+      `vtone/workoutPlans/${workoutPlanId}`,
+      { resource_type: "image" }
+    );
 
-    let result = await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
-
-if (result.result === "not found") {
-  result = await cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
-}
-
-    console.log("Cloudinary delete result:", result);
-
-    // Accept both "ok" and "not found" as success
-    if (result.result !== "ok" && result.result !== "not found") {
-      return res.status(500).json({
-        message: "Failed to delete image from Cloudinary",
-        result
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Workout plan picture deletion processed",
+        result: result.result,
       });
+    } else {
+      return res.status(500).json({ message: "Failed to delete image", result });
     }
-
-    res.status(200).json({
-      message: "Workout plan picture deletion processed",
-      result: result.result
-    });
   } catch (error) {
-    console.error("Error in deleteWorkoutPlanPicture:", error);
+    console.error("Delete Workout Plan Error:", error);
     res.status(500).json({
       message: "Cloudinary delete failed",
-      error: error.message
+      error: error.message,
     });
   }
 };
@@ -180,7 +168,7 @@ export const uploadDietPlanThumbnail = async (req, res) => {
     }
 
     const fileFormat = file.originalname.split('.').pop() || 'jpeg';
-    const publicId = `vtone/DietPlan/thumbnails/${dietPlanId}`;
+    const publicId = `${dietPlanId}`;
 
     const result = await cloudinary.uploader.upload(file.path, {
       public_id: publicId,
@@ -221,7 +209,7 @@ export const uploadDietPlanFile = async (req, res) => {
     }
 
     const fileFormat = file.originalname.split('.').pop() || 'pdf';
-    const publicId = `vtone/DietPlan/documents/${dietPlanId}`;
+    const publicId = `${dietPlanId}`;
 
     const result = await cloudinary.uploader.upload(file.path, {
       public_id: publicId,
@@ -253,6 +241,9 @@ export const uploadExercisePicture = async (req, res) => {
     const { workoutName } = req.body;
     const file = req.file;
 
+    console.log("Received workoutName:", workoutName);
+console.log("Received file:", file);
+
     if (!file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
@@ -261,7 +252,7 @@ export const uploadExercisePicture = async (req, res) => {
     }
 
     const fileFormat = file.originalname.split('.').pop() || 'jpeg';
-    const publicId = `vtone/exercises/${workoutName}`;
+    const publicId = `${workoutName}`;
 
     const result = await cloudinary.uploader.upload(file.path, {
       public_id: publicId,
@@ -286,7 +277,7 @@ export const uploadExercisePicture = async (req, res) => {
   }
 };
 
-// Delete Diet Plan Thumbnail (image)
+// Delete Diet Plan Thumbnail
 export const deleteDietPlanThumbnail = async (req, res) => {
   try {
     const { dietPlanId } = req.body;
@@ -294,34 +285,29 @@ export const deleteDietPlanThumbnail = async (req, res) => {
       return res.status(400).json({ message: "dietPlanId is required" });
     }
 
-    const publicId = `vtone/DietPlan/thumbnails/${dietPlanId}`;
-    console.log(`Attempting to delete DietPlan thumbnail with public ID: ${publicId}`);
+    const result = await cloudinary.uploader.destroy(
+      `vtone/DietPlan/thumbnails/${dietPlanId}`,
+      { resource_type: "image" }
+    );
 
-    const result = await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
-
-    console.log("Cloudinary delete result (thumbnail):", result);
-
-    if (result.result !== "ok" && result.result !== "not found") {
-      return res.status(500).json({
-        message: "Failed to delete diet plan thumbnail from Cloudinary",
-        result
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Diet plan thumbnail deletion processed",
+        result: result.result,
       });
+    } else {
+      return res.status(500).json({ message: "Failed to delete thumbnail", result });
     }
-
-    res.status(200).json({
-      message: "Diet plan thumbnail deletion processed",
-      result: result.result
-    });
   } catch (error) {
-    console.error("Error in deleteDietPlanThumbnail:", error);
+    console.error("Delete Diet Plan Thumbnail Error:", error);
     res.status(500).json({
       message: "Cloudinary delete failed",
-      error: error.message
+      error: error.message,
     });
   }
 };
 
-// Delete Diet Plan File (PDF or image)
+// Delete Diet Plan File
 export const deleteDietPlanFile = async (req, res) => {
   try {
     const { dietPlanId } = req.body;
@@ -329,34 +315,55 @@ export const deleteDietPlanFile = async (req, res) => {
       return res.status(400).json({ message: "dietPlanId is required" });
     }
 
-    const publicId = `vtone/DietPlan/documents/${dietPlanId}`;
-    console.log(`Attempting to delete DietPlan file with public ID: ${publicId}`);
+    const result = await cloudinary.uploader.destroy(
+      `vtone/DietPlan/documents/${dietPlanId}`,
+      { resource_type: "raw" }
+    );
 
-    // Try deleting as raw (for PDF), fallback to image if not found
-    let result = await cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
-
-    if (result.result === "not found") {
-      result = await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
-    }
-
-    console.log("Cloudinary delete result (file):", result);
-
-    if (result.result !== "ok" && result.result !== "not found") {
-      return res.status(500).json({
-        message: "Failed to delete diet plan file from Cloudinary",
-        result
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        message: "Diet plan file deletion processed",
+        result: result.result,
       });
+    } else {
+      return res.status(500).json({ message: "Failed to delete file", result });
     }
-
-    res.status(200).json({
-      message: "Diet plan file deletion processed",
-      result: result.result
-    });
   } catch (error) {
-    console.error("Error in deleteDietPlanFile:", error);
+    console.error("Delete Diet Plan File Error:", error);
     res.status(500).json({
       message: "Cloudinary delete failed",
-      error: error.message
+      error: error.message,
+    });
+  }
+};
+
+// Delete Exercise Picture
+export const deleteExercisePicture = async (req, res) => {
+  try {
+    const { workoutName } = req.body;
+    if (!workoutName) {
+      return res.status(400).json({ message: "workoutName is required" });
+    }
+
+    const result = await cloudinary.uploader.destroy(
+      `vtone/exercises/${workoutName}`,
+      { resource_type: "raw" }
+    );
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        success:true,
+        message: "Exercise picture deletion processed",
+        result: result.result,
+      });
+    } else {
+      return res.status(500).json({ message: "Failed to delete image", result });
+    }
+  } catch (error) {
+    console.error("Delete Exercise Picture Error:", error);
+    res.status(500).json({
+      message: "Cloudinary delete failed",
+      error: error.message,
     });
   }
 };

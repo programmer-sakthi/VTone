@@ -24,7 +24,7 @@ const AddWorkoutPlan = ({ navigation }: any) => {
   const { fetchData } = useContext(TrainerContext);
   const [workoutPlanName, setWorkoutPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [timeDuration, setTimeDuration] = useState<number>(0);
+  const [timeDuration, setTimeDuration] = useState<string>('');
   const [timeUnit, setTimeUnit] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(''); // State for the selected date
   const [exercises, setExercises] = useState<any[]>([]); // Array of exercises
@@ -60,7 +60,7 @@ const AddWorkoutPlan = ({ navigation }: any) => {
       return;
     }
 
-    if (!timeDuration || !timeUnit) {
+    if (!timeDuration || isNaN(Number(timeDuration))) {
       Alert.alert('Error', 'Please specify the workout plan time.');
       return;
     }
@@ -96,7 +96,7 @@ const AddWorkoutPlan = ({ navigation }: any) => {
       workoutPlanName,
       workoutPlanPicture: selectedImageUri,
       exercises, // Array of exercise references with sets and reps
-      workoutPlanTime: `${timeDuration} ${timeUnit}`,
+      workoutPlanTime: `${Number(timeDuration)} ${timeUnit}`,
       date: selectedDate, // Add the selected date
       trainerId: plan ? plan.trainerId : trainerId, // Add the trainer ID
     };
@@ -157,9 +157,10 @@ const AddWorkoutPlan = ({ navigation }: any) => {
           <View className="mb-6 flex-row items-center flex-1 gap-6 py-3">
             <TextInput
               placeholder="eg: 55"
-              value={timeDuration.toString()}
+              value={timeDuration}
               placeholderTextColor="#A1A1AA"
-              onChangeText={(text) => setTimeDuration(parseInt(text))}
+              onChangeText={setTimeDuration}
+              keyboardType="numeric"
               className="h-16 rounded-3xl w-52 bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
             />
             <SelectInput

@@ -16,11 +16,12 @@ import { Ionicons } from '@expo/vector-icons';
 import Colors from '~/constants/colors';
 import { editTrainer } from '~/api/trainer/EditTrainer';
 import { AuthContext } from '~/context/AuthContext';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const TrainerProfileEdit = ({ navigation, route }: any) => {
   const { trainerDetails } = route.params;
   const { logout } = useContext(AuthContext);
-
+  const {fetchData} = useContext(TrainerContext);
   const [trainerName, setTrainerName] = useState(trainerDetails?.trainerName || '');
   const [email, setEmail] = useState(trainerDetails?.email || '');
   const [phone, setPhone] = useState(trainerDetails?.phone || '');
@@ -67,6 +68,7 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
         Alert.alert('Success', 'Trainer details updated successfully.', [
           { text: 'OK', onPress: () => navigation.goBack() },
         ]);
+        fetchData();
       } else {
         Alert.alert('Error', result.message);
       }

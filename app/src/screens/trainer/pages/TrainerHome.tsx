@@ -13,12 +13,10 @@ import textStyle from '~/components/textStyle';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { useContext, useMemo } from 'react';
 import Colors from '~/constants/colors';
-import { AuthContext } from '~/context/AuthContext';
 import moment from 'moment';
 
 export default function TrainerHome({ navigation }: any) {
-  const { logout } = useContext(AuthContext);
-  const { clients, trainerDetails, workoutPlans, dietPlans } = useContext(TrainerContext); // Access workoutPlans, dietPlans, and clients
+  const { clients, trainerDetails, workoutPlans, dietPlans, workoutData } = useContext(TrainerContext); // use workoutData
   const todayDate = useMemo(() => moment().format('MMM DD, YYYY'), []);
 
   return (
@@ -54,7 +52,7 @@ export default function TrainerHome({ navigation }: any) {
               }>
               <Image
                 source={{
-                  uri: trainerDetails?.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
+                  uri: trainerDetails?.profilePicture,
                 }}
                 className="h-24 w-24 rounded-3xl"
               />
@@ -71,7 +69,7 @@ export default function TrainerHome({ navigation }: any) {
 
       <ScrollView className="mt-5 h-full flex-1 bg-black px-5">
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
-        <View className="mt-3 flex-row justify-between">
+        <View className="mt-3 flex-row justify-between flex-wrap gap-y-4">
           <Pressable
             className="w-2/5 items-start rounded-3xl p-5"
             style={{ backgroundColor: Colors.darkbackground }}
@@ -85,6 +83,13 @@ export default function TrainerHome({ navigation }: any) {
             onPress={() => navigation.navigate('Diet Plan')}>
             <Text style={textStyle(30, '700', Colors.whiteShade)}>{dietPlans.length}</Text>
             <Text style={textStyle(16, '500', Colors.whiteShade)}>Diet Plans</Text>
+          </Pressable>
+          <Pressable
+            className="w-2/5 items-start rounded-3xl p-5 mt-4"
+            style={{ backgroundColor: Colors.darkbackground }}
+            onPress={() => navigation.navigate('ExerciseList')}>
+            <Text style={textStyle(30, '700', Colors.whiteShade)}>{workoutData.length}</Text>
+            <Text style={textStyle(16, '500', Colors.whiteShade)}>Exercises</Text>
           </Pressable>
         </View>
 
