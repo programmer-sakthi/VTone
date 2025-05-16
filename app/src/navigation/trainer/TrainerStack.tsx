@@ -23,6 +23,7 @@ import AddDietPlan from '~/screens/trainer/pages/AddDietPlan';
 import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 import ExerciseList from '~/screens/trainer/pages/ExerciseList'; 
 import ExerciseDetails from '~/screens/trainer/pages/ExerciseDetails'; 
+import WorkoutPlans from '~/screens/trainer/pages/WorkoutPlans';
 
 // Define the Client interface
 interface WeightProgressEntry {
@@ -240,6 +241,7 @@ const TrainerStack = () => {
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />
+        <Stack.Screen name='Workout Plan' component={WorkoutPlans} />
       </Stack.Navigator>
     </TrainerContext.Provider>
   );

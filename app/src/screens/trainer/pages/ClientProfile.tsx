@@ -181,9 +181,9 @@ const ClientProfile = ({ navigation, route }: any) => {
             <AttendanceCalendar />
           </View>
           <View>
-          <Pressable
+          <TouchableOpacity
             onPress={() =>
-              navigation.navigate('Assign Plan', {
+              navigation.navigate('Workout Plan', {
                 plan: workoutPlan,
                 planType: 'workout',
                 clientId,
@@ -196,7 +196,7 @@ const ClientProfile = ({ navigation, route }: any) => {
               navigation={navigation}
               clientId={clientId}
             />
-          </Pressable>
+          </TouchableOpacity>
           </View>
           <Pressable
             onPress={() =>{
