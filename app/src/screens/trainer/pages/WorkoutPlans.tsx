@@ -92,7 +92,6 @@ const dummyWorkoutPlans = [
   },
 ];
 
-
 const getWeekDays = (startOfWeek: dayjs.Dayjs) =>
   Array.from({ length: 7 }, (_, i) => startOfWeek.add(i, 'day'));
 
@@ -101,9 +100,9 @@ interface WorkoutPlansProps {
   clientId: string;
 }
 
-const WorkoutPlans: React.FC<WorkoutPlansProps> = ({ navigation, clientId }) => {
+const WorkoutPlans = ({ navigation , route} :  any) => {
   const [currentWeekStart, setCurrentWeekStart] = useState(dayjs().startOf('isoWeek'));
-
+  const { clientId } = route.params;
   const handlePreviousWeek = () => {
     setCurrentWeekStart((prev) => prev.subtract(1, 'week'));
   };
@@ -116,8 +115,7 @@ const WorkoutPlans: React.FC<WorkoutPlansProps> = ({ navigation, clientId }) => 
 
   return (
     <SafeAreaView style={tw`flex-1 bg-black`}>
-
-            <View className="h-4 rounded-b-3xl bg-header_bg" />
+      <View className="h-4 rounded-b-3xl bg-header_bg" />
       {/* Sticky Header */}
       <View style={tw`bg-header_bg p-4 flex-row justify-between items-center`}>
         <TouchableOpacity onPress={handlePreviousWeek} style={tw`p-2`}>
