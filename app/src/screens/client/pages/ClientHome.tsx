@@ -14,6 +14,8 @@ import {
 import { LineChart } from 'react-native-chart-kit';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
+import ProgressChart from '~/components/weightProgressChart';
+import Colors from '~/constants/colors';
 import { AuthContext } from '~/context/AuthContext';
 
 const screenWidth = Dimensions.get('window').width;
@@ -139,36 +141,17 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
-
-      <Pressable className="mx-6 mb-10 mt-6 rounded-3xl bg-[#24262B] p-4"
-        onPress={() => navigation.navigate('ClientProgress')}>
-        <Text className="text-lg font-bold text-white">Progress</Text>
-        <View className="mt-2 flex flex-row items-center justify-between">
-          <Text className="text-gray-300">Weight Loss</Text>
-          <View className="flex flex-row space-x-2">
-            <Text className="text-gray-400">Weekly</Text>
-            <Text className="ml-2 font-bold text-red-500">Monthly</Text>
-          </View>
-        </View>
-
-        <LineChart
-          data={weightData}
-          width={screenWidth - 68}
-          height={200}
-          chartConfig={{
-            backgroundColor: 'white',
-            backgroundGradientFrom: '#100c08',
-            backgroundGradientTo: '#2100c08',
-            decimalPlaces: 1,
-            color: () => 'red',
-            labelColor: () => 'white',
-            style: { borderRadius: 10 },
-          }}
-          style={{ marginTop: 10, borderRadius: 10 }}
-          bezier
-        />
-        <Text className="mt-2 text-center text-xs text-gray-400">May 2025</Text>
-      </Pressable>
+      <View
+        style={{
+          backgroundColor: Colors.darkbackground,
+          borderRadius: 12,
+          padding: 16,
+          marginTop: 8,
+          marginHorizontal: 18,
+          marginBottom: 200,
+        }}>
+        <ProgressChart />
+      </View>
     </ScrollView>
   );
 }
