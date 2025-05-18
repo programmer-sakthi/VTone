@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { addMeal } from '~/api/client/meals';
+import { addMeal, getMeals } from '~/api/client/meals';
 
 interface FoodItem {
   food_description: string;
@@ -13,9 +13,10 @@ interface FoodItem {
 
 interface AddMealPopupProps {
   onClose: () => void;
-  onAdd: (quantity: string) => void;
+  onAdd: (updatedMeals: any) => void;
   selectedFood: FoodItem | null;
   mealType: string;
+  date: string;
 }
 
 interface NutritionInfo {
@@ -27,7 +28,7 @@ interface NutritionInfo {
   protein: number;
 }
 
-const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType }: AddMealPopupProps) => {
+const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealPopupProps) => {
   const [quantity, setQuantity] = useState('');
   const [calculatedValues, setCalculatedValues] = useState({
     calories: 0,
@@ -105,8 +106,11 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType }: AddMealPopupPr
       };
 
       console.log('Saving meal data:', mealData); // Debug log
-      await addMeal(userId, mealType, mealData);
-      onAdd(quantity);
+      await addMeal(userId, mealType, mealData, date);
+
+      // Fetch updated meals data
+      const updatedMeals = await getMeals(userId, date);
+      onAdd(updatedMeals);
       onClose();
     } catch (error) {
       console.error('Error saving meal:', error);
