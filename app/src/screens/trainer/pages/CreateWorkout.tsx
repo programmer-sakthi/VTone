@@ -9,10 +9,14 @@ import {
   Platform,
   SafeAreaView,
   Alert,
+  Modal,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { Video } from 'expo-av';
 import ImageUploadBox from '../components/ImageUploadBox';
-import { handleAddExercise } from '~/api/trainer/AddExcercise'; // Import the AddExercise API
+import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { uploadVideoToDrive } from '~/api/trainer/AddWorkoutVideo';
 
 const CreateWorkout = ({ navigation }: any) => {
   const [exerciseName, setExerciseName] = useState<string>('');
@@ -20,57 +24,81 @@ const CreateWorkout = ({ navigation }: any) => {
   const [targetMuscles, setTargetMuscles] = useState<string[]>([]);
   const [muscleName, setMuscleName] = useState<string>('');
   const [description, setDescription] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false); // State to handle loading
-  const {fetchData} = useContext(TrainerContext);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  // Video states
+  const [workoutVideoUri, setWorkoutVideoUri] = useState<string | null>(null);
+  const [videoModalVisible, setVideoModalVisible] = useState<boolean>(false);
+  const [videoUrlInput, setVideoUrlInput] = useState<string>('');
+
+  const { fetchData } = useContext(TrainerContext);
+
   const handleAddMuscle = () => {
-    if (muscleName.trim() !== '') {
-      setTargetMuscles([...targetMuscles, muscleName]);
+    if (muscleName.trim()) {
+      setTargetMuscles([...targetMuscles, muscleName.trim()]);
       setMuscleName('');
     } else {
       Alert.alert('Error', 'Muscle name cannot be empty.');
     }
   };
 
+  const pickVideo = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission required', 'Allow access to pick video.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      quality: 0.7,
+    });
+    if (!result.cancelled) {
+      console.log(result.assets[0].uri);
+      setWorkoutVideoUri(result.assets[0].uri);
+      setVideoUrlInput('');
+      setVideoModalVisible(false);
+    }
+  };
+
   const handleSaveWorkout = async () => {
+    const result = await uploadVideoToDrive(workoutVideoUri, 'vfitnes', 'video');
+    console.log(result);
     if (!exerciseName.trim()) {
       Alert.alert('Error', 'Workout name is required.');
       return;
     }
-
     if (!description.trim()) {
       Alert.alert('Error', 'Description is required.');
       return;
     }
-
-    if (targetMuscles.length === 0) {
-      Alert.alert('Error', 'Please add at least one target muscle.');
+    if (!targetMuscles.length) {
+      Alert.alert('Error', 'Add at least one target muscle.');
       return;
     }
-
     if (!selectedImageUri) {
       Alert.alert('Error', 'Please upload a workout thumbnail.');
       return;
     }
+    if (!workoutVideoUri && !videoUrlInput.trim()) {
+      Alert.alert('Error', 'Please add a workout video or URL.');
+      return;
+    }
 
     setLoading(true);
-
     try {
       const workoutData = {
-        workoutName: exerciseName,
-        description,
+        workoutName: exerciseName.trim(),
+        description: description.trim(),
         targetMuscles,
         workoutPicture: selectedImageUri,
+        workoutVideo: workoutVideoUri || videoUrlInput.trim(),
       };
-
-      // Call the handleAddExercise API
       const result = await handleAddExercise(workoutData);
-
       if (result.success) {
         Alert.alert('Success', result.message, [
-          { text: 'OK', onPress: () => navigation.goBack() }, // Navigate back on success
+          { text: 'OK', onPress: () => navigation.goBack() },
         ]);
-
-        fetchData(); 
+        fetchData();
       } else {
         Alert.alert('Error', result.message);
       }
@@ -84,43 +112,46 @@ const CreateWorkout = ({ navigation }: any) => {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <View className="mb-4 rounded-b-3xl bg-header_bg px-4 h-4" />
+      <View className="mb-4 h-4 rounded-b-3xl bg-header_bg px-4" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled">
+          {/* Workout Name */}
           <Text className="mb-1 text-xl font-semibold text-white">Enter Plan Name</Text>
           <TextInput
             placeholder="eg: Push Ups"
-            value={exerciseName}
             placeholderTextColor="#A1A1AA"
-            onChangeText={(text) => setExerciseName(text)}
+            value={exerciseName}
+            onChangeText={setExerciseName}
             className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
+
+          {/* Description */}
           <Text className="mb-1 text-xl font-semibold text-white">Description</Text>
           <TextInput
-            className="mb-6 h-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
-            value={description}
             placeholder="Type something..."
             placeholderTextColor="#aaa"
+            value={description}
             multiline
             textAlignVertical="top"
-            onChangeText={(text) => setDescription(text)}
+            onChangeText={setDescription}
+            className="mb-6 h-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
+
+          {/* Target Muscles */}
           <Text className="mb-1 text-xl font-semibold text-white">Target Muscles</Text>
           {targetMuscles.length > 0 && (
-            <View className="flex-row flex-wrap items-center flex-1 gap-6 py-3">
-              {targetMuscles.map((muscle, index) => (
+            <View className="flex-row flex-wrap items-center gap-6 py-3">
+              {targetMuscles.map((muscle, idx) => (
                 <View
-                  key={index}
+                  key={idx}
                   className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
                   <Text className="text-lg font-semibold text-white">{muscle}</Text>
                   <TouchableOpacity
-                    onPress={() =>
-                      setTargetMuscles(targetMuscles.filter((_, i) => i !== index))
-                    }>
+                    onPress={() => setTargetMuscles((t) => t.filter((_, i) => i !== idx))}>
                     <Text className="text-lg font-semibold text-red-600">X</Text>
                   </TouchableOpacity>
                 </View>
@@ -132,7 +163,7 @@ const CreateWorkout = ({ navigation }: any) => {
               placeholder="eg: Forearms"
               placeholderTextColor="#A1A1AA"
               value={muscleName}
-              onChangeText={(text) => setMuscleName(text)}
+              onChangeText={setMuscleName}
               className="h-16 flex-1 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
             />
             <TouchableOpacity
@@ -142,9 +173,35 @@ const CreateWorkout = ({ navigation }: any) => {
             </TouchableOpacity>
           </View>
 
+          {/* Thumbnail Upload */}
           <Text className="mb-1 text-xl font-semibold text-white">Add Thumbnail</Text>
           <ImageUploadBox imageUri={selectedImageUri} setImageUri={setSelectedImageUri} />
 
+          {/* Workout Video */}
+          <Text className="mb-1 text-xl font-semibold text-white">Workout Video</Text>
+          <TouchableOpacity
+            className="mb-4 h-14 items-center justify-center rounded-xl bg-gray-800"
+            onPress={() => setVideoModalVisible(true)}>
+            <Text className="text-lg font-semibold text-white">
+              {workoutVideoUri || videoUrlInput ? 'Change Video' : 'Add Video'}
+            </Text>
+          </TouchableOpacity>
+          {(workoutVideoUri || videoUrlInput) && (
+            <View className="mb-6 overflow-hidden rounded-xl bg-gray-900 p-4">
+              {workoutVideoUri ? (
+                <Video
+                  source={{ uri: workoutVideoUri }}
+                  style={{ width: '100%', height: 200 }}
+                  useNativeControls
+                  resizeMode="contain"
+                />
+              ) : (
+                <Text className="text-center text-white">URL: {videoUrlInput}</Text>
+              )}
+            </View>
+          )}
+
+          {/* Save Button */}
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"
             onPress={handleSaveWorkout}
@@ -155,6 +212,50 @@ const CreateWorkout = ({ navigation }: any) => {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Video Modal */}
+      <Modal
+        visible={videoModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setVideoModalVisible(false)}>
+        <View className="flex-1 justify-end bg-black bg-opacity-60">
+          <View className="rounded-t-3xl bg-gray-800 p-6">
+            <Text className="mb-4 text-xl font-semibold text-white">Add Workout Video</Text>
+            <TextInput
+              placeholder="Paste video URL"
+              placeholderTextColor="#A1A1AA"
+              value={videoUrlInput}
+              onChangeText={setVideoUrlInput}
+              className="mb-4 h-14 rounded-xl bg-gray-700 px-4 text-white"
+            />
+            <TouchableOpacity
+              className="mb-4 h-14 items-center justify-center rounded-xl bg-red-600"
+              onPress={pickVideo}>
+              <Text className="font-semibold text-white">Pick Video from Library</Text>
+            </TouchableOpacity>
+            <View className="flex-row justify-between">
+              <TouchableOpacity
+                className="mr-2 h-14 flex-1 items-center justify-center rounded-xl bg-gray-600"
+                onPress={() => setVideoModalVisible(false)}>
+                <Text className="font-semibold text-white">Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="ml-2 h-14 flex-1 items-center justify-center rounded-xl bg-red-500"
+                onPress={() => {
+                  if (videoUrlInput.trim()) {
+                    setWorkoutVideoUri(null);
+                    setVideoModalVisible(false);
+                  } else {
+                    Alert.alert('Error', 'Enter a valid URL or pick a video.');
+                  }
+                }}>
+                <Text className="font-semibold text-white">Save URL</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
