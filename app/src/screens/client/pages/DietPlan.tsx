@@ -60,7 +60,14 @@ export default function DietPlan({ navigation, route }: any) {
   // Update meals and date when returning from AddMeal screen
   useEffect(() => {
     if (route.params?.updatedMeals) {
-      setMeals(route.params.updatedMeals);
+      // Ensure default meals are always present
+      const updatedMeals = {
+        Breakfast: route.params.updatedMeals.Breakfast || [],
+        Lunch: route.params.updatedMeals.Lunch || [],
+        Dinner: route.params.updatedMeals.Dinner || [],
+        ...route.params.updatedMeals,
+      };
+      setMeals(updatedMeals);
       if (route.params?.selectedDate) {
         setDate(new Date(route.params.selectedDate));
       }
@@ -68,6 +75,40 @@ export default function DietPlan({ navigation, route }: any) {
       navigation.setParams({ updatedMeals: undefined, selectedDate: undefined });
     }
   }, [route.params?.updatedMeals, route.params?.selectedDate]);
+
+  const handleDateChange = async (event: any, selectedDate?: Date) => {
+    const currentDate = selectedDate || date;
+    setShowDatePicker(Platform.OS === 'ios');
+    setDate(currentDate);
+
+    // Fetch meals for the newly selected date
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return;
+
+      const selectedDateStr = currentDate.toISOString().split('T')[0];
+      const mealsData = await getMeals(userId, selectedDateStr);
+      if (mealsData) {
+        // Ensure default meals are always present
+        const updatedMeals = {
+          Breakfast: mealsData.Breakfast || [],
+          Lunch: mealsData.Lunch || [],
+          Dinner: mealsData.Dinner || [],
+          ...mealsData,
+        };
+        setMeals(updatedMeals);
+      } else {
+        // Initialize with default meals if no data exists
+        setMeals({
+          Breakfast: [],
+          Lunch: [],
+          Dinner: [],
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching meals for selected date:', error);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -111,36 +152,26 @@ export default function DietPlan({ navigation, route }: any) {
       const selectedDate = date.toISOString().split('T')[0];
       const mealsData = await getMeals(userId, selectedDate);
       if (mealsData) {
-        console.log('Fetched meals data:', mealsData); // Debug log
-        setMeals(mealsData);
+        // Ensure default meals are always present
+        const updatedMeals = {
+          Breakfast: mealsData.Breakfast || [],
+          Lunch: mealsData.Lunch || [],
+          Dinner: mealsData.Dinner || [],
+          ...mealsData,
+        };
+        setMeals(updatedMeals);
+      } else {
+        // Initialize with default meals if no data exists
+        setMeals({
+          Breakfast: [],
+          Lunch: [],
+          Dinner: [],
+        });
       }
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleDateChange = async (event: any, selectedDate?: Date) => {
-    const currentDate = selectedDate || date;
-    setShowDatePicker(Platform.OS === 'ios');
-    setDate(currentDate);
-
-    // Fetch meals for the newly selected date
-    try {
-      const userId = await AsyncStorage.getItem('userId');
-      if (!userId) return;
-
-      const selectedDateStr = currentDate.toISOString().split('T')[0];
-      const mealsData = await getMeals(userId, selectedDateStr);
-      if (mealsData) {
-        setMeals(mealsData);
-      } else {
-        // If no meals exist for this date, initialize with empty meal arrays
-        setMeals({});
-      }
-    } catch (error) {
-      console.error('Error fetching meals for selected date:', error);
     }
   };
 
