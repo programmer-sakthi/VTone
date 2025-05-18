@@ -1,9 +1,16 @@
 import { AntDesign } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { addHydration, fetchHydration } from '~/api/client/hydration';
 import { EditModal } from './EditModal';
 import { GlassControls } from './GlassControls';
 import { ProgressBar } from './ProgressBar';
+
+interface HydrationData {
+  glassCount: number;
+  targetGlassCount: number;
+  date: string;
+}
 
 export const HydrationTracker = () => {
   const [glassCount, setGlassCount] = useState(0);
@@ -12,6 +19,30 @@ export const HydrationTracker = () => {
   const [totalGlasses, setTotalGlasses] = useState(16);
   const [tempTotalGlasses, setTempTotalGlasses] = useState(16);
   const glassSize = 250; // ml
+
+  useEffect(() => {
+    const loadHydration = async () => {
+      try {
+        const hydrationData = await fetchHydration();
+        setGlassCount(hydrationData.glassCount);
+        setTotalGlasses(hydrationData.targetGlassCount);
+      } catch (error) {
+        console.error('Error fetching hydration data:', error);
+      }
+    };
+    loadHydration();
+  }, []);
+
+  useEffect(() => {
+    const updateHydration = async () => {
+      try {
+        await addHydration(glassCount, totalGlasses);
+      } catch (error) {
+        console.error('Error updating hydration data:', error);
+      }
+    };
+    updateHydration();
+  }, [glassCount, totalGlasses]);
 
   const handleDecrease = () => {
     if (glassCount > 0) {
