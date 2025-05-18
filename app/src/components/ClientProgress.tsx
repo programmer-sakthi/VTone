@@ -1,5 +1,4 @@
-import React from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -68,7 +67,7 @@ const HydrationChart = () => {
   );
 };
 
-export default function ClientProgress() {
+export default function ClientProgress({ navigation }: any) {
   const totalCalories = 2500;
   const remainingCalories = 1409;
   const progress = ((totalCalories - remainingCalories) / totalCalories) * 100;
@@ -76,17 +75,19 @@ export default function ClientProgress() {
 
   return (
     <View className="flex-row justify-between">
-      <View className="w-[48%] rounded-2xl bg-[#5590FD] p-4">
+      <TouchableOpacity
+        className="w-[48%] rounded-2xl bg-[#5590FD] p-4"
+        onPress={() => navigation.navigate('HydrationTracker')}>
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-sm font-semibold text-white">Hydration</Text>
           <Text className="text-lg text-white">💧</Text>
         </View>
         <View className="flex-1 justify-center">
-          <View className="h-16 w-full bg-white/20 rounded-xl mb-4" />
+          <View className="mb-4 h-16 w-full rounded-xl bg-white/20" />
         </View>
         <Text className="text-lg font-bold text-white">1.3 L</Text>
         <Text className="text-xs text-white/80">Daily Goal 3L</Text>
-      </View>
+      </TouchableOpacity>
 
       {/* Calorie Card */}
       <View className="w-[48%] rounded-2xl bg-[#1c1c1e] p-4">
