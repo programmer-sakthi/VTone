@@ -22,13 +22,13 @@ interface MealData {
 export const addMeal = async (
   clientId: string,
   mealType: string,
-  mealData: MealItem
+  mealData: MealItem,
+  date: string
 ): Promise<void> => {
   try {
-    const today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
     const clientRef = doc(db, 'Clients', clientId);
     const mealsRef = collection(clientRef, 'Meals');
-    const mealDocRef = doc(mealsRef, today);
+    const mealDocRef = doc(mealsRef, date);
 
     // Get existing meal document
     const mealDoc = await getDoc(mealDocRef);

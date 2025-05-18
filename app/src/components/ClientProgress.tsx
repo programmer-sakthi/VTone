@@ -1,16 +1,23 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { Flame } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { fetchHydration } from '~/api/client/hydration'; 
+import { fetchHydration } from '~/api/client/hydration';
 import { db } from '~/firebase/firebaseConfig';
 
 export default function ClientProgress({ navigation }: any) {
-  const totalCalories = 2500;
-  const remainingCalories = 1409;
-  const progress = ((totalCalories - remainingCalories) / totalCalories) * 100;
+  return (
+    <View className="flex-row justify-between">
+      <HydrationCard navigation={navigation} />
+      <CalorieCard navigation={navigation} />
+    </View>
+  );
+}
 
+// HydrationCard Component
+function HydrationCard({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [hydrationData, setHydrationData] = useState({
     glassCount: 0,
@@ -18,7 +25,7 @@ export default function ClientProgress({ navigation }: any) {
     date: '',
   });
 
-  const unsubscribeRef = useRef(null);
+  const unsubscribeRef = useRef<any>(null);
 
   useEffect(() => {
     const setupHydrationListener = async () => {
@@ -67,55 +74,183 @@ export default function ClientProgress({ navigation }: any) {
   const targetLiters = (hydrationData.targetGlassCount * 0.25).toFixed(1);
 
   return (
-    <View className="flex-row justify-between">
-      {/* Hydration Card */}
-      <TouchableOpacity
-        className="w-[48%] rounded-2xl bg-[#4A90E2] p-4"
-        onPress={() => navigation.navigate('HydrationTracker')}>
-        <Text className="mb-2 text-sm font-semibold text-white">Hydration</Text>
+    <TouchableOpacity
+      className="w-[48%] rounded-2xl bg-[#4A90E2] p-4"
+      onPress={() => navigation.navigate('HydrationTracker')}>
+      <Text className="mb-2 text-sm font-semibold text-white">Hydration</Text>
 
+      {loading ? (
+        <View className="items-center justify-center py-4">
+          <ActivityIndicator color="#ffffff" />
+        </View>
+      ) : (
+        <View className="my-1">
+          <Text className="text-2xl font-bold text-white">{litersConsumed}L</Text>
+          <Text className="mb-2 text-xs text-white/70">
+            {hydrationData.glassCount}/{hydrationData.targetGlassCount} glasses ({targetLiters}L)
+          </Text>
+          <View className="h-3 w-full overflow-hidden rounded-full bg-white/20">
+            <View
+              className="h-full bg-white"
+              style={{ width: `${Math.min(hydrationProgress, 100)}%` }}
+            />
+          </View>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+// 🔸 CalorieCard Component
+function CalorieCard({ navigation }: any) {
+  const [loading, setLoading] = useState(true);
+  const [mealData, setMealData] = useState<{ [key: string]: any[] }>({});
+  const [consumedCalories, setConsumedCalories] = useState(0);
+  const [hasGoals, setHasGoals] = useState(false);
+  const [totalCalories, setTotalCalories] = useState(0);
+
+  const unsubscribeRef = useRef<any>(null);
+
+  useEffect(() => {
+    const setupDataListener = async () => {
+      try {
+        const clientId = await AsyncStorage.getItem('userId');
+        if (!clientId) {
+          console.error('Client ID not found');
+          setLoading(false);
+          return;
+        }
+
+        // Fetch client details for goals
+        const clientRef = doc(db, 'Clients', clientId);
+        const clientDoc = await getDoc(clientRef);
+
+        if (clientDoc.exists()) {
+          const clientData = clientDoc.data();
+          if (clientData.goals?.dailyCalories > 0) {
+            setTotalCalories(clientData.goals.dailyCalories);
+            setHasGoals(true);
+          } else {
+            setHasGoals(false);
+          }
+        }
+
+        // Set up meals listener
+        const today = new Date().toISOString().split('T')[0];
+        const mealsRef = collection(clientRef, 'Meals');
+        const mealDocRef = doc(mealsRef, today);
+
+        const unsubscribe = onSnapshot(
+          mealDocRef,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              setMealData(data);
+
+              // Calculate total consumed calories
+              let total = 0;
+              Object.values(data).forEach((meals: any[]) => {
+                meals.forEach((meal) => {
+                  total += meal.calories || 0;
+                });
+              });
+              setConsumedCalories(total);
+            }
+            setLoading(false);
+          },
+          (error) => {
+            console.error('Error setting up meal listener:', error);
+            setLoading(false);
+          }
+        );
+
+        unsubscribeRef.current = unsubscribe;
+      } catch (error) {
+        console.error('Error initializing data:', error);
+        setLoading(false);
+      }
+    };
+
+    setupDataListener();
+    return () => unsubscribeRef.current?.();
+  }, []);
+
+  if (!hasGoals) {
+    return (
+      <View className="w-[50%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+        <View className="mb-4 flex-row items-center justify-between">
+          <Text className="text-base font-semibold text-white">Calorie</Text>
+          <Flame size={20} color="#fff" />
+        </View>
+        <View className="items-center justify-center py-8">
+          <Text className="text-center text-lg font-semibold text-gray-400">
+            Set your goals to track calories
+          </Text>
+          <TouchableOpacity
+            className="mt-4 rounded-xl bg-red-500 px-6 py-2"
+            onPress={() => navigation.navigate('ClientProfile')}>
+            <Text className="text-base font-semibold text-white">Set Goals</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  const remainingCalories = totalCalories - consumedCalories;
+  const progress = ((totalCalories - remainingCalories) / totalCalories) * 100;
+
+  const radius = 50;
+  const strokeWidth = 12;
+  const circumference = 2 * Math.PI * radius;
+  const progressStroke = (progress / 100) * circumference;
+
+  return (
+    <View className="w-[50%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+      {/* Header */}
+      <View className="mb-4 flex-row items-center justify-between">
+        <Text className="text-base font-semibold text-white">Calorie</Text>
+        <Flame size={20} color="#fff" />
+      </View>
+
+      {/* Circular Progress */}
+      <View className="items-center justify-center">
         {loading ? (
-          <View className="items-center justify-center py-4">
+          <View className="h-[140px] items-center justify-center">
             <ActivityIndicator color="#ffffff" />
           </View>
         ) : (
-          <View className="my-1">
-            <Text className="text-2xl font-bold text-white">{litersConsumed}L</Text>
-            <Text className="mb-2 text-xs text-white/70">
-              {hydrationData.glassCount}/{hydrationData.targetGlassCount} glasses ({targetLiters}L)
-            </Text>
-            <View className="h-3 w-full overflow-hidden rounded-full bg-white/20">
-              <View
-                className="h-full bg-white"
-                style={{ width: `${Math.min(hydrationProgress, 100)}%` }}
+          <>
+            <Svg height="140" width="140" viewBox="0 0 120 120">
+              <Circle
+                cx="60"
+                cy="60"
+                r={radius}
+                stroke="#2e2e30"
+                strokeWidth={strokeWidth}
+                fill="none"
               />
+              <Circle
+                cx="60"
+                cy="60"
+                r={radius}
+                stroke="#ef4444"
+                strokeWidth={strokeWidth}
+                strokeDasharray={`${progressStroke}, ${circumference}`}
+                strokeLinecap="round"
+                fill="none"
+                rotation="-90"
+                origin="60, 60"
+              />
+            </Svg>
+            {/* Text inside circle */}
+            <View className="absolute items-center">
+              <Text className="text-xl font-bold text-white">
+                {remainingCalories.toLocaleString()}
+              </Text>
+              <Text className="mt-1 text-sm text-white">left {totalCalories} kcal</Text>
             </View>
-          </View>
+          </>
         )}
-      </TouchableOpacity>
-
-      {/* Calorie Card */}
-      <View className="w-[48%] rounded-2xl bg-[#1c1c1e] p-4">
-        <Text className="mb-2 text-sm font-semibold text-white">Calories</Text>
-        <View className="items-center justify-center">
-          <Svg height="100" width="100" viewBox="0 0 100 100">
-            <Circle cx="50" cy="50" r="40" stroke="#2e2e30" strokeWidth="10" fill="none" />
-            <Circle
-              cx="50"
-              cy="50"
-              r="40"
-              stroke="#ef4444"
-              strokeWidth="10"
-              strokeDasharray={`${(progress / 100) * 251}, 251`}
-              strokeLinecap="round"
-              fill="none"
-              rotation="-90"
-              origin="50, 50"
-            />
-          </Svg>
-          <Text className="absolute text-lg font-bold text-white">{remainingCalories} kcal</Text>
-          <Text className="absolute top-[55px] text-xs text-white/70">of {totalCalories} kcal</Text>
-        </View>
       </View>
     </View>
   );

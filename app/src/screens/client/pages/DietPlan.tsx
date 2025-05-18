@@ -1,14 +1,14 @@
 // App.js
 import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { useEffect, useState } from 'react';
+import { Alert, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
 import { getMeals } from '~/api/client/meals';
+import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
-import DietMacroProgress from '../components/DietMacroProgress';
 
 interface MealItem {
   food_name: string;
@@ -35,9 +35,11 @@ interface Totals {
   fat: number;
 }
 
-export default function DietPlan({ navigation }: any) {
+export default function DietPlan({ navigation, route }: any) {
   const [meals, setMeals] = useState<MealData>({});
+  const [date, setDate] = useState<Date>(new Date());
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [goals, setGoals] = useState({
     dailyCalories: 0,
     macros: {
@@ -54,6 +56,59 @@ export default function DietPlan({ navigation }: any) {
     protein: 0,
     fat: 0,
   });
+
+  // Update meals and date when returning from AddMeal screen
+  useEffect(() => {
+    if (route.params?.updatedMeals) {
+      // Ensure default meals are always present
+      const updatedMeals = {
+        Breakfast: route.params.updatedMeals.Breakfast || [],
+        Lunch: route.params.updatedMeals.Lunch || [],
+        Dinner: route.params.updatedMeals.Dinner || [],
+        ...route.params.updatedMeals,
+      };
+      setMeals(updatedMeals);
+      if (route.params?.selectedDate) {
+        setDate(new Date(route.params.selectedDate));
+      }
+      // Clear the params to prevent unnecessary updates
+      navigation.setParams({ updatedMeals: undefined, selectedDate: undefined });
+    }
+  }, [route.params?.updatedMeals, route.params?.selectedDate]);
+
+  const handleDateChange = async (event: any, selectedDate?: Date) => {
+    const currentDate = selectedDate || date;
+    setShowDatePicker(Platform.OS === 'ios');
+    setDate(currentDate);
+
+    // Fetch meals for the newly selected date
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return;
+
+      const selectedDateStr = currentDate.toISOString().split('T')[0];
+      const mealsData = await getMeals(userId, selectedDateStr);
+      if (mealsData) {
+        // Ensure default meals are always present
+        const updatedMeals = {
+          Breakfast: mealsData.Breakfast || [],
+          Lunch: mealsData.Lunch || [],
+          Dinner: mealsData.Dinner || [],
+          ...mealsData,
+        };
+        setMeals(updatedMeals);
+      } else {
+        // Initialize with default meals if no data exists
+        setMeals({
+          Breakfast: [],
+          Lunch: [],
+          Dinner: [],
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching meals for selected date:', error);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -93,12 +148,25 @@ export default function DietPlan({ navigation }: any) {
         }
       }
 
-      // Fetch today's meals
-      const today = new Date().toISOString().split('T')[0];
-      const mealsData = await getMeals(userId, today);
+      // Fetch meals for selected date
+      const selectedDate = date.toISOString().split('T')[0];
+      const mealsData = await getMeals(userId, selectedDate);
       if (mealsData) {
-        console.log('Fetched meals data:', mealsData); // Debug log
-        setMeals(mealsData);
+        // Ensure default meals are always present
+        const updatedMeals = {
+          Breakfast: mealsData.Breakfast || [],
+          Lunch: mealsData.Lunch || [],
+          Dinner: mealsData.Dinner || [],
+          ...mealsData,
+        };
+        setMeals(updatedMeals);
+      } else {
+        // Initialize with default meals if no data exists
+        setMeals({
+          Breakfast: [],
+          Lunch: [],
+          Dinner: [],
+        });
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -107,12 +175,13 @@ export default function DietPlan({ navigation }: any) {
     }
   };
 
-  // Use useFocusEffect to refresh data when screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      fetchData();
-    }, [])
-  );
+  const addExtraMeal = (name: string) => {
+    setMeals((prevMeals) => ({
+      ...prevMeals,
+      [name]: [],
+    }));
+    setIsModalVisible(false);
+  };
 
   // Calculate totals whenever meals change
   useEffect(() => {
@@ -145,13 +214,10 @@ export default function DietPlan({ navigation }: any) {
     calculateTotals();
   }, [meals]);
 
-  const addExtraMeal = (name: string) => {
-    setMeals((prevMeals) => ({
-      ...prevMeals,
-      [name]: [],
-    }));
-    setIsModalVisible(false);
-  };
+  // Remove the useFocusEffect since we're handling date changes in handleDateChange
+  useEffect(() => {
+    fetchData();
+  }, []); // Only fetch on initial load
 
   if (!hasGoals) {
     return (
@@ -198,17 +264,25 @@ export default function DietPlan({ navigation }: any) {
         <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
 
         <View className="rounded-2xl bg-gray-90 p-4">
+          <TouchableOpacity
+            onPress={() => setShowDatePicker(true)}
+            className="mb-10 flex h-16 flex-row items-center justify-between rounded-xl bg-gray-700 px-4  ">
+            <Text className="text-lg text-white">{formatDate(date)}</Text>
+            <FontAwesome name="calendar" size={24} color="white" />
+          </TouchableOpacity>
+          {showDatePicker && (
+            <DateTimePicker
+              testID="dateTimePicker"
+              value={date}
+              mode="date"
+              display="default"
+              onChange={handleDateChange}
+              maximumDate={new Date()}
+            />
+          )}
           <DailyDietProgress
             currentCalories={totals.calories}
             targetCalories={goals.dailyCalories}
-          />
-          <DietMacroProgress
-            macros={{
-              carbs: totals.carbs,
-              protein: totals.protein,
-              fat: totals.fat,
-            }}
-            goals={goals.macros}
           />
         </View>
 
@@ -219,7 +293,12 @@ export default function DietPlan({ navigation }: any) {
             <View key={mealName} className="flex-1 gap-4 rounded-3xl bg-gray-90 p-4">
               <TouchableOpacity
                 className="mb-2 flex-row items-center justify-between py-4"
-                onPress={() => navigation.navigate('AddMeal', { name: mealName })}>
+                onPress={() =>
+                  navigation.navigate('AddMeal', {
+                    name: mealName,
+                    date: date.toISOString().split('T')[0],
+                  })
+                }>
                 <Text className="text-xl font-bold text-white">Add {mealName}</Text>
                 <FontAwesome
                   name="plus"
