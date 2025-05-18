@@ -92,7 +92,7 @@ export default function ClientHome({ navigation }: any) {
       <Header navigation={navigation} clientData={clientData} />
 
       <View className="mt-4 px-6">
-        <ClientProgress />
+        <ClientProgress navigation={navigation} />
       </View>
 
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
