@@ -1,7 +1,7 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
-
+import { addAttendance } from '~/api/client/attendence';
 
 const WorkoutPlan = ({ navigation }: any) => {
   return (
@@ -77,8 +77,12 @@ const WorkoutPlan = ({ navigation }: any) => {
       </ScrollView>
 
       <View className="absolute bottom-4 left-4 right-4 z-10">
-        <TouchableOpacity className="flex-row items-center justify-center rounded-full bg-red-500 p-4"
-          onPress={() => navigation.navigate('WorkoutFlow')}>
+        <TouchableOpacity
+          className="flex-row items-center justify-center rounded-full bg-red-500 p-4"
+          onPress={async () => {
+            navigation.navigate('WorkoutFlow');
+            await addAttendance();
+          }}>
           <Ionicons name="timer-outline" size={20} color="white" />
           <Text className="ml-2 text-2xl font-semibold text-white">Start Workout</Text>
         </TouchableOpacity>
