@@ -110,7 +110,9 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
                 <Text className="mt-2 text-xl font-bold text-white">{trainer.name}</Text>
                 <View className="mt-1 flex-row items-center">
                   <Text className="text-lg text-yellow-400">⭐</Text>
-                  <Text className="ml-1 text-lg text-gray-300">{trainer.rating} ratings</Text>
+                  <Text className="ml-1 text-lg text-gray-300">
+                    {trainer.rating.toPrecision(2)} ratings
+                  </Text>
                 </View>
               </View>
               <Text className="ml-4 mt-6 text-lg font-semibold text-white">
@@ -122,7 +124,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         data={clients}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View className="mx-4 mt-4 rounded-2xl bg-[#24262BB2] p-4"> 
+          <View className="mx-4 mt-4 rounded-2xl bg-[#24262BB2] p-4">
             <View className="flex-row items-center ">
               <Image
                 source={{ uri: item.image || 'https://randomuser.me/api/portraits/men/1.jpg' }}

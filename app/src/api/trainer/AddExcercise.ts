@@ -1,12 +1,13 @@
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
-import axios from "axios";
+import { doc, setDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
+import axios from 'axios';
 
 interface WorkoutData {
   workoutName: string;
   description: string;
   targetMuscles: string[];
   workoutPicture: string; // Local image URI or existing URL
+  workoutVideo: string; // Local image URI or existing URL
 }
 
 const BACKEND_URL = process.env.BACKEND_URL;
@@ -25,25 +26,25 @@ const handleAddExercise = async (
     let workoutPictureUrl = workoutData.workoutPicture;
 
     // Step 1: Upload the image to your server if it's a local file
-    if (workoutPictureUrl && workoutPictureUrl.startsWith("file://")) {
-      const fileFormat = workoutPictureUrl.split(".").pop() || "jpeg";
+    if (workoutPictureUrl && workoutPictureUrl.startsWith('file://')) {
+      const fileFormat = workoutPictureUrl.split('.').pop() || 'jpeg';
       const formData = new FormData();
-      formData.append("file", {
+      formData.append('file', {
         uri: workoutPictureUrl,
         type: `image/${fileFormat}`,
         name: `${workoutData.workoutName}.${fileFormat}`,
       } as any);
-      formData.append("workoutName", workoutData.workoutName);
+      formData.append('workoutName', workoutData.workoutName);
 
       const response = await axios.post(SERVER_UPLOAD_URL, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       workoutPictureUrl = response.data.url;
     }
 
     // Step 2: Save the workout details in Firestore
-    const workoutRef = doc(db, "Workouts", workoutData.workoutName); // Use workoutName as document ID
+    const workoutRef = doc(db, 'Workouts', workoutData.workoutName); // Use workoutName as document ID
     const workoutDataWithCloudUrl = {
       ...workoutData,
       workoutPicture: workoutPictureUrl, // Replace local URI with uploaded URL
@@ -51,11 +52,11 @@ const handleAddExercise = async (
 
     await setDoc(workoutRef, workoutDataWithCloudUrl);
 
-    console.log("Workout added successfully");
-    return { success: true, message: "Workout added successfully" };
+    console.log('Workout added successfully');
+    return { success: true, message: 'Workout added successfully' };
   } catch (error: any) {
-    console.error("Error adding workout:", error);
-    return { success: false, message: "Error adding workout: " + error.message };
+    console.error('Error adding workout:', error);
+    return { success: false, message: 'Error adding workout: ' + error.message };
   }
 };
 

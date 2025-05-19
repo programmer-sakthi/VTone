@@ -11,15 +11,14 @@ import {
   Alert,
   Modal,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { Video } from 'expo-av';
 import ImageUploadBox from '../components/ImageUploadBox';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { useRoute } from '@react-navigation/native';
-import { uploadVideoToDrive } from '~/api/trainer/AddWorkoutVideo';
 
 const CreateWorkout = ({ navigation }: any) => {
+  const route = useRoute();
   const [exerciseName, setExerciseName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [targetMuscles, setTargetMuscles] = useState<string[]>([]);
@@ -43,27 +42,7 @@ const CreateWorkout = ({ navigation }: any) => {
     }
   };
 
-  const pickVideo = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission required', 'Allow access to pick video.');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
-      quality: 0.7,
-    });
-    if (!result.cancelled) {
-      console.log(result.assets[0].uri);
-      setWorkoutVideoUri(result.assets[0].uri);
-      setVideoUrlInput('');
-      setVideoModalVisible(false);
-    }
-  };
-
   const handleSaveWorkout = async () => {
-    const result = await uploadVideoToDrive(workoutVideoUri, 'vfitnes', 'video');
-    console.log(result);
     if (!exerciseName.trim()) {
       Alert.alert('Error', 'Workout name is required.');
       return;
@@ -111,12 +90,14 @@ const CreateWorkout = ({ navigation }: any) => {
     }
   };
 
-  useEffect(()=>{
-    console.log(route.name)
-  },[])
+  useEffect(() => {
+    console.log(route.name);
+  }, []);
   return (
     <SafeAreaView className="flex-1 bg-black">
-      {route.name === 'CreateWorkout' && <View className="mb-4 rounded-b-3xl bg-header_bg px-4 h-4" /> }
+      {route.name === 'CreateWorkout' && (
+        <View className="mb-4 h-4 rounded-b-3xl bg-header_bg px-4" />
+      )}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
@@ -233,11 +214,7 @@ const CreateWorkout = ({ navigation }: any) => {
               onChangeText={setVideoUrlInput}
               className="mb-4 h-14 rounded-xl bg-gray-700 px-4 text-white"
             />
-            <TouchableOpacity
-              className="mb-4 h-14 items-center justify-center rounded-xl bg-red-600"
-              onPress={pickVideo}>
-              <Text className="font-semibold text-white">Pick Video from Library</Text>
-            </TouchableOpacity>
+
             <View className="flex-row justify-between">
               <TouchableOpacity
                 className="mr-2 h-14 flex-1 items-center justify-center rounded-xl bg-gray-600"
