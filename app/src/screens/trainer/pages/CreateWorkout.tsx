@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { Video } from 'expo-av';
 import ImageUploadBox from '../components/ImageUploadBox';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { useRoute } from '@react-navigation/native';
 import { uploadVideoToDrive } from '~/api/trainer/AddWorkoutVideo';
 
 const CreateWorkout = ({ navigation }: any) => {
@@ -110,9 +111,12 @@ const CreateWorkout = ({ navigation }: any) => {
     }
   };
 
+  useEffect(()=>{
+    console.log(route.name)
+  },[])
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <View className="mb-4 h-4 rounded-b-3xl bg-header_bg px-4" />
+      {route.name === 'CreateWorkout' && <View className="mb-4 rounded-b-3xl bg-header_bg px-4 h-4" /> }
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">

@@ -30,8 +30,8 @@ interface SearchResponse {
   };
 }
 
-export default function AddMealScreen({ navigation }: any) {
-  const { name }: any = useRoute().params;
+export default function AddMealScreen({ navigation, route }: any) {
+  const { name, date }: any = useRoute().params;
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -72,10 +72,12 @@ export default function AddMealScreen({ navigation }: any) {
     return match ? parseInt(match[1]) : 0;
   };
 
-  const onAdd = (quantity: string) => {
-    setSelectedQuantity(quantity);
-    // Here you can add logic to save the food with quantity
-    console.log('Adding food:', selectedFood, 'with quantity:', quantity);
+  const onAdd = (updatedMeals: any) => {
+    // Pass both the updated meals and the current date back to DietPlan screen
+    navigation.navigate('DietPlan', {
+      updatedMeals,
+      selectedDate: date,
+    });
   };
 
   return (
@@ -183,6 +185,7 @@ export default function AddMealScreen({ navigation }: any) {
           onAdd={onAdd}
           selectedFood={selectedFood}
           mealType={name}
+          date={date}
         />
       )}
     </View>

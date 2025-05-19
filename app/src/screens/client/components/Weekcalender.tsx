@@ -1,7 +1,15 @@
-import { View, Text } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useRef, useState } from 'react';
+import { Dimensions, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { getMeals } from '../../../api/client/meals';
 
-const Weekcalender = () => {
+const screenWidth = Dimensions.get('window').width;
+
+interface WeekcalenderProps {
+  onDateSelect: (date: string) => void;
+}
+
+const Weekcalender: React.FC<WeekcalenderProps> = ({ onDateSelect }) => {
   const [weekDays, setWeekDays] = useState<
     {
       label: string;
@@ -10,8 +18,28 @@ const Weekcalender = () => {
       isPast: boolean;
       isFuture: boolean;
       status: string;
+      fullDate: string;
     }[]
   >([]);
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  const fetchMealStatus = async (date: string) => {
+    try {
+      const clientId = await AsyncStorage.getItem('userId');
+      if (!clientId) return 'inactive';
+
+      const meals = await getMeals(clientId, date);
+      if (meals && Object.keys(meals).length > 0) {
+        return 'completed';
+      }
+      return 'missed';
+    } catch (error) {
+      console.error('Error fetching meal status:', error);
+      return 'inactive';
+    }
+  };
+
   useEffect(() => {
     const today = new Date();
     const dayOfWeek = today.getDay(); // 0 (Sun) - 6 (Sat)
@@ -21,24 +49,72 @@ const Weekcalender = () => {
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const days = [];
 
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(sunday);
-      date.setDate(sunday.getDate() + i);
-      const isToday =
-        date.getDate() === today.getDate() &&
-        date.getMonth() === today.getMonth() &&
-        date.getFullYear() === today.getFullYear();
-      days.push({
-        label: dayNames[i],
-        date: date.getDate(),
-        isToday,
-        isPast: date < today && !isToday,
-        isFuture: date > today,
-        status: i % 3 === 0 ? 'completed' : i % 3 === 1 ? 'missed' : 'inactive',
-      });
+    // Generate 3 weeks of data (previous week, current week, next week)
+    for (let week = -1; week <= 1; week++) {
+      const weekStart = new Date(sunday);
+      weekStart.setDate(sunday.getDate() + week * 7);
+
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + i);
+        const isToday =
+          date.getDate() === today.getDate() &&
+          date.getMonth() === today.getMonth() &&
+          date.getFullYear() === today.getFullYear();
+
+        const fullDate = date.toISOString().split('T')[0];
+        const isPast = date < today && !isToday;
+        const isFuture = date > today;
+
+        // Set initial status based on date
+        let status = 'inactive';
+        if (isPast) {
+          status = 'missed'; // Initially set as missed for past dates
+        } else if (isFuture) {
+          status = 'inactive';
+        } else if (isToday) {
+          status = 'missed'; // Initially set as missed for today
+        }
+
+        days.push({
+          label: dayNames[i],
+          date: date.getDate(),
+          isToday,
+          isPast,
+          isFuture,
+          status,
+          fullDate,
+        });
+      }
     }
+
     setWeekDays(days);
+    setSelectedDate(today.toISOString().split('T')[0]);
+
+    // Fetch meal status for all past dates
+    const fetchAllMealStatuses = async () => {
+      const updatedDays = [...days];
+      for (let i = 0; i < updatedDays.length; i++) {
+        const day = updatedDays[i];
+        if (day.isPast || day.isToday) {
+          const status = await fetchMealStatus(day.fullDate);
+          updatedDays[i] = { ...day, status };
+        }
+      }
+      setWeekDays(updatedDays);
+    };
+
+    fetchAllMealStatuses();
+
+    // Scroll to today's date after a short delay to ensure the view is rendered
+    setTimeout(() => {
+      scrollViewRef.current?.scrollTo({
+        x: ((screenWidth - 48) / 7) * 7, // Center week (7 days)
+        animated: false,
+      });
+    }, 100);
   }, []);
+
   const getDotColor = (status: string) => {
     switch (status) {
       case 'completed':
@@ -49,28 +125,52 @@ const Weekcalender = () => {
         return 'bg-gray-500';
     }
   };
+
+  const handleDatePress = (fullDate: string) => {
+    setSelectedDate(fullDate);
+    onDateSelect(fullDate);
+  };
+
   return (
-    <View className="flex-row items-center justify-between gap-4">
+    <ScrollView
+      ref={scrollViewRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      className="flex-row"
+      contentContainerStyle={{ paddingHorizontal: 4 }}>
       {weekDays.map((day, index) => (
-        <View
+        <TouchableOpacity
           key={index}
-          className={`h-16 w-12 items-center justify-center rounded-xl ${
-            day.isToday ? 'bg-white' : 'border border-gray-700 bg-black'
+          onPress={() => handleDatePress(day.fullDate)}
+          className={`mx-1 h-16 w-12 items-center justify-center rounded-xl ${
+            day.fullDate === selectedDate
+              ? 'bg-white'
+              : day.isToday
+                ? 'border-2 border-white bg-black'
+                : 'border border-gray-700 bg-black'
           }`}>
-          <Text className={`text-xs ${day.isToday ? 'text-black' : 'text-white'}`}>
+          <Text
+            className={`text-xs ${day.fullDate === selectedDate ? 'text-black' : 'text-white'}`}>
             {day.label}
           </Text>
-          <Text className={`text-base font-bold ${day.isToday ? 'text-black' : 'text-white'}`}>
+          <Text
+            className={`text-base font-bold ${
+              day.fullDate === selectedDate ? 'text-black' : 'text-white'
+            }`}>
             {day.date}
           </Text>
           <View
             className={`mt-1 h-2 w-2 rounded-full ${
-              day.isToday ? 'bg-black' : getDotColor(day.status)
+              day.fullDate === selectedDate
+                ? 'bg-black'
+                : day.isToday
+                  ? 'bg-white'
+                  : getDotColor(day.status)
             }`}
           />
-        </View>
+        </TouchableOpacity>
       ))}
-    </View>
+    </ScrollView>
   );
 };
 

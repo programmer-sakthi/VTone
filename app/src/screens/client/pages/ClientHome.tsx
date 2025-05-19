@@ -11,28 +11,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
+import { getAttendance } from '~/api/client/attendence';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
 import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import { AuthContext } from '~/context/AuthContext';
-
+import WeightLossTracker from '../components/WeightLossTracker';
 const screenWidth = Dimensions.get('window').width;
-
-const weightData = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [
-    {
-      data: [70, 71, 69, 72, 71, 73],
-      color: () => 'red',
-      strokeWidth: 2,
-    },
-  ],
-};
 
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
+
+
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="flex flex-row items-center justify-between px-6">
@@ -103,7 +94,7 @@ export default function ClientHome({ navigation }: any) {
       <Header navigation={navigation} clientData={clientData} />
 
       <View className="mt-4 px-6">
-        <ClientProgress />
+        <ClientProgress navigation={navigation} />
       </View>
 
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
@@ -141,6 +132,7 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
+<<<<<<< HEAD
       <View
         style={{
           backgroundColor: Colors.darkbackground,
@@ -152,6 +144,13 @@ export default function ClientHome({ navigation }: any) {
         }}>
         <ProgressChart />
       </View>
+=======
+
+      {/* Replace the existing chart section with the WeightLossTracker component */}
+      <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
+        <WeightLossTracker navigation={navigation} />
+      </Pressable>
+>>>>>>> 4185f88390d111c37c0b77a29293dfa01d55ef31
     </ScrollView>
   );
 }
