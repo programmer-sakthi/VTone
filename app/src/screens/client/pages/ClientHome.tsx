@@ -132,25 +132,11 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
-<<<<<<< HEAD
-      <View
-        style={{
-          backgroundColor: Colors.darkbackground,
-          borderRadius: 12,
-          padding: 16,
-          marginTop: 8,
-          marginHorizontal: 18,
-          marginBottom: 200,
-        }}>
-        <ProgressChart />
-      </View>
-=======
 
       {/* Replace the existing chart section with the WeightLossTracker component */}
       <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
         <WeightLossTracker navigation={navigation} />
       </Pressable>
->>>>>>> 4185f88390d111c37c0b77a29293dfa01d55ef31
     </ScrollView>
   );
 }
