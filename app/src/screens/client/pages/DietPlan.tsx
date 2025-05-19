@@ -9,6 +9,7 @@ import { getMeals } from '~/api/client/meals';
 import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
+import { ViewDietPlan } from '../components/ViewDietPlan';
 
 interface MealItem {
   food_name: string;
@@ -256,10 +257,7 @@ export default function DietPlan({ navigation, route }: any) {
         <Text className="mb-4 text-4xl font-bold text-white">Diet</Text>
       </View>
       <View className="mb-4 px-4">
-        <TouchableOpacity className="mb-6 flex-row items-center justify-between rounded-xl bg-gray-90 p-4 py-5">
-          <Text className="text-base text-xl font-bold text-white">View Diet Plan</Text>
-          <FontAwesome name="angle-right" size={24} color="white" />
-        </TouchableOpacity>
+        <ViewDietPlan />
 
         <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
 
