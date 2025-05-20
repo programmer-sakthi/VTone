@@ -1,5 +1,5 @@
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface ClientDetails {
   id: string;
@@ -22,26 +22,27 @@ interface ClientDetails {
     };
   };
   accessories: string[];
+  workoutPlanId: string;
 }
 
 export const fetchClientDetails = async (clientId: string): Promise<ClientDetails | null> => {
   try {
-    const clientRef = doc(db, "Clients", clientId);
+    const clientRef = doc(db, 'Clients', clientId);
     const clientDoc = await getDoc(clientRef);
 
     if (!clientDoc.exists()) {
-      throw new Error("Client not found");
+      throw new Error('Client not found');
     }
 
     const data = clientDoc.data();
-    const clientData : ClientDetails = {
+    const clientData: ClientDetails = {
       id: clientDoc.id,
-      name: data.name || "",
-      phone: data.phone || "",
-      gender: data.gender || "",
+      name: data.name || '',
+      phone: data.phone || '',
+      gender: data.gender || '',
       weight: data.weight || 0,
       height: data.height || 0,
-      profileImage: data.profileImage || "",
+      profileImage: data.profileImage || '',
       goals: {
         targetWeight: data.goals?.targetWeight || 0,
         dailyCalories: data.goals?.dailyCalories || 0,
@@ -55,11 +56,12 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
         },
       },
       accessories: data.accessories || [],
-    }
-    
+      workoutPlanId: data.workoutPlanId || '',
+    };
+
     return clientData;
   } catch (error) {
-    console.error("Error fetching client details:", error);
+    console.error('Error fetching client details:', error);
     throw error;
   }
-}; 
+};

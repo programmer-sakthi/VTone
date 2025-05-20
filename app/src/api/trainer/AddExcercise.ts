@@ -24,6 +24,7 @@ const handleAddExercise = async (
 ): Promise<{ success: boolean; message: string }> => {
   try {
     let workoutPictureUrl = workoutData.workoutPicture;
+    console.log(SERVER_UPLOAD_URL);
 
     // Step 1: Upload the image to your server if it's a local file
     if (workoutPictureUrl && workoutPictureUrl.startsWith('file://')) {

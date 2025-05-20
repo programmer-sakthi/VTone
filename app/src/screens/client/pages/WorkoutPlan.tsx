@@ -2,8 +2,11 @@ import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 import { addAttendance } from '~/api/client/attendence';
+import { useContext, useEffect } from 'react';
+import { UserContext } from '~/context/ClientContext';
 
 const WorkoutPlan = ({ navigation }: any) => {
+  const { workoutPlan } = useContext(UserContext);
   return (
     <View className="relative flex-1 bg-[#111214]">
       <TouchableOpacity
@@ -24,25 +27,25 @@ const WorkoutPlan = ({ navigation }: any) => {
         <View className="pb-20 pt-96">
           <View className="mb-4 rounded-2xl bg-black/0 p-4">
             <Text className="mb-2 self-center rounded-lg border border-white px-3 py-1 text-center text-sm text-white">
-              6 WORKOUTS
+              {workoutPlan?.excercies?.length || '6'} WORKOUTS
             </Text>
-            <Text className="text-center text-5xl font-bold text-white">Chest & Triceps</Text>
-            <Text className="mt-1 text-center text-lg text-gray-300">Trainer Manoj</Text>
+            <Text className="text-center text-5xl font-bold text-white">
+              {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
+            </Text>
+            <Text className="mt-1 text-center text-lg text-gray-300">
+              Trainer {workoutPlan?.trainerId || 'Manoj'}
+            </Text>
           </View>
           <View className=" rounded-t-3xl bg-[#111214] px-4 pt-12">
-            <View className="mb-4 flex-row items-center justify-between">
-              <TouchableOpacity className="rounded-xl bg-gray-600 p-2">
-                <Ionicons name="chevron-back" size={20} color="white" />
-              </TouchableOpacity>
+            <View className="mb-4 flex-row items-center justify-center">
               <Text className="text-2xl font-semibold text-white">Today</Text>
-              <TouchableOpacity className="rounded-xl bg-gray-600 p-2">
-                <Ionicons name="chevron-forward" size={20} color="white" />
-              </TouchableOpacity>
             </View>
             <View className="mb-4 h-px w-full bg-gray-400" />
             <View className="mb-6 h-fit flex-row justify-around py-4">
               <View className="items-center">
-                <Text className="text-2xl font-semibold text-white">58</Text>
+                <Text className="text-2xl font-semibold text-white">
+                  {workoutPlan?.workoutPlanTime}
+                </Text>
                 <Text className="text-sm text-gray-400">Minutes</Text>
               </View>
               <View className="h-full w-px bg-gray-400" />
@@ -57,7 +60,7 @@ const WorkoutPlan = ({ navigation }: any) => {
               </View>
             </View>
 
-            {[1, 2, 3, 4, 5, 6].map((item, index) => (
+            {workoutPlan?.excercies.map((item, index) => (
               <View key={index} className="mb-4 flex-row items-center rounded-xl bg-[#24262B] p-3">
                 <Image
                   source={{
@@ -66,9 +69,9 @@ const WorkoutPlan = ({ navigation }: any) => {
                   className="h-28 w-28 rounded-lg"
                 />
                 <View className="ml-4">
-                  <Text className="text-2xl font-semibold text-white">Incline DB Press</Text>
-                  <Text className="text-gray-300">4 sets</Text>
-                  <Text className="text-gray-300">15 reps each</Text>
+                  <Text className="text-2xl font-semibold text-white">{item?.workoutName}</Text>
+                  <Text className="text-gray-300">{item?.sets.length} sets</Text>
+                  <Text className="text-gray-300">10-15 reps each</Text>
                 </View>
               </View>
             ))}

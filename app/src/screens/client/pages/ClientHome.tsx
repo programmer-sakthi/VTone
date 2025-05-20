@@ -18,11 +18,12 @@ import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import { AuthContext } from '~/context/AuthContext';
 import WeightLossTracker from '../components/WeightLossTracker';
+import { UserContext } from '~/context/ClientContext';
+import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 const screenWidth = Dimensions.get('window').width;
 
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
-
 
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
@@ -69,6 +70,7 @@ const Header = ({ navigation, clientData }: any) => {
 };
 
 export default function ClientHome({ navigation }: any) {
+  const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
 
   useEffect(() => {
@@ -76,6 +78,10 @@ export default function ClientHome({ navigation }: any) {
       try {
         const clientId = await AsyncStorage.getItem('userId');
         const data = await fetchClientDetails(clientId); // Replace with actual client ID
+        // console.log(data);
+        const plan = await fetchWorkoutPanDetails(data?.workoutPlanId);
+        setWorkoutPlan(plan);
+        setUser(data);
         setClientData(data); // Set the fetched data
       } catch (error) {
         console.error('Error fetching client details:', error);
@@ -100,7 +106,9 @@ export default function ClientHome({ navigation }: any) {
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
         <Image
           source={{
-            uri: 'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
+            uri:
+              workoutPlan?.workoutPlanPicture ||
+              'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
           }}
           className="h-80 w-full rounded-3xl"
         />
@@ -111,14 +119,14 @@ export default function ClientHome({ navigation }: any) {
           className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
         />
         <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-          Chest & Triceps
+          {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
         </Text>
       </Pressable>
 
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
-            uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
+            uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
           }}
           className="h-80 w-full rounded-3xl"
         />
