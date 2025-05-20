@@ -91,18 +91,13 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         ListHeaderComponent={
           <>
             <LinearGradient colors={['#FD555566', '#111214']} locations={[0.2, 0.9]}>
-              <View className="flex-row items-center justify-between rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
+              <View className="relative flex-row items-center justify-center rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
                 <TouchableOpacity
-                  className="h-10 w-10 items-center justify-center rounded-lg bg-[#0000004D]"
+                  className="absolute left-4 h-10 w-10 items-center justify-center rounded-lg bg-black/30"
                   onPress={() => navigation.goBack()}>
                   <Ionicons name="chevron-back" size={24} color="white" />
                 </TouchableOpacity>
                 <Text className="text-lg font-bold text-white">Trainer Profile</Text>
-                <TouchableOpacity
-                  className="h-10 w-10 items-center justify-center rounded-lg bg-[#0000004D]"
-                  onPress={() => console.log('Edit Profile')}>
-                  <Ionicons name="ellipsis-vertical" size={24} color="white" />
-                </TouchableOpacity>
               </View>
 
               <View className="mt-6 items-center">
