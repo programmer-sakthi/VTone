@@ -100,9 +100,11 @@ interface WorkoutPlansProps {
   clientId: string;
 }
 
-const WorkoutPlans = ({ navigation , route} :  any) => {
+const WorkoutPlans = ({ navigation, route }: any) => {
   const [currentWeekStart, setCurrentWeekStart] = useState(dayjs().startOf('isoWeek'));
   const { clientId } = route.params;
+
+  const [selectedDate, setSelectedDate] = useState(dayjs());
   const handlePreviousWeek = () => {
     setCurrentWeekStart((prev) => prev.subtract(1, 'week'));
   };
@@ -111,6 +113,7 @@ const WorkoutPlans = ({ navigation , route} :  any) => {
     setCurrentWeekStart((prev) => prev.add(1, 'week'));
   };
 
+  const isTotay = () => {};
   const weekDays = getWeekDays(currentWeekStart);
 
   return (
@@ -130,23 +133,37 @@ const WorkoutPlans = ({ navigation , route} :  any) => {
           <Ionicons name="chevron-forward" size={28} color="white" />
         </TouchableOpacity>
       </View>
+      <View>
 
-      {/* FlatList for workout days */}
       <FlatList
         data={weekDays}
         keyExtractor={(item) => item.format('YYYY-MM-DD')}
+        horizontal
         renderItem={({ item }) => (
-          <WorkoutDayCard
-            date={item}
-            workoutPlans={dummyWorkoutPlans}
-            navigation={navigation}
-            clientId={clientId}
-          />
+          <TouchableOpacity
+            key={item.format('YYYY-MM-DD')}
+            style={tw`mx-1 h-16 w-12 items-center justify-center rounded-xl ${
+              dayjs(item).isSame(selectedDate, 'day')
+                ? 'bg-blue-400'
+                : dayjs().isSame(item, 'day')
+                  ? 'border-2 border-white bg-black'
+                  : item.isoWeekday() === 7 ? 'bg-red-500' : 'border border-gray-700 bg-black'
+            }`}
+            onPress={() => setSelectedDate(item)}>
+
+            <Text className="text-white">{item.format('ddd')}</Text>
+            <Text className="text-white">{item.format('D')}</Text>
+          </TouchableOpacity>
         )}
-        contentContainerStyle={tw`pb-10 px-4`}
-        style={tw`flex-1`}
-        // Optional: Uncomment below if you want to avoid overscroll on iOS
-        // bounces={false}
+        contentContainerStyle={tw`pb-0 px-4`}
+        />
+        </View>
+
+      <WorkoutDayCard
+        date={selectedDate}
+        workoutPlans={dummyWorkoutPlans}
+        navigation={navigation}
+        clientId={clientId}
       />
     </SafeAreaView>
   );
