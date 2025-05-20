@@ -11,7 +11,6 @@ import {
   Alert,
   Modal,
 } from 'react-native';
-import { Video } from 'expo-av';
 import ImageUploadBox from '../components/ImageUploadBox';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
@@ -173,16 +172,7 @@ const CreateWorkout = ({ navigation }: any) => {
           </TouchableOpacity>
           {(workoutVideoUri || videoUrlInput) && (
             <View className="mb-6 overflow-hidden rounded-xl bg-gray-900 p-4">
-              {workoutVideoUri ? (
-                <Video
-                  source={{ uri: workoutVideoUri }}
-                  style={{ width: '100%', height: 200 }}
-                  useNativeControls
-                  resizeMode="contain"
-                />
-              ) : (
-                <Text className="text-center text-white">URL: {videoUrlInput}</Text>
-              )}
+              <Text className="text-center text-white">URL: {videoUrlInput}</Text>
             </View>
           )}
 
