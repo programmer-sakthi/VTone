@@ -2,6 +2,29 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from '../../firebase/firebaseConfig';
 
+// Constants for attendance values
+const PRESENT = 1;
+const SUNDAY = 2;
+const ABSENT = -1;
+const FUTURE = 0;
+
+// Function to build attendance array for a given year, month, and current day
+const buildAttendanceArray = (year: number, monthIndex: number, todayDate: number): number[] => {
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    return Array.from({ length: daysInMonth }, (_, idx) => {
+        const currentDate = new Date(year, monthIndex, idx);
+        const isSunday = currentDate.getDay() === 0;
+        const dayNumber = idx + 1;
+
+        if (isSunday) return SUNDAY;
+        if (dayNumber < todayDate) return ABSENT;
+        if (dayNumber === todayDate) return PRESENT;
+        return FUTURE;
+    });
+};
+
+// Add attendance for today
 export const addAttendance = async () => {
     const clientId = await AsyncStorage.getItem('userId');
     if (!clientId) throw new Error('Client ID not found');
@@ -17,17 +40,6 @@ export const addAttendance = async () => {
     const monthName = today.toLocaleString('default', { month: 'short' }).toLowerCase(); // e.g., 'may'
     const monthKey = `${monthName}${year}`; // e.g., 'may2025'
 
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-    // Build attendance array
-    const attendanceArray = Array.from({ length: daysInMonth }, (_, idx) => {
-        const currentDay = idx + 1;
-        if (currentDay < dayOfMonth) return -1;
-        if (currentDay === dayOfMonth) return 1;
-        return 0;
-    });
-
-    // Get existing attendance or start fresh
     const attendanceData = clientSnap.exists() ? clientSnap.data().attendance || {} : {};
 
     if (!attendanceData[monthKey]) {
@@ -41,11 +53,11 @@ export const addAttendance = async () => {
             delete attendanceData[sorted[0]];
         }
 
-        attendanceData[monthKey] = attendanceArray;
+        attendanceData[monthKey] = buildAttendanceArray(year, monthIndex, dayOfMonth);
     } else {
-        // Month exists: update today's date to 1 (present)
+        // Just update today's index to PRESENT
         const monthAttendance = attendanceData[monthKey];
-        monthAttendance[dayOfMonth - 1] = 1;
+        monthAttendance[dayOfMonth - 1] = PRESENT;
     }
 
     await updateDoc(clientRef, {
@@ -53,9 +65,7 @@ export const addAttendance = async () => {
     });
 };
 
-
-
-
+// Get attendance for a given month
 export const getAttendance = async (monthKey: string) => {
     const clientId = await AsyncStorage.getItem('userId');
     if (!clientId) throw new Error('Client ID not found');
@@ -77,15 +87,7 @@ export const getAttendance = async (monthKey: string) => {
 
     const today = new Date();
     const isCurrentMonth = today.getFullYear() === year && today.getMonth() === monthIndex;
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    const dayOfMonth = today.getDate();
 
-    if (isCurrentMonth) {
-        // For current month: -1 till today, 0 after
-        return Array.from({ length: daysInMonth }, (_, i) =>
-            i + 1 <= today.getDate() ? -1 : 0
-        );
-    } else {
-        // For any other month: all -1
-        return Array(daysInMonth).fill(-1);
-    }
+    return buildAttendanceArray(year, monthIndex, isCurrentMonth ? dayOfMonth : 0);
 };
