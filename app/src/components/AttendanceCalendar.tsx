@@ -13,45 +13,70 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
   const today = new Date();
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
-  const [attendance, setAttendance] = useState<any>({});
+  const [attendance, setAttendance] = useState({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAttendance = async () => {
       if (!clientId) return;
-      const clientRef = doc(db, 'Clients', clientId);
-      const clientSnap = await getDoc(clientRef);
-      if (clientSnap.exists()) {
-        setAttendance(clientSnap.data().attendance || {});
+      setLoading(true);
+      
+      try {
+        const clientRef = doc(db, 'Clients', clientId);
+        const clientSnap = await getDoc(clientRef);
+        
+        if (clientSnap.exists()) {
+          const clientData = clientSnap.data();
+          if (clientData.attendance) {
+            setAttendance(clientData.attendance);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching attendance:", error);
+      } finally {
+        setLoading(false);
       }
     };
+    
     fetchAttendance();
   }, [clientId]);
 
-  // Helper to get attendance for the selected month
-  const getMonthAttendance = () => {
-    const key = `${selectedYear}${String(selectedMonth).padStart(2, '0')}`;
-    const data = attendance[key];
-    if (Array.isArray(data)) return data;
-    if (data && typeof data === 'object') {
-      // Convert Firestore object with numeric keys to array
-      return Object.keys(data)
-        .sort((a, b) => Number(a) - Number(b))
-        .map((k) => data[k]);
-    }
-    return [];
+  // Convert month name to month number
+  const getMonthNumber = (monthName) => {
+    const months = {
+      'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
+      'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12
+    };
+    return months[monthName.toLowerCase()];
   };
 
-  // Marked dates for calendar
+  // Get the month key in the format stored in Firestore (e.g., "may2025")
+  const getMonthKey = (year, month) => {
+    const monthNames = [
+      'january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december'
+    ];
+    return `${monthNames[month - 1]}${year}`;
+  };
+
+  // Get attendance data for the current month
+  const getMonthAttendance = () => {
+    const monthKey = getMonthKey(selectedYear, selectedMonth);
+    return attendance[monthKey] || {};
+  };
+
+  // Get marked dates for the calendar
   const getMarkedDates = () => {
-    const marked: Record<string, any> = {};
+    const marked = {};
     const monthAttendance = getMonthAttendance();
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-
+    
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const status = monthAttendance[day - 1]; // <-- Use string key
-
+      const status = monthAttendance[day] || 0; // Access with day number as key
+      
       if (status === 1) {
+        // Present
         marked[dateStr] = {
           customStyles: {
             container: { backgroundColor: 'green', borderRadius: 8 },
@@ -59,6 +84,7 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
           },
         };
       } else if (status === -1) {
+        // Absent
         marked[dateStr] = {
           customStyles: {
             container: { backgroundColor: '#FD5555', borderRadius: 8 },
@@ -66,6 +92,7 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
           },
         };
       } else if (status === 2) {
+        // Sunday (no gym)
         marked[dateStr] = {
           customStyles: {
             container: { backgroundColor: '#6A2424', borderRadius: 8 },
@@ -73,6 +100,7 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
           },
         };
       } else if (status === 0) {
+        // Unmarked
         marked[dateStr] = {
           customStyles: {
             container: { backgroundColor: '#555', borderRadius: 8 },
@@ -92,55 +120,87 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
             text: { color: 'white', fontWeight: 'bold' },
           },
         };
+      } else {
+        // Add border to existing marked date
+        marked[todayStr] = {
+          ...marked[todayStr],
+          customStyles: {
+            ...marked[todayStr].customStyles,
+            container: {
+              ...marked[todayStr].customStyles.container,
+              borderColor: 'white',
+              borderWidth: 2,
+            },
+          },
+        };
       }
     }
 
     return marked;
   };
 
-  const handleMonthChange = (month: { year: number; month: number }) => {
+  const handleMonthChange = (month) => {
     setSelectedMonth(month.month);
     setSelectedYear(month.year);
   };
 
   // Count present and absent for the selected month
-  const monthAttendance = getMonthAttendance();
-  const presentCount = Object.values(monthAttendance).filter((v) => v === 1).length;
-  const absentCount = Object.values(monthAttendance).filter((v) => v === -1).length;
+  const countAttendance = () => {
+    const monthAttendance = getMonthAttendance();
+    let presentCount = 0;
+    let absentCount = 0;
+    
+    Object.values(monthAttendance).forEach(status => {
+      if (status === 1) presentCount++;
+      if (status === -1) absentCount++;
+    });
+    
+    return { presentCount, absentCount };
+  };
+
+  const { presentCount, absentCount } = countAttendance();
 
   return (
     <View style={{ flex: 1 }}>
-      <Calendar
-        current={`${selectedYear}-${String(selectedMonth).padStart(2, '0')}-01`}
-        onMonthChange={handleMonthChange}
-        markingType="custom"
-        markedDates={getMarkedDates()}
-        enableSwipeMonths
-        theme={{
-          calendarBackground: Colors.anothergray,
-          dayTextColor: Colors.whiteShade,
-          monthTextColor: Colors.whiteShade,
-          arrowColor: Colors.whiteShade,
-          textDisabledColor: 'gray',
-          todayTextColor: Colors.whiteShade,
-          todayBackgroundColor: Colors.darkbackground,
-        }}
-        style={{
-          borderRadius: 20,
-          padding: 16,
-          marginTop: 8,
-        }}
-      />
-      <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16 }}>
-        <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
-          <Text style={{ fontSize: 16, fontWeight: '600', color: 'green' }}>Present:</Text>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>{presentCount} days</Text>
+      {loading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: Colors.whiteShade }}>Loading attendance data...</Text>
         </View>
-        <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
-          <Text style={{ fontSize: 16, fontWeight: '600', color: '#FD5555' }}>Absent:</Text>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>{absentCount} days</Text>
-        </View>
-      </View>
+      ) : (
+        <>
+          <Calendar
+            current={`${selectedYear}-${String(selectedMonth).padStart(2, '0')}-01`}
+            onMonthChange={handleMonthChange}
+            markingType="custom"
+            markedDates={getMarkedDates()}
+            enableSwipeMonths
+            theme={{
+              calendarBackground: Colors.anothergray,
+              dayTextColor: Colors.whiteShade,
+              monthTextColor: Colors.whiteShade,
+              arrowColor: Colors.whiteShade,
+              textDisabledColor: 'gray',
+              todayTextColor: Colors.whiteShade,
+            }}
+            style={{
+              borderRadius: 20,
+              padding: 16,
+              marginTop: 8,
+            }}
+          />
+          
+          <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16 }}>
+            <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: 'green' }}>Present:</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>{presentCount} days</Text>
+            </View>
+            <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#FD5555' }}>Absent:</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>{absentCount} days</Text>
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 };
