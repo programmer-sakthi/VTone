@@ -19,6 +19,7 @@ interface Client {
   workoutPlanId?: string;
   dietPlanId?: string;
   weightProgress?: WeightProgressEntry[];
+  dailyCalories?: number | null; // Add dailyCalories field
 }
 
 const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
@@ -44,6 +45,8 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
         trainer: data.trainer.path,
         weight: data.weight,
         profilePicture: data.profileImage || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`,
+        // Add dailyCalories if present
+        dailyCalories: data.goals?.dailyCalories ?? 0,
       };
 
       // Fetch workoutPlanId and dietPlanId if present

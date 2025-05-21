@@ -11,6 +11,7 @@ import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
+import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
 
 const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
   const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
@@ -63,7 +64,9 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
-  const [caloriGoal , setCaloriGoal] = useState();
+  const [caloriGoal, setCaloriGoal] = useState<string>(
+    clientData?.dailyCalories ? String(clientData?.dailyCalories) : ''
+  );   
   // Set workoutPlan and dietPlan based on clientData
   useEffect(() => {
     if (clientData?.workoutPlanId) {
@@ -175,9 +178,30 @@ const ClientProfile = ({ navigation, route }: any) => {
           </View>
 
           <View className='fleax-1 bg-gray-90 flex-row p-4 gap-4 mt-4 rounded-xl'>
-            <TextInput className='flex-1 p-4 bg-black rounded-xl mt-2' placeholder='Calori Goal' value={caloriGoal} placeholderTextColor={Colors.whiteShade} onChangeText={(text) => setCaloriGoal(text)} />
-            <TouchableOpacity className='p-4 bg-red-500 rounded-xl mt-2' onPress={() => console.log(caloriGoal)}>
-              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calori Goal</Text>
+            <TextInput
+              className='flex-1 p-4 bg-black rounded-xl mt-2 color-white'
+              placeholder='Calorie Goal'
+              value={caloriGoal}
+              placeholderTextColor={Colors.whiteShade}
+              keyboardType="numeric"
+              onChangeText={text => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
+            />
+            <TouchableOpacity
+              className='p-4 bg-red-500 rounded-xl mt-2'
+              onPress={async () => {
+                if (!caloriGoal) {
+                  Alert.alert('Error', 'Please enter a calorie goal');
+                  return;
+                }
+                try {
+                  await handleSetCalorieGoal(clientId, Number(caloriGoal));
+                  Alert.alert('Success', 'Calorie goal updated!');
+                  fetchData();
+                } catch (err: any) {
+                  Alert.alert('Error', err.message || 'Failed to update calorie goal');
+                }
+              }}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calorie Goal</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity

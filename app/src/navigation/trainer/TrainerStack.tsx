@@ -44,6 +44,7 @@ interface Client {
   workoutPlanId?: string;
   dietPlanId?: string;
   weightProgress?: WeightProgressEntry[];
+  dailyCalories?: number | null;
 }
 
 // Define the TrainerDetails interface
