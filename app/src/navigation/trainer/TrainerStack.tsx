@@ -31,6 +31,11 @@ interface WeightProgressEntry {
   weight: number;
 }
 
+interface WorkoutPlanIdEntry {
+  date: string;
+  workoutPlanId: string;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -44,6 +49,8 @@ interface Client {
   workoutPlanId?: string;
   dietPlanId?: string;
   weightProgress?: WeightProgressEntry[];
+  dailyCalories?: number | null;
+  workoutPlanIdList?: WorkoutPlanIdEntry[];
 }
 
 // Define the TrainerDetails interface

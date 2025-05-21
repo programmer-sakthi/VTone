@@ -1,36 +1,46 @@
-import { View, Text, ScrollView, Image, Pressable } from 'react-native';
 import React, { useContext, useState } from 'react';
+import { View, Text, ScrollView, Image, Pressable, Alert } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import dayjs from 'dayjs';
+import { assignWorkoutPlanToClient } from '~/api/trainer/AssignWorkoutPlanToClient';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 const AssignPlan = ({ navigation, route }: any) => {
-  const { plan: initialPlan, clientId, planType } = route.params;
-  const { workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
+  const { plan: initialPlan, clientId, planType, selectedDate } = route.params;
+  const { clients, workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
+
+  // Find the clientData based on clientId from context
+  const clientData = clients.find((client: any) => client.id === clientId);
 
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
   const [assigning, setAssigning] = useState(false);
 
   const plansToRender = planType === 'workout' ? workoutPlans : dietPlans;
 
-  // Firebase handler to assign plan to user
+  // Handler for assigning plan
   const handleAssignPlan = async () => {
     if (!selectedPlan) return;
     setAssigning(true);
     try {
-      const userRef = doc(db, 'Clients', clientId);
       if (planType === 'workout') {
-        await updateDoc(userRef, { workoutPlanId: selectedPlan.workoutPlanId });
+        await assignWorkoutPlanToClient(
+          clientId,
+          dayjs(selectedDate).format('YYYY-MM-DD'),
+          selectedPlan.workoutPlanId,
+        );
       } else {
+        const userRef = doc(db, 'Clients', clientId);
         await updateDoc(userRef, { dietPlanId: selectedPlan.dietPlanId });
+        return;
       }
-      fetchData();
       navigation.goBack();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error assigning plan:', error);
-      // Optionally show an error message to the user
+      Alert.alert('Error', error.message || 'Failed to assign plan');
     } finally {
+      fetchData();
       setAssigning(false);
     }
   };
@@ -98,3 +108,4 @@ const AssignPlan = ({ navigation, route }: any) => {
 };
 
 export default AssignPlan;
+

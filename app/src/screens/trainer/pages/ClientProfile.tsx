@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,9 +11,35 @@ import { useState, useContext, useEffect } from 'react';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
+import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
+import dayjs from 'dayjs';
 
-const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
-  const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
+const PlanCard = ({
+  title,
+  plan,
+  onOptionsPress,
+  navigation,
+  clientId,
+  workoutPlanIdList,
+  selectedDate,
+  workoutPlans
+}: any) => {
+  let displayPlan = plan;
+  if (title === "Workout Plan" && Array.isArray(workoutPlanIdList) && selectedDate) {
+    const entry = workoutPlanIdList.find((e: any) => e.date === selectedDate);
+    if (entry && workoutPlans) {
+      const foundPlan = workoutPlans.find((wp: any) => wp.workoutPlanId === entry.workoutPlanId);
+      if (foundPlan) {
+        displayPlan = foundPlan;
+      }
+    }
+  }
+  const hasPlan =
+    title === "Workout Plan"
+      ? Boolean(displayPlan?.workoutPlanId)
+      : Boolean(plan?.workoutPlanName || plan?.dietPlanName);
 
   return (
     <View style={tw`mt-4`}>
@@ -28,7 +54,13 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
           {hasPlan ? (
             <>
               <Image
-                source={{ uri: plan.imageUri || plan.workoutPlanPicture || plan.dietPlanPicture }}
+                source={{
+                  uri:
+                    title === "Workout Plan"
+                      ? displayPlan.workoutPlanPicture ||
+                        displayPlan.imageUri 
+                      : plan.imageUri || plan.workoutPlanPicture || plan.dietPlanPicture,
+                }}
                 style={tw`w-full h-50 rounded-xl`}
               />
               <LinearGradient
@@ -38,7 +70,9 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
                 style={tw`absolute bottom-0 left-0 right-0 h-[30%] rounded-b-xl`}
               />
               <Text style={tw`absolute bottom-3 left-4 text-white text-lg font-bold`}>
-                {plan.name}
+                {title === "Workout Plan"
+                  ? displayPlan.workoutPlanName || displayPlan.name
+                  : plan.name}
               </Text>
             </>
           ) : (
@@ -55,7 +89,7 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId } = route.params;
-  const { clients, workoutPlans, dietPlans,fetchData } = useContext(TrainerContext);
+  const { clients, workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
 
   const clientData = clients.find((client) => client.id === clientId);
 
@@ -63,8 +97,13 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
+  const [caloriGoal, setCaloriGoal] = useState<string>(
+    clientData?.dailyCalories ? String(clientData?.dailyCalories) : ''
+  );
 
-  // Set workoutPlan and dietPlan based on clientData
+  const initialSelectedDate = route.params?.selectedDate || dayjs().format('YYYY-MM-DD');
+  const [selectedDate, setSelectedDate] = useState(initialSelectedDate);
+
   useEffect(() => {
     if (clientData?.workoutPlanId) {
       const foundWorkoutPlan = workoutPlans.find(
@@ -89,34 +128,70 @@ const ClientProfile = ({ navigation, route }: any) => {
     setShowSheet(true);
   };
 
-  const onSheetAction = (action: string) => {
+  const onSheetAction = async (action: string) => {
     if (!sheetPlanType) return;
 
     const isWorkout = sheetPlanType === 'workout';
 
     if (action === 'remove') {
-      removeClientPlan(clientId, isWorkout ? 'workout' : 'diet')
-        .then((res) => {
-          setShowSheet(false); // Close sheet first
-          setTimeout(() => {
-            Alert.alert("Plan Unassigned",res.message);
-            fetchData();
-          }, 300); // Delay to ensure sheet closes before alert
-        })
-        .catch((err) => {
+      if (isWorkout) {
+        // Remove the entry for the selectedDate from workoutPlanIdList
+        if (!selectedDate) {
+          Alert.alert("Error", "No date selected for workout plan removal.");
+          setShowSheet(false);
+          return;
+        }
+        try {
+          const newList = (clientData?.workoutPlanIdList ?? []).filter(
+            (entry: any) => entry.date !== selectedDate
+          );
+          const userRef = doc(db, 'Clients', clientId);
+          await updateDoc(userRef, { workoutPlanIdList: newList });
           setShowSheet(false);
           setTimeout(() => {
-            Alert.alert("Error", err.message);
+            Alert.alert("Plan Unassigned", "Workout plan removed for this date.");
+            fetchData();
           }, 300);
-        });
+        } catch (err: any) {
+          setShowSheet(false);
+          setTimeout(() => {
+            Alert.alert("Error", err.message || "Failed to remove workout plan.");
+          }, 300);
+        }
+      } else {
+        // Diet plan: use old logic
+        removeClientPlan(clientId, 'diet')
+          .then((res) => {
+            setShowSheet(false);
+            setTimeout(() => {
+              Alert.alert("Plan Unassigned", res.message);
+              fetchData();
+            }, 300);
+          })
+          .catch((err) => {
+            setShowSheet(false);
+            setTimeout(() => {
+              Alert.alert("Error", err.message);
+            }, 300);
+          });
+      }
     }
 
     if (action === 'assign') {
-      navigation.navigate('Assign Plan', {
-        plan: {},
-        planType: sheetPlanType,
-        clientId,
-      });
+      if (isWorkout) {
+        navigation.navigate('Assign Plan', {
+          plan: {},
+          planType: 'workout',
+          clientId,
+          selectedDate,
+        });
+      } else {
+        navigation.navigate('Assign Plan', {
+          plan: {},
+          planType: 'diet',
+          clientId,
+        });
+      }
       setShowSheet(false);
     }
 
@@ -147,7 +222,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             </TouchableOpacity>
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
-            <Image source={{ uri: clientData?.profilePicture }} style={tw`w-30 h-30 rounded-lg`} />
+            <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
             <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             <Text style={textStyle(12, '400', Colors.whiteShade)}>
               Trainer {clientData?.trainer}
@@ -157,30 +232,50 @@ const ClientProfile = ({ navigation, route }: any) => {
 
         <View style={tw`flex-1 p-4 pb-2`}>
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
+          <View className={`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
             {[
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw`flex-row mb-2 border-b border-white/10 pb-1 gap-5`}>
-                <Text style={textStyle(14, '600', Colors.whiteShade)}>{label}:</Text>
-                <Text style={textStyle(14, '600', Colors.whiteShade)}>{value}</Text>
+              <View key={index} style={tw` mb pb-1 gap-5`}>
+                <View className='flex-1 flex-row'>
+                <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
+                <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
+                </View>
+                {label !== 'Height'  && <View className='w-full h-px bg-gray-400'/> }
               </View>
             ))}
           </View>
 
-          <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
-          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
-            <ProgressChart />
+          <View className='fleax-1 bg-gray-90 flex-row p-4 gap-4 mt-4 rounded-xl'>
+            <TextInput
+              className='flex-1 p-4 bg-black rounded-xl mt-2 color-white'
+              placeholder='Calorie Goal'
+              value={caloriGoal}
+              placeholderTextColor={Colors.whiteShade}
+              keyboardType="numeric"
+              onChangeText={text => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
+            />
+            <TouchableOpacity
+              className='p-4 bg-red-500 rounded-xl mt-2'
+              onPress={async () => {
+                if (!caloriGoal) {
+                  Alert.alert('Error', 'Please enter a calorie goal');
+                  return;
+                }
+                try {
+                  await handleSetCalorieGoal(clientId, Number(caloriGoal));
+                  Alert.alert('Success', 'Calorie goal updated!');
+                  fetchData();
+                } catch (err: any) {
+                  Alert.alert('Error', err.message || 'Failed to update calorie goal');
+                }
+              }}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calorie Goal</Text>
+            </TouchableOpacity>
           </View>
-
-          <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
-          <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
-            <AttendanceCalendar />
-          </View>
-          <View>
           <TouchableOpacity
             onPress={() =>
               navigation.navigate('Workout Plan', {
@@ -195,10 +290,13 @@ const ClientProfile = ({ navigation, route }: any) => {
               onOptionsPress={() => openPlanSheet('workout')}
               navigation={navigation}
               clientId={clientId}
+              workoutPlanIdList={clientData?.workoutPlanIdList ?? []}
+              selectedDate={selectedDate}
+              workoutPlans={workoutPlans}
             />
           </TouchableOpacity>
-          </View>
-          <Pressable
+        
+          <TouchableOpacity
             onPress={() =>{
               navigation.navigate('Assign Plan', {
                 plan: dietPlan,
@@ -214,7 +312,18 @@ const ClientProfile = ({ navigation, route }: any) => {
               navigation={navigation}
               clientId={clientId}
             />
-          </Pressable>
+          </TouchableOpacity>
+          
+          <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
+          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
+            <ProgressChart />
+          </View>
+
+          <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
+          <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
+            <AttendanceCalendar clientId={clientId}/>
+          </View>
+          
         </View>
       </ScrollView>
 
