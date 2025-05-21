@@ -71,8 +71,8 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           <View className="flex-row items-center justify-between">
             {/* Display the current date */}
             <Text style={textStyle(14, '400', Colors.whiteShade)}>{currentDate}</Text>
-            <TouchableOpacity onPress={logout}>
-              <Ionicons name="ellipsis-vertical" size={22} color={Colors.whiteShade} />
+            <TouchableOpacity style={{ padding: 8 }} onPress={logout}>
+              <Ionicons name="log-out-outline" size={26} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
 

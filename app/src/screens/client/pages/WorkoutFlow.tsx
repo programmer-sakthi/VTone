@@ -1,42 +1,52 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useContext } from 'react';
 import {
   View,
   Text,
-  Image,
-  Animated,
   Dimensions,
   TouchableOpacity,
   GestureResponderEvent,
+  StyleSheet,
+  ActivityIndicator,
+  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import MediaDisplay, { MediaDisplayHandle } from '~/components/MediaDisplay';
 import WorkoutDetails from '../components/WorkoutDetails';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
+import { UserContext } from '~/context/ClientContext';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
+const HALF_SCREEN = SCREEN_HEIGHT / 2;
 
 const WorkoutFlow = ({ navigation }: any) => {
+  const { workoutPlan } = useContext(UserContext);
+  const [currentWorkoutIndex, setCurrentWorkoutIndex] = useState(0);
+  const [currentSetIndex, setCurrentSetIndex] = useState(0);
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
-  const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+  const translateY = useRef(new Animated.Value(HALF_SCREEN)).current;
   const touchStartY = useRef(0);
 
+  // Timer state
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
-  const [isModelVisible, setIsModelVisible] = useState(false);
-  const onClose = () => {
-    setIsModelVisible(false);
-  };
+  // Modal state
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const onClose = () => setIsModalVisible(false);
   const onAdd = (data: { weight: string; reps: string }) => {
-    console.log('Data received:', data);
+    console.log('Logged data:', data);
     onClose();
   };
 
-  const workoutData = {
-    name: 'Incline Dumbbell Press',
-    sets: '1st',
-    rest: '1',
-    reps: '15',
-  };
+  // MediaDisplay ref
+  const mediaRef = useRef<MediaDisplayHandle>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+
+  // Derived workout data
+  const workout = workoutPlan.excercies[currentWorkoutIndex];
+  const setReps = workout.sets[currentSetIndex]?.reps || 0;
+  const workoutImage = workout.workoutPicture;
+  const workoutVideo = workout.workoutVideo;
 
   const formatTime = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -44,139 +54,209 @@ const WorkoutFlow = ({ navigation }: any) => {
     return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const toggleTimer = () => {
-    setIsRunning((prev) => !prev);
-  };
-
+  // Timer effect
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: NodeJS.Timeout;
     if (isRunning) {
-      interval = setInterval(() => {
-        setSeconds((prev) => prev + 1);
-      }, 1000);
-    } else if (!isRunning && interval) {
-      clearInterval(interval);
-    }
-
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+      interval = setInterval(() => setSeconds((prev) => prev + 1), 1000);
+    } else clearInterval(interval);
+    return () => clearInterval(interval);
   }, [isRunning]);
 
-  const showWorkout3Panel = () => {
-    setShowWorkoutDetails(true);
-    Animated.timing(translateY, {
-      toValue: 0,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
+  // Reload media on index change
+  useEffect(() => {
+    mediaRef.current?.reload(workoutVideo);
+    setSeconds(0);
+    setIsVideoPlaying(false);
+  }, [currentWorkoutIndex, currentSetIndex, workoutVideo]);
+
+  // Gesture handlers
+  const handleTouchStart = (e: GestureResponderEvent) => {
+    touchStartY.current = e.nativeEvent.pageY;
+  };
+  const handleTouchEnd = (e: GestureResponderEvent) => {
+    const deltaY = e.nativeEvent.pageY - touchStartY.current;
+    if (deltaY < -80) showDetails();
   };
 
-  const hideModelPanel = () => {
+  const showDetails = () => {
+    setShowWorkoutDetails(true);
+    Animated.timing(translateY, { toValue: 0, duration: 300, useNativeDriver: true }).start();
+  };
+  const hideDetails = () => {
     Animated.timing(translateY, {
-      toValue: SCREEN_HEIGHT,
+      toValue: HALF_SCREEN,
       duration: 300,
       useNativeDriver: true,
     }).start(() => setShowWorkoutDetails(false));
   };
 
-  const handleTouchStart = (e: GestureResponderEvent) => {
-    touchStartY.current = e.nativeEvent.pageY;
+  // Navigation between workouts and sets
+  const prevSetOrWorkout = () => {
+    if (currentSetIndex > 0) {
+      setCurrentSetIndex(currentSetIndex - 1);
+    } else {
+      const prevWorkout =
+        (currentWorkoutIndex - 1 + workoutPlan.excercies.length) % workoutPlan.excercies.length;
+      setCurrentWorkoutIndex(prevWorkout);
+      setCurrentSetIndex(workoutPlan.excercies[prevWorkout].sets.length - 1);
+      setSeconds(0);
+    }
+    setIsVideoPlaying(false);
+  };
+  const nextSetOrWorkout = () => {
+    if (currentSetIndex < workout.sets.length - 1) {
+      setCurrentSetIndex(currentSetIndex + 1);
+    } else {
+      const nextWorkout = (currentWorkoutIndex + 1) % workoutPlan.excercies.length;
+      setCurrentWorkoutIndex(nextWorkout);
+      setCurrentSetIndex(0);
+      setSeconds(0);
+    }
+    setIsVideoPlaying(false);
   };
 
-  const handleTouchEnd = (e: GestureResponderEvent) => {
-    const deltaY = e.nativeEvent.pageY - touchStartY.current;
-    if (deltaY < -80) {
-      showWorkout3Panel();
-    }
+  const toggleTimer = () => {
+    setIsRunning((prev) => !prev);
+    toggleVideo();
+  };
+  const toggleVideo = async () => {
+    if (isVideoPlaying) await mediaRef.current?.pause();
+    else await mediaRef.current?.play();
+    setIsVideoPlaying((v) => !v);
   };
 
   return (
-    <View className="flex-1 bg-[#111214]">
-      <TouchableOpacity
-        className="absolute left-6 top-12 z-10 h-10 w-10 items-center justify-center rounded-xl bg-gray-600/60"
-        onPress={() => navigation.goBack()}>
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={24} color="white" />
       </TouchableOpacity>
-      <View
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className="relative flex-1 justify-start">
-        <Image
-          source={require('~/constants/images/workout-flow.jpeg')}
-          className="absolute h-[700px] w-full"
-          resizeMode="cover"
-        />
-        <View className="absolute inset-0 bg-black/40" />
 
-        <View className="absolute top-1/2 h-full w-full rounded-t-3xl bg-[#111214] px-4 pb-12 pt-12">
-          <Text className="text-center text-3xl font-bold text-white">{workoutData.name}</Text>
-
-          <Text className="mt-5 text-center text-5xl font-bold text-white">
-            {formatTime(seconds)}
-          </Text>
-          <View className=" mt-6 rounded-2xl bg-gray-90 px-6 py-4">
-            <View className="mt-6 flex-row items-center justify-around">
-              <View className="items-center">
-                <Text className="text-base text-xl font-bold text-white">{workoutData.sets}</Text>
-                <Text className="mt-1 text-sm text-gray-400">Set</Text>
-              </View>
-              <View className="h-full w-px bg-white" />
-              <View className="items-center">
-                <Text className="text-base text-xl font-bold text-white">
-                  {workoutData.rest} min
-                </Text>
-                <Text className="mt-1 text-sm text-gray-400">Rest in between</Text>
-              </View>
-
-              <View className="h-full w-px bg-white" />
-              <View className="items-center">
-                <Text className="text-base text-xl font-bold text-white">{workoutData.reps}</Text>
-                <Text className="mt-1 text-sm text-gray-400">Reps</Text>
-              </View>
+      <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <MediaDisplay ref={mediaRef} uri={workoutVideo} fallbackImage={workoutImage} />
+        <View style={styles.overlay} />
+        <View style={styles.infoPanel}>
+          <Text style={styles.title}>{workout.workoutName}</Text>
+          <Text style={styles.timer}>{formatTime(seconds)}</Text>
+          <View style={styles.statsBox}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{currentSetIndex + 1}</Text>
+              <Text style={styles.statLabel}>Set</Text>
             </View>
-
-            <Text className="mt-6 text-center text-xs font-semibold text-red-500">
-              VIEW FULL SET
-            </Text>
-          </View>
-          <View className="mt-12 h-px w-full bg-white"></View>
-          <View className="mt-10 flex-row items-center justify-between px-12">
-            <TouchableOpacity className="h-12 w-12 items-center justify-center rounded-xl bg-gray-600/60"
-              onPress={() => setIsModelVisible(true)}>
-              <Ionicons name="chevron-back" size={24} color="white" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className="h-20 w-20 items-center justify-center rounded-full bg-red-500"
-              onPress={toggleTimer}>
-              <Ionicons name={isRunning ? 'pause' : 'play'} size={30} color="white" />
-            </TouchableOpacity>
-
-            <TouchableOpacity className="h-12 w-12 items-center justify-center rounded-xl bg-gray-600/60"
-              onPress={() => setIsModelVisible(true)}>
-              <Ionicons name="chevron-forward" size={24} color="white" />
-            </TouchableOpacity>
-          </View>
-
-          <View className="mt-8 flex-row items-center justify-center">
-            <Text className="mr-2 text-center text-white">SWIPE UP TO VIEW DETAILS</Text>
-            <Ionicons name="chevron-down" size={20} color="white" />
+            <View style={styles.divider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>5-10 min</Text>
+              <Text style={styles.statLabel}>Rest</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{setReps}</Text>
+              <Text style={styles.statLabel}>Reps</Text>
+            </View>
           </View>
         </View>
       </View>
-    {isModelVisible && (
-   <LogWorkoutPopup onClose={onClose} onAdd={onAdd} />
-    )}
+
+      <View style={styles.controls}>
+        <TouchableOpacity style={styles.arrowBtn} onPress={prevSetOrWorkout}>
+          <Ionicons name="chevron-back" size={24} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.playBtn} onPress={toggleTimer}>
+          <Ionicons name={isRunning ? 'pause' : 'play'} size={30} color="white" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.arrowBtn} onPress={nextSetOrWorkout}>
+          <Ionicons name="chevron-forward" size={24} color="white" />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.swipeHint}>
+        <Text style={styles.hintText}>SWIPE UP TO VIEW DETAILS</Text>
+        <Ionicons name="chevron-up" size={20} color="white" />
+      </View>
+
+      {isModalVisible && <LogWorkoutPopup onClose={onClose} onAdd={onAdd} />}
       {showWorkoutDetails && (
         <WorkoutDetails
           translateY={translateY}
-          hideModelPanel={hideModelPanel}
-          workoutData={workoutData}
+          hideModelPanel={hideDetails}
+          workoutData={workout}
         />
       )}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#111214' },
+  backBtn: {
+    position: 'absolute',
+    left: 20,
+    top: 40,
+    zIndex: 10,
+    padding: 8,
+    backgroundColor: 'rgba(100,100,100,0.6)',
+    borderRadius: 10,
+  },
+  content: { flex: 1 },
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
+  infoPanel: {
+    position: 'absolute',
+    top: '40%',
+    height: '60%',
+    width: '100%',
+    backgroundColor: '#111214',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 16,
+    paddingTop: 32,
+  },
+  title: { textAlign: 'center', fontSize: 28, fontWeight: 'bold', color: 'white' },
+  timer: { textAlign: 'center', marginTop: 16, fontSize: 48, fontWeight: 'bold', color: 'white' },
+  statsBox: {
+    marginTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#222',
+    borderRadius: 16,
+    padding: 16,
+  },
+  statItem: { flex: 1, alignItems: 'center' },
+  statValue: { fontSize: 20, fontWeight: 'bold', color: 'white' },
+  statLabel: { marginTop: 4, fontSize: 12, color: 'gray' },
+  divider: { width: 1, height: '100%', backgroundColor: 'white' },
+  controls: {
+    position: 'absolute',
+    bottom: 80,
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingHorizontal: 32,
+  },
+  arrowBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: 'rgba(100,100,100,0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playBtn: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'red',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swipeHint: {
+    position: 'absolute',
+    bottom: 20,
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  hintText: { color: 'white', marginRight: 8 },
+});
 
 export default WorkoutFlow;

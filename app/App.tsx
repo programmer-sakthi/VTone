@@ -8,6 +8,7 @@ import { AuthContext, AuthProvider } from './src/context/AuthContext'; // Correc
 import AdminStack from './src/navigation/admin/AdminStack';
 import ClientStack from './src/navigation/client/ClientStack';
 import TrainerStack from './src/navigation/trainer/TrainerStack';
+import { ClientProvider } from '~/context/ClientContext';
 
 const RootNavigator = () => {
   const { role } = useContext(AuthContext); // Use role from AuthContext
@@ -57,9 +58,11 @@ const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <NavigationContainer onReady={onLayoutRootView}>
-        <RootNavigator />
-      </NavigationContainer>
+      <ClientProvider>
+        <NavigationContainer onReady={onLayoutRootView}>
+          <RootNavigator />
+        </NavigationContainer>
+      </ClientProvider>
     </AuthProvider>
   );
 };

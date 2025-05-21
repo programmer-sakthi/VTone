@@ -69,7 +69,9 @@ const ManageTrainer = ({ navigation }: any) => {
                 <View className="flex-row items-center">
                   <View className="mr-2 flex-row items-center">
                     <AntDesign name="star" size={16} color="#71FD55" />
-                    <Text className="ml-2 text-lg font-bold text-gray-400">{item.rating}</Text>
+                    <Text className="ml-2 text-lg font-bold text-gray-400">
+                      {item.rating.toPrecision(2)}
+                    </Text>
                   </View>
                   <View className="flex-row items-center">
                     <Entypo name="user" size={14} color="blue" />
