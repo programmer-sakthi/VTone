@@ -37,7 +37,7 @@ const DietMacroProgress: React.FC<DietMacroProgressProps> = ({
   return (
     <View>
       {/* Calories Progress Section */}
-      <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-gray-90 px-4 py-4">
+      <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-gray-90 px-4 py-4 z-20">
         <View className="flex-1 items-center">
           <Text className="text-xs text-gray-300">EATEN</Text>
           <Text className="text-lg font-bold text-white">{caloriesEaten} Kcal</Text>

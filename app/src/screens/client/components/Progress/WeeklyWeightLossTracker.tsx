@@ -14,7 +14,10 @@ import Svg, {
 
 const screenWidth = Dimensions.get('window').width;
 
+// week starts on monday and ends on sunday
+
 const WeeklyWeightLossTracker = () => {
+  
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedIndex, setSelectedIndex] = useState(6); // Default to today (last index)
 
@@ -85,7 +88,7 @@ const WeeklyWeightLossTracker = () => {
   ).current;
 
   // Handle touch on the chart
-  const handleTouch = (x) => {
+  const handleTouch = (x : number) => {
     // Calculate which point is closest to the touch
     const effectiveWidth = chartWidth - 2 * paddingHorizontal;
     const segmentWidth = effectiveWidth / (weeklyData.labels.length - 1);
