@@ -3,21 +3,41 @@ import { Text, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import Colors from '~/constants/colors';
 import { db } from '~/firebase/firebaseConfig';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, DocumentData } from 'firebase/firestore';
 
 interface AttendanceCalendarProps {
   clientId: string;
 }
 
-const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
+// Types for attendance data
+type AttendanceStatus = -1 | 0 | 1 | 2; // -1: absent, 0: unmarked, 1: present, 2: sunday
+type MonthAttendance = Record<string, AttendanceStatus>; // { "1": 1, "2": -1, ... }
+type AttendanceData = Record<string, MonthAttendance>; // { "may2025": { "1": 1, "2": -1, ... }, ... }
+type CustomMarkingProps = {
+  customStyles?: {
+    container?: {
+      backgroundColor?: string;
+      borderRadius?: number;
+      borderColor?: string;
+      borderWidth?: number;
+    };
+    text?: {
+      color?: string;
+      fontWeight?: string;
+    };
+  };
+};
+type MarkedDates = Record<string, CustomMarkingProps>;
+
+const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => {
   const today = new Date();
-  const [selectedMonth, setSelectedMonth] = useState(today.getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState(today.getFullYear());
-  const [attendance, setAttendance] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
+  const [attendance, setAttendance] = useState<AttendanceData>({});
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const fetchAttendance = async () => {
+    const fetchAttendance = async (): Promise<void> => {
       if (!clientId) return;
       setLoading(true);
       
@@ -26,9 +46,9 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
         const clientSnap = await getDoc(clientRef);
         
         if (clientSnap.exists()) {
-          const clientData = clientSnap.data();
+          const clientData = clientSnap.data() as DocumentData;
           if (clientData.attendance) {
-            setAttendance(clientData.attendance);
+            setAttendance(clientData.attendance as AttendanceData);
           }
         }
       } catch (error) {
@@ -42,8 +62,8 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
   }, [clientId]);
 
   // Convert month name to month number
-  const getMonthNumber = (monthName) => {
-    const months = {
+  const getMonthNumber = (monthName: string): number => {
+    const months: Record<string, number> = {
       'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
       'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12
     };
@@ -51,8 +71,8 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
   };
 
   // Get the month key in the format stored in Firestore (e.g., "may2025")
-  const getMonthKey = (year, month) => {
-    const monthNames = [
+  const getMonthKey = (year: number, month: number): string => {
+    const monthNames: string[] = [
       'january', 'february', 'march', 'april', 'may', 'june',
       'july', 'august', 'september', 'october', 'november', 'december'
     ];
@@ -60,20 +80,20 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
   };
 
   // Get attendance data for the current month
-  const getMonthAttendance = () => {
+  const getMonthAttendance = (): MonthAttendance => {
     const monthKey = getMonthKey(selectedYear, selectedMonth);
     return attendance[monthKey] || {};
   };
 
   // Get marked dates for the calendar
-  const getMarkedDates = () => {
-    const marked = {};
+  const getMarkedDates = (): MarkedDates => {
+    const marked: MarkedDates = {};
     const monthAttendance = getMonthAttendance();
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
     
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const status = monthAttendance[day] || 0; // Access with day number as key
+      const status = monthAttendance[day.toString()] || 0; // Access with day number as key
       
       if (status === 1) {
         // Present
@@ -127,7 +147,7 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
           customStyles: {
             ...marked[todayStr].customStyles,
             container: {
-              ...marked[todayStr].customStyles.container,
+              ...marked[todayStr].customStyles?.container,
               borderColor: 'white',
               borderWidth: 2,
             },
@@ -139,18 +159,18 @@ const AttendanceCalendar = ({ clientId }: AttendanceCalendarProps) => {
     return marked;
   };
 
-  const handleMonthChange = (month) => {
+  const handleMonthChange = (month: { year: number; month: number }): void => {
     setSelectedMonth(month.month);
     setSelectedYear(month.year);
   };
 
   // Count present and absent for the selected month
-  const countAttendance = () => {
+  const countAttendance = (): { presentCount: number; absentCount: number } => {
     const monthAttendance = getMonthAttendance();
     let presentCount = 0;
     let absentCount = 0;
     
-    Object.values(monthAttendance).forEach(status => {
+    Object.values(monthAttendance).forEach((status: AttendanceStatus) => {
       if (status === 1) presentCount++;
       if (status === -1) absentCount++;
     });
