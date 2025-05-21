@@ -31,11 +31,21 @@ const ClientProgress = ({ navigation }: any) => {
   const [goals, setGoals] = useState({ carbs: 0, fat: 0, protein: 0 });
   const [caloriesEaten, setCaloriesEaten] = useState(0);
   const [caloriesGoal, setCaloriesGoal] = useState(0);
+  const [clientId, setClientId] = useState<string>('');
+
+  useEffect(() => {
+    const fetchClientId = async () => {
+      const id = await AsyncStorage.getItem('userId');
+      if (id) {
+        setClientId(id);
+      }
+    };
+    fetchClientId();
+  }, []);
 
   useEffect(() => {
     const fetchMacrosAndGoals = async () => {
       try {
-        const clientId = await AsyncStorage.getItem('userId');
         if (!clientId) return;
 
         // Fetch meals for the selected date
@@ -78,7 +88,7 @@ const ClientProgress = ({ navigation }: any) => {
     };
 
     fetchMacrosAndGoals();
-  }, [selectedDate]);
+  }, [selectedDate, clientId]);
 
   const handleDateSelect = (date: string) => {
     setSelectedDate(date);
@@ -133,6 +143,7 @@ const ClientProgress = ({ navigation }: any) => {
         <AddWeightPopup
           onClose={() => setIsModalVisible(false)}
           onAdd={(weight: number) => setWeight(weight)}
+          clientId={clientId}
         />
       )}
     </ScrollView>

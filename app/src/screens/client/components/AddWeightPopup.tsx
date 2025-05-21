@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addWeightProgress } from '~/api/client/addWeightProgress';
 import { fetchWeightProgress } from '~/api/client/fetchWeightProgress';
+
 const AddWeightPopup = ({
   onClose,
   onAdd,
+  clientId,
 }: {
   onClose: () => void;
   onAdd: (weight: number, date: Date) => void;
+  clientId: string;
 }) => {
   const [weight, setWeight] = useState<number | null>(null);
   const [date, setDate] = useState<Date>(new Date()); // Default to current date
@@ -21,14 +24,14 @@ const AddWeightPopup = ({
 
     if (weight !== null) {
       try {
-        await addWeightProgress(date.toISOString().split('T')[0], weight);
+        await addWeightProgress(clientId, date.toISOString().split('T')[0], weight);
         alert('Weight added successfully');
       } catch (error) {
         console.error('Error adding weight progress:', error);
       }
     }
 
-    const weightProgress = await fetchWeightProgress(date.toISOString().split('T')[0]);
+    const weightProgress = await fetchWeightProgress(clientId);
     console.log(weightProgress);
 
     onClose();

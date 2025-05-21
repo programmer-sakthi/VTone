@@ -20,9 +20,9 @@ interface CachedData {
 /**
  * Get cached weight data if available and not expired
  */
-const getCachedWeightData = async (): Promise<WeightProgressWithDate[] | null> => {
+const getCachedWeightData = async (clientId: string): Promise<WeightProgressWithDate[] | null> => {
   try {
-    const cached = await AsyncStorage.getItem(WEIGHT_CACHE_KEY);
+    const cached = await AsyncStorage.getItem(`${WEIGHT_CACHE_KEY}_${clientId}`);
     if (cached) {
       const { data, timestamp }: CachedData = JSON.parse(cached);
       if (Date.now() - timestamp < CACHE_EXPIRY) {
@@ -39,13 +39,13 @@ const getCachedWeightData = async (): Promise<WeightProgressWithDate[] | null> =
 /**
  * Cache weight data
  */
-const cacheWeightData = async (data: WeightProgressWithDate[]) => {
+const cacheWeightData = async (clientId: string, data: WeightProgressWithDate[]) => {
   try {
     const cacheData: CachedData = {
       data,
       timestamp: Date.now(),
     };
-    await AsyncStorage.setItem(WEIGHT_CACHE_KEY, JSON.stringify(cacheData));
+    await AsyncStorage.setItem(`${WEIGHT_CACHE_KEY}_${clientId}`, JSON.stringify(cacheData));
   } catch (error) {
     console.error('Error caching data:', error);
   }
@@ -54,16 +54,15 @@ const cacheWeightData = async (data: WeightProgressWithDate[]) => {
 /**
  * Fetches all weight progress data for a client
  */
-export const fetchWeightProgress = async (): Promise<WeightProgressWithDate[]> => {
-  // Try to get cached data first
-  const cachedData = await getCachedWeightData();
-  if (cachedData) {
-    return cachedData;
-  }
-
-  const clientId = await AsyncStorage.getItem('userId');
+export const fetchWeightProgress = async (clientId: string): Promise<WeightProgressWithDate[]> => {
   if (!clientId) {
     throw new Error('Client ID not found');
+  }
+
+  // Try to get cached data first
+  const cachedData = await getCachedWeightData(clientId);
+  if (cachedData) {
+    return cachedData;
   }
   
   const clientRef = doc(db, 'Clients', clientId);
@@ -76,7 +75,7 @@ export const fetchWeightProgress = async (): Promise<WeightProgressWithDate[]> =
   })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   // Cache the fetched data
-  await cacheWeightData(data);
+  await cacheWeightData(clientId, data);
   
   return data;
 };
@@ -85,21 +84,21 @@ export const fetchWeightProgress = async (): Promise<WeightProgressWithDate[]> =
  * Fetches weight progress data between two dates
  */
 export const fetchWeightProgressBetweenDates = async (
+  clientId: string,
   startDate: Date,
   endDate: Date
 ): Promise<WeightProgressWithDate[]> => {
+  if (!clientId) {
+    throw new Error('Client ID not found');
+  }
+
   // Try to get cached data first
-  const cachedData = await getCachedWeightData();
+  const cachedData = await getCachedWeightData(clientId);
   if (cachedData) {
     // Filter cached data for the date range
     const startDateStr = format(startDate, 'yyyy-MM-dd');
     const endDateStr = format(endDate, 'yyyy-MM-dd');
     return cachedData.filter(item => item.date >= startDateStr && item.date <= endDateStr);
-  }
-
-  const clientId = await AsyncStorage.getItem('userId');
-  if (!clientId) {
-    throw new Error('Client ID not found');
   }
   
   const clientRef = doc(db, 'Clients', clientId);
@@ -132,12 +131,16 @@ export const fetchWeightProgressBetweenDates = async (
  * Fetches weight progress data for the last 7 days
  * If a day doesn't have data, it will use the previous day's weight
  */
-export const fetchLastSevenDaysWeightProgress = async (): Promise<WeightProgressWithDate[]> => {
+export const fetchLastSevenDaysWeightProgress = async (clientId: string): Promise<WeightProgressWithDate[]> => {
+  if (!clientId) {
+    throw new Error('Client ID not found');
+  }
+
   const endDate = new Date();
   const startDate = subDays(endDate, 6); // Get data for 7 days (today + 6 previous days)
   
   // Try to get cached data first
-  const cachedData = await getCachedWeightData();
+  const cachedData = await getCachedWeightData(clientId);
   if (cachedData) {
     const startDateStr = format(startDate, 'yyyy-MM-dd');
     const endDateStr = format(endDate, 'yyyy-MM-dd');
@@ -149,7 +152,7 @@ export const fetchLastSevenDaysWeightProgress = async (): Promise<WeightProgress
   }
   
   // Get all weight data for the client
-  const allWeightData = await fetchWeightProgress();
+  const allWeightData = await fetchWeightProgress(clientId);
   
   // Find the most recent weight before our start date to initialize
   let initialWeight = 70; // Default fallback weight if we have no data at all
@@ -166,7 +169,7 @@ export const fetchLastSevenDaysWeightProgress = async (): Promise<WeightProgress
   }
   
   // Get data for the date range
-  const rawData = await fetchWeightProgressBetweenDates(startDate, endDate);
+  const rawData = await fetchWeightProgressBetweenDates(clientId, startDate, endDate);
   return fillMissingDays(rawData, startDate, endDate, initialWeight);
 };
 
@@ -203,9 +206,13 @@ const fillMissingDays = (
 /**
  * Fetches the last available weight entry for each month over the past 6 months
  */
-export const fetchSixMonthsWeightProgress = async (): Promise<WeightProgressWithDate[]> => {
+export const fetchSixMonthsWeightProgress = async (clientId: string): Promise<WeightProgressWithDate[]> => {
+  if (!clientId) {
+    throw new Error('Client ID not found');
+  }
+
   // Try to get cached data first
-  const cachedData = await getCachedWeightData();
+  const cachedData = await getCachedWeightData(clientId);
   if (cachedData) {
     const currentDate = new Date();
     const sixMonthsAgo = new Date(currentDate.getFullYear(), currentDate.getMonth() - 5, 1);
@@ -216,11 +223,6 @@ export const fetchSixMonthsWeightProgress = async (): Promise<WeightProgressWith
     if (filteredData.length > 0) {
       return getMonthlyData(filteredData);
     }
-  }
-
-  const clientId = await AsyncStorage.getItem('userId');
-  if (!clientId) {
-    throw new Error('Client ID not found');
   }
   
   const clientRef = doc(db, 'Clients', clientId);
