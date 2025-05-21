@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Dimensions, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { getMeals } from '../../../api/client/meals';
+import { getMeals } from '../../../../api/client/meals';
 
 const screenWidth = Dimensions.get('window').width;
 
