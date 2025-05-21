@@ -117,29 +117,6 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
             Watch on Internet
           </Text>
         </TouchableOpacity>
-
-        <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
-          Progressive Overload
-        </Text>
-        <View style={{ marginBottom: 32, backgroundColor: '#222', borderRadius: 12, padding: 16 }}>
-          <LineChart
-            data={weightData}
-            width={SCREEN_WIDTH - 64}
-            height={200}
-            chartConfig={{
-              backgroundColor: '#1f1f1f',
-              backgroundGradientFrom: '#1f1f1f',
-              backgroundGradientTo: '#1f1f1f',
-              decimalPlaces: 1,
-              color: () => 'red',
-              labelColor: () => '#ccc',
-              style: { borderRadius: 10 },
-              propsForDots: { r: '4', strokeWidth: '2', stroke: '#fff' },
-            }}
-            style={{ borderRadius: 10 }}
-            bezier
-          />
-        </View>
       </ScrollView>
 
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>
