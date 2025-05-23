@@ -15,6 +15,8 @@ import ImageUploadBox from '../components/ImageUploadBox';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { useRoute } from '@react-navigation/native';
+import * as ImagePicker from 'expo-image-picker';
+import { Video } from 'expo-av';
 
 const CreateWorkout = ({ navigation }: any) => {
   const route = useRoute();
@@ -31,6 +33,18 @@ const CreateWorkout = ({ navigation }: any) => {
   const [videoUrlInput, setVideoUrlInput] = useState<string>('');
 
   const { fetchData } = useContext(TrainerContext);
+
+  useEffect(() => {
+    (async () => {
+      if (Platform.OS !== 'web') {
+        const { status: libStatus } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        const { status: camStatus } = await ImagePicker.requestCameraPermissionsAsync();
+        if (libStatus !== 'granted' || camStatus !== 'granted') {
+          Alert.alert('Permission needed', 'We need permission to access your photos and camera.');
+        }
+      }
+    })();
+  }, []);
 
   const handleAddMuscle = () => {
     if (muscleName.trim()) {
@@ -58,7 +72,7 @@ const CreateWorkout = ({ navigation }: any) => {
       Alert.alert('Error', 'Please upload a workout thumbnail.');
       return;
     }
-    if (!workoutVideoUri && !videoUrlInput.trim()) {
+    if (!workoutVideoUri) {
       Alert.alert('Error', 'Please add a workout video or URL.');
       return;
     }
@@ -70,7 +84,7 @@ const CreateWorkout = ({ navigation }: any) => {
         description: description.trim(),
         targetMuscles,
         workoutPicture: selectedImageUri,
-        workoutVideo: workoutVideoUri || videoUrlInput.trim(),
+        workoutVideo: workoutVideoUri,
       };
       const result = await handleAddExercise(workoutData);
       if (result.success) {
@@ -92,6 +106,19 @@ const CreateWorkout = ({ navigation }: any) => {
   useEffect(() => {
     console.log(route.name);
   }, []);
+
+  const pickVideo = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      allowsEditing: false,
+      quality: 0.7,
+    });
+    if (!result.canceled) {
+      setWorkoutVideoUri(result.assets[0].uri);
+      setVideoModalVisible(false);
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-black">
       {route.name === 'CreateWorkout' && (
@@ -167,12 +194,20 @@ const CreateWorkout = ({ navigation }: any) => {
             className="mb-4 h-14 items-center justify-center rounded-xl bg-gray-800"
             onPress={() => setVideoModalVisible(true)}>
             <Text className="text-lg font-semibold text-white">
-              {workoutVideoUri || videoUrlInput ? 'Change Video' : 'Add Video'}
+              {workoutVideoUri ? 'Change Video' : 'Add Video'}
             </Text>
           </TouchableOpacity>
-          {(workoutVideoUri || videoUrlInput) && (
+          {workoutVideoUri && (
             <View className="mb-6 overflow-hidden rounded-xl bg-gray-900 p-4">
-              <Text className="text-center text-white">URL: {videoUrlInput}</Text>
+              <Video
+                source={{ uri: workoutVideoUri }}
+                style={{ width: '100%', height: 400 }}
+                className="rounded-2xl"
+                useNativeControls
+                resizeMode="cover"
+                shouldPlay={true}
+                isLooping={true}
+              />
             </View>
           )}
 
@@ -189,14 +224,12 @@ const CreateWorkout = ({ navigation }: any) => {
       </KeyboardAvoidingView>
 
       {/* Video Modal */}
-      <Modal
-        visible={videoModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setVideoModalVisible(false)}>
+      <Modal visible={videoModalVisible}>
         <View className="flex-1 justify-end bg-black bg-opacity-60">
           <View className="rounded-t-3xl bg-gray-800 p-6">
             <Text className="mb-4 text-xl font-semibold text-white">Add Workout Video</Text>
+
+            {/* Option 1: Paste URL */}
             <TextInput
               placeholder="Paste video URL"
               placeholderTextColor="#A1A1AA"
@@ -205,22 +238,30 @@ const CreateWorkout = ({ navigation }: any) => {
               className="mb-4 h-14 rounded-xl bg-gray-700 px-4 text-white"
             />
 
+            {/* Option 2: Pick from library */}
+            <TouchableOpacity
+              onPress={pickVideo}
+              className="mb-4 h-14 items-center justify-center rounded-xl bg-gray-600">
+              <Text className="font-semibold text-white">Choose from Library</Text>
+            </TouchableOpacity>
+
+            {/* Cancel / Save URL */}
             <View className="flex-row justify-between">
               <TouchableOpacity
-                className="mr-2 h-14 flex-1 items-center justify-center rounded-xl bg-gray-600"
-                onPress={() => setVideoModalVisible(false)}>
+                onPress={() => setVideoModalVisible(false)}
+                className="mr-2 h-14 flex-1 items-center justify-center rounded-xl bg-gray-500">
                 <Text className="font-semibold text-white">Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="ml-2 h-14 flex-1 items-center justify-center rounded-xl bg-red-500"
                 onPress={() => {
                   if (videoUrlInput.trim()) {
                     setWorkoutVideoUri(null);
                     setVideoModalVisible(false);
                   } else {
-                    Alert.alert('Error', 'Enter a valid URL or pick a video.');
+                    Alert.alert('Error', 'Please enter a valid URL or pick/record a video.');
                   }
-                }}>
+                }}
+                className="ml-2 h-14 flex-1 items-center justify-center rounded-xl bg-red-500">
                 <Text className="font-semibold text-white">Save URL</Text>
               </TouchableOpacity>
             </View>

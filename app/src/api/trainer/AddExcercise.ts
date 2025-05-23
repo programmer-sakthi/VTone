@@ -12,6 +12,34 @@ interface WorkoutData {
 
 const BACKEND_URL = process.env.BACKEND_URL;
 const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadExercisePicture`;
+const SERVER_VIDEO_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadExerciseVideo`;
+
+async function uploadAsset(
+  uri: string,
+  fieldName: 'file',
+  endpoint: string,
+  bodyFields: Record<string, string>
+): Promise<string> {
+  const ext = uri.split('.').pop()!;
+  const form = new FormData();
+  form.append(fieldName, {
+    uri,
+    type: uri.startsWith('file://')
+      ? endpoint.includes('Video')
+        ? `video/${ext}`
+        : `image/${ext}`
+      : '',
+    name: `${bodyFields.workoutId}.${ext}`,
+  } as any);
+
+  // append metadata fields (e.g. workoutId or workoutName)
+  Object.entries(bodyFields).forEach(([k, v]) => form.append(k, v));
+
+  const resp = await axios.post(endpoint, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return resp.data.url;
+}
 
 /**
  * Adds a new workout to the Firestore 'Workouts' collection.
@@ -23,42 +51,46 @@ const handleAddExercise = async (
   workoutData: WorkoutData
 ): Promise<{ success: boolean; message: string }> => {
   try {
+    // derive a consistent ID
+    const workoutId = workoutData.workoutName;
+
+    // 1️⃣ picture
     let workoutPictureUrl = workoutData.workoutPicture;
-    console.log(SERVER_UPLOAD_URL);
-
-    // Step 1: Upload the image to your server if it's a local file
-    if (workoutPictureUrl && workoutPictureUrl.startsWith('file://')) {
-      const fileFormat = workoutPictureUrl.split('.').pop() || 'jpeg';
-      const formData = new FormData();
-      formData.append('file', {
-        uri: workoutPictureUrl,
-        type: `image/${fileFormat}`,
-        name: `${workoutData.workoutName}.${fileFormat}`,
-      } as any);
-      formData.append('workoutName', workoutData.workoutName);
-
-      const response = await axios.post(SERVER_UPLOAD_URL, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      workoutPictureUrl = response.data.url;
+    if (workoutPictureUrl.startsWith('file://')) {
+      workoutPictureUrl = await uploadAsset(
+        workoutPictureUrl,
+        'file',
+        SERVER_UPLOAD_URL,
+        { workoutName: workoutId } // controller expects workoutName
+      );
     }
 
-    // Step 2: Save the workout details in Firestore
-    const workoutRef = doc(db, 'Workouts', workoutData.workoutName); // Use workoutName as document ID
-    const workoutDataWithCloudUrl = {
+    // 2️⃣ video
+    let workoutVideoUrl = workoutData.workoutVideo;
+    if (workoutVideoUrl.startsWith('file://')) {
+      workoutVideoUrl = await uploadAsset(
+        workoutVideoUrl,
+        'file',
+        SERVER_VIDEO_UPLOAD_URL,
+        { workoutId } // controller expects workoutId
+      );
+    }
+
+    // 3️⃣ persist to Firestore
+    const workoutRef = doc(db, 'Workouts', workoutId);
+    await setDoc(workoutRef, {
       ...workoutData,
-      workoutPicture: workoutPictureUrl, // Replace local URI with uploaded URL
-    };
+      workoutPicture: workoutPictureUrl,
+      workoutVideo: workoutVideoUrl,
+    });
 
-    await setDoc(workoutRef, workoutDataWithCloudUrl);
-
-    console.log('Workout added successfully');
     return { success: true, message: 'Workout added successfully' };
-  } catch (error: any) {
-    console.error('Error adding workout:', error);
-    return { success: false, message: 'Error adding workout: ' + error.message };
+  } catch (err: any) {
+    console.error('Error:', err);
+    return { success: false, message: `Error: ${err.message}` };
   }
 };
+
+
 
 export { handleAddExercise };

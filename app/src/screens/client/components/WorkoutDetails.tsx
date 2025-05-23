@@ -1,21 +1,5 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  Animated,
-  Image,
-  TouchableOpacity,
-  ScrollView,
-  Dimensions,
-  Linking,
-} from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
-
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const weightData = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [{ data: [72, 73.5, 72.8, 74, 75.5, 74.8] }],
-};
+import { View, Text, Animated, Image, TouchableOpacity, ScrollView, Linking } from 'react-native';
+import SetsProgressChart from '~/components/SetsProgress';
 
 const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
   const { workoutName, workoutPicture, workoutVideo, description, sets, targetMuscles } =
@@ -117,6 +101,8 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
             Watch on Internet
           </Text>
         </TouchableOpacity>
+
+        <SetsProgressChart sets={sets} />
       </ScrollView>
 
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>
