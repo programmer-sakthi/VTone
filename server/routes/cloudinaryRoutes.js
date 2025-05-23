@@ -9,7 +9,8 @@ import {
   uploadExercisePicture,
   deleteDietPlanThumbnail,
   deleteDietPlanFile,
-  deleteExercisePicture, 
+  deleteExercisePicture,
+  uploadWorkoutVideo,
 } from "../controllers/cloudinaryController.js";
 
 const router = express.Router();
@@ -30,21 +31,14 @@ router.post(
   uploadWorkoutPlanPicture
 );
 
-router.post(
-  "/deleteWorkoutPlanPicture",
-  deleteWorkoutPlanPicture
-);
+router.post("/uploadExerciseVideo", upload.single("file"), uploadWorkoutVideo);
+
+router.post("/deleteWorkoutPlanPicture", deleteWorkoutPlanPicture);
 
 // Add these routes for deleting diet plan assets
-router.post(
-  "/deleteDietPlanThumbnail",
-  deleteDietPlanThumbnail
-);
+router.post("/deleteDietPlanThumbnail", deleteDietPlanThumbnail);
 
-router.post(
-  "/deleteDietPlanFile",
-  deleteDietPlanFile
-);
+router.post("/deleteDietPlanFile", deleteDietPlanFile);
 
 router.post(
   "/uploadDietPlanThumbnail",
@@ -52,11 +46,7 @@ router.post(
   uploadDietPlanThumbnail
 );
 
-router.post(
-  "/uploadDietPlanFile",
-  upload.single("file"),
-  uploadDietPlanFile
-);
+router.post("/uploadDietPlanFile", upload.single("file"), uploadDietPlanFile);
 
 router.post(
   "/uploadExercisePicture",
@@ -64,10 +54,7 @@ router.post(
   uploadExercisePicture
 );
 
-router.post(
-  "/deleteExercisePicture",
-  deleteExercisePicture
-);
+router.post("/deleteExercisePicture", deleteExercisePicture);
 
 router.get("/test", (req, res) => {
   res.send("Cloudinary route is working!");

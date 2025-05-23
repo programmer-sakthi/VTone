@@ -123,6 +123,51 @@ export const uploadWorkoutPlanPicture = async (req, res) => {
   }
 };
 
+// Controller: Upload Workout Video
+export const uploadWorkoutVideo = async (req, res) => {
+  try {
+    ensureUploadsDir();
+
+    const { workoutId } = req.body;
+    const file = req.file;
+
+    console.log("Received workoutId:", workoutId);
+    console.log("Received video file:", file);
+
+    if (!file) {
+      return res.status(400).json({ message: "No video file uploaded" });
+    }
+    if (!workoutId) {
+      return res.status(400).json({ message: "workoutId is required" });
+    }
+
+    const fileFormat = file.originalname.split(".").pop() || "mp4";
+    const publicId = `${workoutId}`;
+
+    const result = await cloudinary.uploader.upload(file.path, {
+      public_id: publicId,
+      folder: "vtone/workoutVideos",
+      resource_type: "video",
+      overwrite: true,
+    });
+
+    fs.unlinkSync(file.path);
+
+    res.status(200).json({
+      message: "Workout video uploaded successfully",
+      url: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Upload workout video error:", error);
+
+    res.status(500).json({
+      message: "Workout video upload failed",
+      error: error.message,
+    });
+  }
+};
+
+
 // Delete Workout Plan Picture
 export const deleteWorkoutPlanPicture = async (req, res) => {
   try {

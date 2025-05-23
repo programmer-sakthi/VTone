@@ -91,8 +91,15 @@ const WorkoutFlow = ({ navigation }: any) => {
     }).start(() => setShowWorkoutDetails(false));
   };
 
+  const toggleTimer = () => {
+    setIsRunning((prev) => !prev);
+    toggleVideo();
+  };
+
   // Navigation between workouts and sets
-  const prevSetOrWorkout = () => {
+  const prevSetOrWorkout = async () => {
+    toggleTimer();
+    await mediaRef.current?.pause();
     if (currentSetIndex > 0) {
       setCurrentSetIndex(currentSetIndex - 1);
     } else {
@@ -104,7 +111,9 @@ const WorkoutFlow = ({ navigation }: any) => {
     }
     setIsVideoPlaying(false);
   };
-  const nextSetOrWorkout = () => {
+  const nextSetOrWorkout = async () => {
+    toggleTimer();
+    await mediaRef.current?.pause();
     if (currentSetIndex < workout.sets.length - 1) {
       setCurrentSetIndex(currentSetIndex + 1);
     } else {
@@ -116,10 +125,6 @@ const WorkoutFlow = ({ navigation }: any) => {
     setIsVideoPlaying(false);
   };
 
-  const toggleTimer = () => {
-    setIsRunning((prev) => !prev);
-    toggleVideo();
-  };
   const toggleVideo = async () => {
     if (isVideoPlaying) await mediaRef.current?.pause();
     else await mediaRef.current?.play();
