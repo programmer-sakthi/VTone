@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   GestureResponderEvent,
   StyleSheet,
-  ActivityIndicator,
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,12 +13,14 @@ import MediaDisplay, { MediaDisplayHandle } from '~/components/MediaDisplay';
 import WorkoutDetails from '../components/WorkoutDetails';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
 import { UserContext } from '~/context/ClientContext';
+import { addWorkoutEntry } from '../../../api/client/AddWorkoutLog'; // adjust path
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
 
 const WorkoutFlow = ({ navigation }: any) => {
-  const { workoutPlan } = useContext(UserContext);
+  const { workoutPlan, user } = useContext(UserContext);
+  const clientId = user?.id;
   const [currentWorkoutIndex, setCurrentWorkoutIndex] = useState(0);
   const [currentSetIndex, setCurrentSetIndex] = useState(0);
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
@@ -77,6 +78,19 @@ const WorkoutFlow = ({ navigation }: any) => {
   const handleTouchEnd = (e: GestureResponderEvent) => {
     const deltaY = e.nativeEvent.pageY - touchStartY.current;
     if (deltaY < -80) showDetails();
+  };
+  const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
+    const weightNum = Number(data.weight);
+    const repsNum = Number(data.reps);
+
+    // 1) Log to Firestore
+    await addWorkoutEntry(clientId ? clientId : '', workout.workoutName, weightNum, repsNum);
+
+    // 2) Close the modal
+    setIsModalVisible(false);
+
+    // 3) Advance to next set/workout
+    nextSetOrWorkout();
   };
 
   const showDetails = () => {
@@ -169,7 +183,11 @@ const WorkoutFlow = ({ navigation }: any) => {
         <TouchableOpacity style={styles.playBtn} onPress={toggleTimer}>
           <Ionicons name={isRunning ? 'pause' : 'play'} size={30} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.arrowBtn} onPress={nextSetOrWorkout}>
+        <TouchableOpacity
+          style={styles.arrowBtn}
+          onPress={() => {
+            setIsModalVisible(true);
+          }}>
           <Ionicons name="chevron-forward" size={24} color="white" />
         </TouchableOpacity>
       </View>
@@ -179,7 +197,9 @@ const WorkoutFlow = ({ navigation }: any) => {
         <Ionicons name="chevron-up" size={20} color="white" />
       </View>
 
-      {isModalVisible && <LogWorkoutPopup onClose={onClose} onAdd={onAdd} />}
+      {isModalVisible && (
+        <LogWorkoutPopup onClose={() => setIsModalVisible(false)} onAdd={handleLogAndAdvance} />
+      )}
       {showWorkoutDetails && (
         <WorkoutDetails
           translateY={translateY}
