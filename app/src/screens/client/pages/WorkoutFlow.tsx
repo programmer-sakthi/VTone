@@ -26,6 +26,7 @@ const WorkoutFlow = ({ navigation }: any) => {
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
   const translateY = useRef(new Animated.Value(HALF_SCREEN)).current;
   const touchStartY = useRef(0);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   // Timer state
   const [seconds, setSeconds] = useState(0);
@@ -80,6 +81,7 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (deltaY < -80) showDetails();
   };
   const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
+    await mediaRef.current?.pause();
     const weightNum = Number(data.weight);
     const repsNum = Number(data.reps);
 
@@ -126,17 +128,22 @@ const WorkoutFlow = ({ navigation }: any) => {
     setIsVideoPlaying(false);
   };
   const nextSetOrWorkout = async () => {
-    toggleTimer();
-    await mediaRef.current?.pause();
-    if (currentSetIndex < workout.sets.length - 1) {
-      setCurrentSetIndex(currentSetIndex + 1);
-    } else {
-      const nextWorkout = (currentWorkoutIndex + 1) % workoutPlan.excercies.length;
+    const isLastSet = currentSetIndex === workout.sets.length - 1;
+    const isLastWorkout = currentWorkoutIndex === workoutPlan.excercies.length - 1;
+
+    if (isLastSet && isLastWorkout) {
+      await mediaRef.current?.pause();
+      setIsCompleted(true);
+    } else if (isLastSet) {
+      const nextWorkout = currentWorkoutIndex + 1;
       setCurrentWorkoutIndex(nextWorkout);
       setCurrentSetIndex(0);
       setSeconds(0);
+      setIsVideoPlaying(false);
+    } else {
+      setCurrentSetIndex(currentSetIndex + 1);
+      setIsVideoPlaying(false);
     }
-    setIsVideoPlaying(false);
   };
 
   const toggleVideo = async () => {
@@ -185,7 +192,11 @@ const WorkoutFlow = ({ navigation }: any) => {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.arrowBtn}
-          onPress={() => {
+          onPress={async () => {
+            if (isVideoPlaying) {
+              toggleTimer();
+            }
+            await mediaRef.current?.pause();
             setIsModalVisible(true);
           }}>
           <Ionicons name="chevron-forward" size={24} color="white" />
@@ -198,7 +209,13 @@ const WorkoutFlow = ({ navigation }: any) => {
       </View>
 
       {isModalVisible && (
-        <LogWorkoutPopup onClose={() => setIsModalVisible(false)} onAdd={handleLogAndAdvance} />
+        <LogWorkoutPopup
+          onClose={() => {
+            setIsModalVisible(false);
+            setIsVideoPlaying(false);
+          }}
+          onAdd={handleLogAndAdvance}
+        />
       )}
       {showWorkoutDetails && (
         <WorkoutDetails
@@ -206,6 +223,23 @@ const WorkoutFlow = ({ navigation }: any) => {
           hideModelPanel={hideDetails}
           workoutData={workout}
         />
+      )}
+      {isCompleted && (
+        <View style={styles.congratsOverlay}>
+          <View style={styles.congratsBox}>
+            <Text style={styles.congratsTitle}>🎉 Congratulations!</Text>
+            <Text style={styles.congratsMessage}>
+              You've completed your entire workout session.
+            </Text>
+            <TouchableOpacity
+              style={styles.congratsButton}
+              onPress={() => {
+                navigation.navigate('ClientHome');
+              }}>
+              <Text style={styles.congratsButtonText}>Continue</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       )}
     </View>
   );
@@ -282,6 +316,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hintText: { color: 'white', marginRight: 8 },
+  congratsOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 20,
+  },
+  congratsBox: {
+    backgroundColor: '#222',
+    padding: 32,
+    borderRadius: 24,
+    alignItems: 'center',
+    width: '80%',
+  },
+  congratsTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 12,
+  },
+  congratsMessage: {
+    fontSize: 16,
+    color: '#aaa',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  congratsButton: {
+    backgroundColor: 'red', // use your theme color
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  congratsButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
 
 export default WorkoutFlow;

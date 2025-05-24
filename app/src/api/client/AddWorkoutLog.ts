@@ -2,7 +2,7 @@ import { collection, doc, getDoc, runTransaction, setDoc } from 'firebase/firest
 import { db } from '../../firebase/firebaseConfig';
 
 export type SetReps = {
-  set: number;
+  weight: number;
   reps: number;
   timestamp: number;
 };
@@ -16,7 +16,7 @@ const MAX_TOTAL_ENTRIES = 500;
 export const addWorkoutEntry = async (
   clientId: string,
   workoutName: string,
-  set: number,
+  weight: number,
   reps: number
 ): Promise<void> => {
   const workoutLogRef = doc(collection(db, 'Clients', clientId, 'workoutLogs'), 'log'); // Fixed doc ID or use dynamic
@@ -36,7 +36,7 @@ export const addWorkoutEntry = async (
 
     // Add new entry
     const newEntry: SetReps = {
-      set,
+      weight,
       reps,
       timestamp: Date.now(),
     };

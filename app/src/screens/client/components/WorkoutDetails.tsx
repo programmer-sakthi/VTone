@@ -14,6 +14,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
   useEffect(() => {
     (async () => {
       const entries = await getWorkoutEntries(clientId, workoutName);
+      console.log(entries);
       setLoggedSets(entries);
     })();
   }, [clientId, workoutName]);
@@ -115,7 +116,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           </Text>
         </TouchableOpacity>
 
-        <SetsProgressChart sets={loggedSets} />
+        {loggedSets.length && <SetsProgressChart sets={loggedSets} />}
       </ScrollView>
 
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>
