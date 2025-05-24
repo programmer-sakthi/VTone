@@ -27,12 +27,12 @@ const fetchDetailed = async (excercies: any[]) => {
 
 export const fetchWorkoutPanDetails = async (workoutId: string): Promise<WorkoutPlan | null> => {
   try {
-    // Return null if workoutId is empty or undefined
+    // Return null if workoutId is empty or undefined\
     if (!workoutId) {
       return null;
     }
 
-    const workoutPlanRef = doc(db, 'WorkoutPlans', workoutId);
+    const workoutPlanRef = doc(db, 'WorkoutPlan', workoutId);
     const workoutPlanDoc = await getDoc(workoutPlanRef);
 
     if (!workoutPlanDoc.exists()) {
