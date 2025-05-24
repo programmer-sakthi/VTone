@@ -79,8 +79,6 @@ const Header = ({ navigation, clientData }: any) => {
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
-  const today = getToday();
-  const todayEntry = (data.workoutPlanIdList || []).find((item: any) => item.date === today);
 
   useEffect(() => {
     const fetchData = async () => {

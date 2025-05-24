@@ -58,6 +58,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       },
       accessories: data.accessories || [],
       workoutPlanId: data.workoutPlanId || '',
+      workoutPlanIdList: data.workoutPlanIdList || '',
     };
 
     return clientData;
