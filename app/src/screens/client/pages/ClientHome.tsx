@@ -11,16 +11,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getAttendance } from '~/api/client/attendence';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
+import DumbbellToCircleLoader from '~/components/Loader';
 import { AuthContext } from '~/context/AuthContext';
 import WeightLossTracker from '../components/WeightLossTracker';
 const screenWidth = Dimensions.get('window').width;
 
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
-
 
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
@@ -84,7 +83,7 @@ export default function ClientHome({ navigation }: any) {
   }, []);
 
   if (!clientData) {
-    return <Text>Loading...</Text>; // Show loading state while fetching data
+    return <DumbbellToCircleLoader />; // Show loading state while fetching data
   }
 
   return (
