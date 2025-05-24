@@ -22,6 +22,13 @@ import { UserContext } from '~/context/ClientContext';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 const screenWidth = Dimensions.get('window').width;
 
+const getToday = () => {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+};
+
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
 
@@ -72,19 +79,24 @@ const Header = ({ navigation, clientData }: any) => {
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
+  const today = getToday();
+  const todayEntry = (data.workoutPlanIdList || []).find((item: any) => item.date === today);
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const clientId = await AsyncStorage.getItem('userId');
-        const data = await fetchClientDetails(clientId); // Replace with actual client ID
-        // console.log(data);
-        const plan = await fetchWorkoutPanDetails(data?.workoutPlanId);
-        setWorkoutPlan(plan);
-        setUser(data);
-        setClientData(data); // Set the fetched data
-      } catch (error) {
-        console.error('Error fetching client details:', error);
+      const clientId = await AsyncStorage.getItem('userId');
+      const data = await fetchClientDetails(clientId);
+      setUser(data);
+      setClientData(data);
+
+      const today = getToday();
+      const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
+
+      if (todayEntry) {
+        const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+        setWorkoutPlan(fetchedPlan);
+      } else {
+        setWorkoutPlan(null);
       }
     };
 
@@ -103,25 +115,29 @@ export default function ClientHome({ navigation }: any) {
         <ClientProgress navigation={navigation} />
       </View>
 
-      <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
-        <Image
-          source={{
-            uri:
-              workoutPlan?.workoutPlanPicture ||
-              'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
-          }}
-          className="h-80 w-full rounded-3xl"
-        />
-        <LinearGradient
-          colors={['transparent', 'rgba(0,0,0,0.8)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
-        />
-        <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-          {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
-        </Text>
-      </Pressable>
+      {workoutPlan && (
+        <Pressable
+          className="relative mt-6 px-6"
+          onPress={() => navigation.navigate('WorkoutPlan')}>
+          <Image
+            source={{
+              uri:
+                workoutPlan?.workoutPlanPicture ||
+                'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
+            }}
+            className="h-80 w-full rounded-3xl"
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(0,0,0,0.8)']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+          />
+          <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+            {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
+          </Text>
+        </Pressable>
+      )}
 
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
