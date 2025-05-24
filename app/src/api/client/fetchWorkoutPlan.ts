@@ -27,17 +27,22 @@ const fetchDetailed = async (excercies: any[]) => {
 
 export const fetchWorkoutPanDetails = async (workoutId: string): Promise<WorkoutPlan | null> => {
   try {
-    const clientRef = doc(db, 'WorkoutPlan', workoutId);
-    const clientDoc = await getDoc(clientRef);
-
-    if (!clientDoc.exists()) {
-      throw new Error('Plan not found');
+    // Return null if workoutId is empty or undefined\
+    if (!workoutId) {
+      return null;
     }
 
-    const data = clientDoc.data();
-    const detailedExcercise = await fetchDetailed(data.exercises);
+    const workoutPlanRef = doc(db, 'WorkoutPlan', workoutId);
+    const workoutPlanDoc = await getDoc(workoutPlanRef);
+
+    if (!workoutPlanDoc.exists()) {
+      return null;
+    }
+
+    const data = workoutPlanDoc.data();
+    const detailedExcercise = await fetchDetailed(data.exercises || []);
     const workoutPlanData: WorkoutPlan = {
-      id: clientDoc.id,
+      id: workoutPlanDoc.id,
       date: data.date || '',
       lastEditor: data.lastEditor || '',
       trainerId: data.trainerId || '',
@@ -50,7 +55,7 @@ export const fetchWorkoutPanDetails = async (workoutId: string): Promise<Workout
 
     return workoutPlanData;
   } catch (error) {
-    console.error('Error fetching client details:', error);
-    throw error;
+    console.error('Error fetching workout plan details:', error);
+    return null;
   }
 };
