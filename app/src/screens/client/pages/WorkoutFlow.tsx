@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   GestureResponderEvent,
   StyleSheet,
-  ActivityIndicator,
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,17 +13,20 @@ import MediaDisplay, { MediaDisplayHandle } from '~/components/MediaDisplay';
 import WorkoutDetails from '../components/WorkoutDetails';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
 import { UserContext } from '~/context/ClientContext';
+import { addWorkoutEntry } from '../../../api/client/AddWorkoutLog'; // adjust path
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
 
 const WorkoutFlow = ({ navigation }: any) => {
-  const { workoutPlan } = useContext(UserContext);
+  const { workoutPlan, user } = useContext(UserContext);
+  const clientId = user?.id;
   const [currentWorkoutIndex, setCurrentWorkoutIndex] = useState(0);
   const [currentSetIndex, setCurrentSetIndex] = useState(0);
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
   const translateY = useRef(new Animated.Value(HALF_SCREEN)).current;
   const touchStartY = useRef(0);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   // Timer state
   const [seconds, setSeconds] = useState(0);
@@ -78,6 +80,20 @@ const WorkoutFlow = ({ navigation }: any) => {
     const deltaY = e.nativeEvent.pageY - touchStartY.current;
     if (deltaY < -80) showDetails();
   };
+  const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
+    await mediaRef.current?.pause();
+    const weightNum = Number(data.weight);
+    const repsNum = Number(data.reps);
+
+    // 1) Log to Firestore
+    await addWorkoutEntry(clientId ? clientId : '', workout.workoutName, weightNum, repsNum);
+
+    // 2) Close the modal
+    setIsModalVisible(false);
+
+    // 3) Advance to next set/workout
+    nextSetOrWorkout();
+  };
 
   const showDetails = () => {
     setShowWorkoutDetails(true);
@@ -112,17 +128,22 @@ const WorkoutFlow = ({ navigation }: any) => {
     setIsVideoPlaying(false);
   };
   const nextSetOrWorkout = async () => {
-    toggleTimer();
-    await mediaRef.current?.pause();
-    if (currentSetIndex < workout.sets.length - 1) {
-      setCurrentSetIndex(currentSetIndex + 1);
-    } else {
-      const nextWorkout = (currentWorkoutIndex + 1) % workoutPlan.excercies.length;
+    const isLastSet = currentSetIndex === workout.sets.length - 1;
+    const isLastWorkout = currentWorkoutIndex === workoutPlan.excercies.length - 1;
+
+    if (isLastSet && isLastWorkout) {
+      await mediaRef.current?.pause();
+      setIsCompleted(true);
+    } else if (isLastSet) {
+      const nextWorkout = currentWorkoutIndex + 1;
       setCurrentWorkoutIndex(nextWorkout);
       setCurrentSetIndex(0);
       setSeconds(0);
+      setIsVideoPlaying(false);
+    } else {
+      setCurrentSetIndex(currentSetIndex + 1);
+      setIsVideoPlaying(false);
     }
-    setIsVideoPlaying(false);
   };
 
   const toggleVideo = async () => {
@@ -169,7 +190,15 @@ const WorkoutFlow = ({ navigation }: any) => {
         <TouchableOpacity style={styles.playBtn} onPress={toggleTimer}>
           <Ionicons name={isRunning ? 'pause' : 'play'} size={30} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.arrowBtn} onPress={nextSetOrWorkout}>
+        <TouchableOpacity
+          style={styles.arrowBtn}
+          onPress={async () => {
+            if (isVideoPlaying) {
+              toggleTimer();
+            }
+            await mediaRef.current?.pause();
+            setIsModalVisible(true);
+          }}>
           <Ionicons name="chevron-forward" size={24} color="white" />
         </TouchableOpacity>
       </View>
@@ -179,13 +208,38 @@ const WorkoutFlow = ({ navigation }: any) => {
         <Ionicons name="chevron-up" size={20} color="white" />
       </View>
 
-      {isModalVisible && <LogWorkoutPopup onClose={onClose} onAdd={onAdd} />}
+      {isModalVisible && (
+        <LogWorkoutPopup
+          onClose={() => {
+            setIsModalVisible(false);
+            setIsVideoPlaying(false);
+          }}
+          onAdd={handleLogAndAdvance}
+        />
+      )}
       {showWorkoutDetails && (
         <WorkoutDetails
           translateY={translateY}
           hideModelPanel={hideDetails}
           workoutData={workout}
         />
+      )}
+      {isCompleted && (
+        <View style={styles.congratsOverlay}>
+          <View style={styles.congratsBox}>
+            <Text style={styles.congratsTitle}>🎉 Congratulations!</Text>
+            <Text style={styles.congratsMessage}>
+              You've completed your entire workout session.
+            </Text>
+            <TouchableOpacity
+              style={styles.congratsButton}
+              onPress={() => {
+                navigation.navigate('ClientHome');
+              }}>
+              <Text style={styles.congratsButtonText}>Continue</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       )}
     </View>
   );
@@ -262,6 +316,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hintText: { color: 'white', marginRight: 8 },
+  congratsOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 20,
+  },
+  congratsBox: {
+    backgroundColor: '#222',
+    padding: 32,
+    borderRadius: 24,
+    alignItems: 'center',
+    width: '80%',
+  },
+  congratsTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 12,
+  },
+  congratsMessage: {
+    fontSize: 16,
+    color: '#aaa',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  congratsButton: {
+    backgroundColor: 'red', // use your theme color
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  congratsButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
 
 export default WorkoutFlow;

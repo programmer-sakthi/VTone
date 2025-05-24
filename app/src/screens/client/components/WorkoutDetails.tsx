@@ -1,9 +1,23 @@
 import { View, Text, Animated, Image, TouchableOpacity, ScrollView, Linking } from 'react-native';
 import SetsProgressChart from '~/components/SetsProgress';
+import { UserContext } from '~/context/ClientContext';
+import { useContext, useEffect, useState } from 'react';
+import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 
 const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
   const { workoutName, workoutPicture, workoutVideo, description, sets, targetMuscles } =
     workoutData;
+  const [loggedSets, setLoggedSets] = useState<SetReps[]>([]);
+  const { user } = useContext(UserContext);
+  const clientId = user?.id!;
+
+  useEffect(() => {
+    (async () => {
+      const entries = await getWorkoutEntries(clientId, workoutName);
+      console.log(entries);
+      setLoggedSets(entries);
+    })();
+  }, [clientId, workoutName]);
 
   return (
     <Animated.View
@@ -102,7 +116,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           </Text>
         </TouchableOpacity>
 
-        <SetsProgressChart sets={sets} />
+        {loggedSets.length && <SetsProgressChart sets={loggedSets} />}
       </ScrollView>
 
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>

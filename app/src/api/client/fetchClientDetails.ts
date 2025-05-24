@@ -23,6 +23,7 @@ interface ClientDetails {
   };
   accessories: string[];
   workoutPlanId: string;
+  workoutPlanIdList: any[];
 }
 
 export const fetchClientDetails = async (clientId: string): Promise<ClientDetails | null> => {
@@ -57,6 +58,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       },
       accessories: data.accessories || [],
       workoutPlanId: data.workoutPlanId || '',
+      workoutPlanIdList: data.workoutPlanIdList || '',
     };
 
     return clientData;
