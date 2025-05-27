@@ -22,7 +22,7 @@ export default function TrainerHome({ navigation }: any) {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <View className="flex h-60 flex-col">
+      <View className="flex h-52 flex-col">
         <View
  className="flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12 pb6">
           <View className="flex-row items-center justify-between">
@@ -33,17 +33,17 @@ export default function TrainerHome({ navigation }: any) {
                 onPress={() => navigation.navigate('Notification')}>
                 <Ionicons name="notifications-outline" size={24} color={Colors.whiteShade} />
               </TouchableOpacity> */}
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={() => console.log('home menu pressed')}
                 className="h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]">
                 <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
           </View>
 
           <View className="mt-4 flex-row items-center gap-4">
             <TouchableOpacity
-              onPress={() => navigation.navigate('TrainerProfileEdit', { trainerDetails })}>
+              onPress={() => navigation.navigate('My Profile', { trainerDetails })}>
               <Image
                 source={{
                   uri: trainerDetails?.profilePicture,
@@ -52,7 +52,7 @@ export default function TrainerHome({ navigation }: any) {
               />
             </TouchableOpacity>
             <View>
-              <Text className="text-xl font-bold text-white">
+              <Text className="text-4xl font-bold text-white">
                 Hello, {trainerDetails?.trainerName || 'Trainer'}
               </Text>
               <Text className="text-lg font-bold text-gray-400">
@@ -65,9 +65,9 @@ export default function TrainerHome({ navigation }: any) {
 
       <ScrollView className="mt-5 h-full flex-1 bg-black px-5">
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
-        <View className="mt-3 flex-row justify-between gap-x-4">
+        <View className="mt-3 flex-row justify-between gap-x-4 text-center">
           <Pressable
-            className="flex-1 items-start rounded-3xl p-5"
+            className="flex-1 items-start rounded-3xl p-5 text-center"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('WorkoutPlan')}>
             <Text style={textStyle(30, '700', Colors.whiteShade)}>{workoutPlans.length}</Text>
