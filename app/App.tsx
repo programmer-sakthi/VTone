@@ -1,7 +1,6 @@
 import { NavigationContainer } from '@react-navigation/native';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import LoginStack from '~/navigation/auth/LoginStack';
 import LoginScreen from '~/screens/auth/LoginScreen';
 import './global.css';
 import { AuthContext, AuthProvider } from './src/context/AuthContext'; // Corrected import to AuthContext
@@ -14,7 +13,7 @@ const RootNavigator = () => {
   const { role } = useContext(AuthContext); // Use role from AuthContext
 
   if (role === null) {
-    return <LoginStack />;
+    return <LoginScreen />;
   }
 
   switch (role) {

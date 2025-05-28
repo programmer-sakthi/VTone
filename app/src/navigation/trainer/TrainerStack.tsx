@@ -24,6 +24,7 @@ import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 import ExerciseDetails from '~/screens/trainer/pages/ExerciseDetails'; 
 import WorkoutPlans from '~/screens/trainer/pages/WorkoutPlans';
 import ExercisesTabNavigation from './ExercisesTabNavigation';
+import StartupScreen from '~/components/StartUpScreen';
 
 // Define the Client interface
 interface WeightProgressEntry {
@@ -187,9 +188,7 @@ const TrainerStack = () => {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#111214' }}>
-        <ActivityIndicator size="large" color="#FD5555" />
-      </View>
+      <StartupScreen />
     );
   }
 

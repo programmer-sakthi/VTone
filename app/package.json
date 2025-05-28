@@ -28,7 +28,7 @@
     "expo-auth-session": "^6.1.5",
     "expo-av": "^15.1.4",
     "expo-blur": "^14.0.3",
-    "expo-constants": "^17.0.8",
+    "expo-constants": "^17.1.6",
     "expo-crypto": "^14.1.4",
     "expo-dev-client": "~5.0.20",
     "expo-document-picker": "~13.0.3",
