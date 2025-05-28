@@ -73,8 +73,16 @@ export default function ClientHome({ navigation }: any) {
     const fetchData = async () => {
       try {
         const clientId = await AsyncStorage.getItem('userId');
-        const data = await fetchClientDetails(clientId); // Replace with actual client ID
-        setClientData(data); // Set the fetched data
+        if (!clientId) {
+          console.error('No client ID found');
+          return;
+        }
+        const data = await fetchClientDetails(clientId);
+        if (!data) {
+          console.error('No client data found');
+          return;
+        }
+        setClientData(data);
       } catch (error) {
         console.error('Error fetching client details:', error);
       }
@@ -131,14 +139,10 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
-      {/* Replace the existing chart section with the WeightLossTracker component */}
-      <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
-        {/* <WeightLossTracker navigation={navigation} /> */}
-        <WeightLossTracker
-          clientId={clientData.id}
-          setClientId={setClientData}
-          navigation={navigation}
-        />
+      <Pressable
+        className="mx-6 mt-6"
+        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData.id })}>
+        <WeightLossTracker clientId={clientData.id} />
       </Pressable>
     </ScrollView>
   );

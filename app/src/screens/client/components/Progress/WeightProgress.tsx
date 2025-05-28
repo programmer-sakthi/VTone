@@ -42,7 +42,7 @@ const WeightProgress = ({ navigation, clientId, setClientId }: WeightProgressPro
       </View>
 
       <View className="mb-4 px-4">
-        <WeightLossTracker />
+        <WeightLossTracker clientId={clientId} />
       </View>
 
       {isModalVisible && (

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { fetchWeightProgress } from '../../../../api/client/fetchWeightProgress';
@@ -27,7 +26,11 @@ export const useWeightProgress = () => {
   return context;
 };
 
-const WeightLossTracker = () => {
+interface WeightLossTrackerProps {
+  clientId: string;
+}
+
+const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
   const [activeTab, setActiveTab] = useState('weekly');
   const [monthData, setMonthData] = useState<{ [key: string]: WeightProgressData }>({});
 
@@ -40,20 +43,30 @@ const WeightLossTracker = () => {
 
   const fetchMonthData = async (monthKey: string) => {
     try {
-      const userId = await AsyncStorage.getItem('userId');
-      if (!userId) {
-        console.error('User ID not found in AsyncStorage');
+      if (!clientId) {
+        console.error('Client ID not provided');
         return;
       }
 
-      const data = await fetchWeightProgress(userId, monthKey);
-      if (data) {
-        updateMonthData(monthKey, data);
+      const data = await fetchWeightProgress(clientId, monthKey);
+      if (!data) {
+        console.error('No weight progress data found');
+        return;
       }
+      updateMonthData(monthKey, data);
     } catch (error) {
       console.error('Error fetching month data:', error);
     }
   };
+
+  if (!clientId) {
+    return (
+      <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
+        <Text className="text-lg font-bold text-white">Progress</Text>
+        <Text className="mt-2 text-gray-300">Client ID not available</Text>
+      </View>
+    );
+  }
 
   return (
     <WeightProgressContext.Provider value={{ monthData, updateMonthData, fetchMonthData }}>
