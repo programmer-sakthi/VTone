@@ -15,7 +15,8 @@ import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import 
 import ClientProgress from '~/components/ClientProgress';
 import DumbbellToCircleLoader from '~/components/Loader';
 import { AuthContext } from '~/context/AuthContext';
-import WeightLossTracker from '../components/WeightLossTracker';
+import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
+
 const screenWidth = Dimensions.get('window').width;
 
 const Header = ({ navigation, clientData }: any) => {
@@ -132,7 +133,12 @@ export default function ClientHome({ navigation }: any) {
 
       {/* Replace the existing chart section with the WeightLossTracker component */}
       <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
-        <WeightLossTracker navigation={navigation} />
+        {/* <WeightLossTracker navigation={navigation} /> */}
+        <WeightLossTracker
+          clientId={clientData.id}
+          setClientId={setClientData}
+          navigation={navigation}
+        />
       </Pressable>
     </ScrollView>
   );
