@@ -30,6 +30,11 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.anonymous.myexpoapp"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f8ff896f-b939-4ad8-99c3-0206cd09d82f"
+      }
     }
   }
 }

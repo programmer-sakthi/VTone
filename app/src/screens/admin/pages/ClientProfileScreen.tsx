@@ -221,9 +221,7 @@ const ClientProfileScreen = ({ navigation, route }: any) => {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => console.log('More options pressed')}>
-              <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
-            </TouchableOpacity>
+
           </View>
           <View style={styles.profileContainer}>
             <Image source={{ uri: clientData.profileImage }} style={styles.profileImage} />

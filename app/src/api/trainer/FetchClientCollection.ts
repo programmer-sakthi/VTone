@@ -6,6 +6,11 @@ interface WeightProgressEntry {
   weight: number;
 }
 
+interface WorkoutPlanIdEntry {
+  date: string;
+  workoutPlanId: string;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -19,6 +24,8 @@ interface Client {
   workoutPlanId?: string;
   dietPlanId?: string;
   weightProgress?: WeightProgressEntry[];
+  dailyCalories?: number | null;
+  workoutPlanIdList?: WorkoutPlanIdEntry[]; // <-- Add this line
 }
 
 const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
@@ -44,9 +51,10 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
         trainer: data.trainer.path,
         weight: data.weight,
         profilePicture: data.profileImage || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`,
+        dailyCalories: data.goals?.dailyCalories ?? 0,
+        workoutPlanIdList: data.workoutPlanIdList ?? [], // <-- Fetch the workoutPlanIdList
       };
 
-      // Fetch workoutPlanId and dietPlanId if present
       if (data.workoutPlanId) {
         client.workoutPlanId = data.workoutPlanId;
       }
