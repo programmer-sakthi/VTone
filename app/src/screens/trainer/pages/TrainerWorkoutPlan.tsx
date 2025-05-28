@@ -32,13 +32,13 @@ const TrainerWorkoutPlan = ({ navigation }: any) => {
       <ScrollView className="flex-1">
         {filteredWorkoutPlans.length > 0 ? (
           filteredWorkoutPlans.map((plan) => (
-            <View key={plan.workoutPlanId} className="relative mt-6 px-6">
+            <View key={plan.workoutPlanId} className="relative mt-6 px-6 overflow-hidden rounded-3xl bg-gray-90/70">
               <Pressable
                 onPress={() => navigation.navigate('Workout Details', { plan : plan })}
               >
                 <Image
                   source={{ uri: plan.workoutPlanPicture }}
-                  className="h-80 w-full rounded-3xl"
+                  className="h-80 w-full rounde"
                 />
                 <LinearGradient
                   colors={['transparent', 'rgba(0,0,0,0.8)']}

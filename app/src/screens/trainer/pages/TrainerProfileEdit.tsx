@@ -17,6 +17,7 @@ import Colors from '~/constants/colors';
 import { editTrainer } from '~/api/trainer/EditTrainer';
 import { AuthContext } from '~/context/AuthContext';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { Pencil } from 'lucide-react-native';
 
 const TrainerProfileEdit = ({ navigation, route }: any) => {
   const { trainerDetails } = route.params;
@@ -100,81 +101,68 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <StatusBar barStyle="light-content" backgroundColor="black" />
-      
-      {/* Fixed Header */}
-      <View className="px-4 py-4 bg-black border-b border-gray-800 flex-row items-center justify-between">
-        <TouchableOpacity onPress={() => navigation.goBack()} className="p-2">
-          <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
-        </TouchableOpacity>
-        <Text className="text-xl font-bold text-white">Edit Profile</Text>
-        <View style={{ width: 32 }} />
-      </View>
-      
+      <View className="h-4 rounded-b-3xl bg-header_bg" />
       <ScrollView 
         className="flex-1" 
         contentContainerClassName="p-4"
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Picture */}
         <View className="items-center mt-6 mb-8">
-          <View className="rounded-full overflow-hidden border-2 border-red-500 p-1">
+          <View className="rounded-4xl overflow-hidden border-2 border-red-500 p-[2px]">
             <Image
               source={{
                 uri: profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
               }}
-              className="h-32 w-32 rounded-full"
+              className="h-40 w-40 rounded-3xl"
             />
           </View>
           <TouchableOpacity 
-            className="mt-4 bg-gray-800 px-4 py-2 rounded-full" 
+            className="mt-4 bg-gray-200/50 px-2 py-2 rounded-xl flex-row items-center justify-center absolute bottom-0" 
             onPress={pickImage}
           >
-            <Text className="text-base font-semibold text-red-500">Change Picture</Text>
+            <Pencil color={'white'} size={24} />
           </TouchableOpacity>
         </View>
 
-        {/* Form Fields */}
         <View className="mb-4">
-          <Text className="mb-2 text-base font-bold text-white">Name</Text>
+          <Text className="mb-2 text-base text-xl pl-2 font-bold text-white">Name</Text>
           <TextInput
             value={trainerName}
             onChangeText={setTrainerName}
             placeholder="Enter your name"
             placeholderTextColor="#999"
-            className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
+            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
           />
         </View>
 
         <View className="mb-4">
-          <Text className="mb-2 text-base font-bold text-white">Email</Text>
+          <Text className="mb-2 text-base font-bold pl-2 text-xl text-white">Email</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}
             placeholder="Enter your email"
             placeholderTextColor="#999"
             keyboardType="email-address"
-            className="mb-4 h-12 rounded-lg bg-gray-800 px-4 text-white"
+            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
           />
         </View>
 
         <View className="mb-8">
-          <Text className="mb-2 text-base font-bold text-white">Phone</Text>
+          <Text className="mb-2 text-base font-bold text-white pl-2 text-xl">Phone</Text>
           <TextInput
             value={phone}
             onChangeText={setPhone}
             placeholder="Enter your phone number"
             placeholderTextColor="#999"
             keyboardType="phone-pad"
-            className="h-12 rounded-lg bg-gray-800 px-4 text-white"
+            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
           />
         </View>
 
-        {/* Save Button */}
         <TouchableOpacity
           onPress={handleSave}
           disabled={isUploading}
-          className={`h-14 items-center justify-center rounded-lg ${
+          className={`h-14 items-center justify-center rounded-2xl ${
             isUploading ? 'bg-gray-500' : 'bg-red-500'
           } mb-8`}>
           <Text className="text-lg font-bold text-white">
@@ -182,10 +170,9 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
           </Text>
         </TouchableOpacity>
 
-        {/* Logout Button */}
         <TouchableOpacity
           onPress={handleLogout}
-          className="h-14 items-center justify-center rounded-lg bg-gray-800 mb-8 flex-row"
+          className="h-14 items-center justify-center rounded-2xl bg-gray-800 mb-8 flex-row"
         >
           <Ionicons name="alert-circle-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
           <Text className="text-lg font-bold text-red-500">Log Out</Text>

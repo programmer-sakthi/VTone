@@ -237,10 +237,9 @@ const TrainerStack = () => {
         />
         <Stack.Screen name="Assign Plan" component={AssignPlan} initialParams={{ plan: null }} />
         <Stack.Screen
-          name="TrainerProfileEdit"
+          name="My Profile"
           component={TrainerProfileEdit}
           initialParams={{ trainerId: null }}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="ClientProfile"

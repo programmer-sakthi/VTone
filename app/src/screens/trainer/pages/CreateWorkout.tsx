@@ -130,7 +130,6 @@ const CreateWorkout = ({ navigation }: any) => {
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled">
-          {/* Workout Name */}
           <Text className="mb-1 text-xl font-semibold text-white">Enter Plan Name</Text>
           <TextInput
             placeholder="eg: Push Ups"
