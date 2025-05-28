@@ -12,19 +12,22 @@ const AddWeightPopup = ({
   onAdd: (weight: number, date: Date) => void;
   clientId: string;
 }) => {
-  const [weight, setWeight] = useState<number | null>(null);
+  const [weight, setWeight] = useState<string>('');
   const [date, setDate] = useState<Date>(new Date()); // Default to current date
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
 
   const handleSave = async () => {
-    if (weight !== null) {
-      onAdd(weight, date);
+    if (weight) {
+      const weightNumber = parseFloat(weight);
+      if (!isNaN(weightNumber)) {
+        onAdd(weightNumber, date);
 
-      try {
-        await addWeightProgress(clientId, date.toISOString().split('T')[0], weight);
-        alert('Weight added successfully');
-      } catch (error) {
-        console.error('Error adding weight progress:', error);
+        try {
+          await addWeightProgress(clientId, date.toISOString().split('T')[0], weightNumber);
+          alert('Weight added successfully');
+        } catch (error) {
+          console.error('Error adding weight progress:', error);
+        }
       }
     }
 
@@ -69,8 +72,8 @@ const AddWeightPopup = ({
           className="h-14 rounded-xl bg-gray-700 px-4 text-lg text-white"
           placeholder="eg: 75 or 75.6"
           placeholderTextColor="#9CA3AF"
-          value={weight !== null ? weight.toString() : ''}
-          onChangeText={(text) => setWeight(text ? parseFloat(text) : null)}
+          value={weight}
+          onChangeText={setWeight}
           keyboardType="numeric"
         />
 
