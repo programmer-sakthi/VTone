@@ -20,6 +20,7 @@ import { AuthContext } from '~/context/AuthContext';
 import WeightLossTracker from '../components/WeightLossTracker';
 import { UserContext } from '~/context/ClientContext';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
+import StartupScreen from '~/components/StartUpScreen';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -79,9 +80,11 @@ const Header = ({ navigation, clientData }: any) => {
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       const clientId = await AsyncStorage.getItem('userId');
       const data = await fetchClientDetails(clientId);
       setUser(data);
@@ -96,13 +99,14 @@ export default function ClientHome({ navigation }: any) {
       } else {
         setWorkoutPlan(null);
       }
+      setLoading(false);
     };
 
     fetchData();
   }, []);
 
-  if (!clientData) {
-    return <Text>Loading...</Text>; // Show loading state while fetching data
+  if (loading) {
+    return <StartupScreen />
   }
 
   return (
