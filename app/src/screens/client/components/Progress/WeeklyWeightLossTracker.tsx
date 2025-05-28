@@ -1,6 +1,6 @@
 import { Entypo } from '@expo/vector-icons';
 import { addDays, endOfWeek, format, startOfWeek, subDays } from 'date-fns';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, PanResponder, Text, TouchableOpacity, View } from 'react-native';
 import Svg, {
   Circle,
@@ -11,15 +11,17 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
+import { processWeeklyData } from '../../../../utils/processWeightProgressData';
+import { useWeightProgress } from './WeightLossTrackerWithDetails';
 
 const screenWidth = Dimensions.get('window').width;
 
 // week starts on monday and ends on sunday
 
 const WeeklyWeightLossTracker = () => {
-  
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedIndex, setSelectedIndex] = useState(6); // Default to today (last index)
+  const { monthData, fetchMonthData } = useWeightProgress();
 
   // Chart dimensions
   const chartWidth = screenWidth - 48;
@@ -32,22 +34,30 @@ const WeeklyWeightLossTracker = () => {
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Start on Monday
   const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 }); // End on Sunday
 
-  // Static weekly data for now
-  const weeklyData = {
-    labels: [...Array(7)].map((_, i) => format(addDays(weekStart, i), 'EEE')),
-    values: [75.2, 74.8, 74.5, 74.9, 74.4, 74.0, 73.8],
-  };
+  // Fetch required month data
+  useEffect(() => {
+    const currentMonthKey = format(currentDate, 'MMMM yyyy').toLowerCase();
+    const prevMonthKey = format(subDays(currentDate, 7), 'MMMM yyyy').toLowerCase();
+
+    fetchMonthData(currentMonthKey);
+    if (currentMonthKey !== prevMonthKey) {
+      fetchMonthData(prevMonthKey);
+    }
+  }, [currentDate]);
+
+  // Process weekly data
+  const { labels: weeklyLabels, values: weeklyValues } = processWeeklyData(currentDate, monthData);
 
   // Find min and max values for scaling
-  const minValue = Math.min(...weeklyData.values) - 1;
-  const maxValue = Math.max(...weeklyData.values) + 1;
+  const minValue = Math.min(...weeklyValues) - 2;
+  const maxValue = Math.max(...weeklyValues) + 2;
   const valueRange = maxValue - minValue;
 
   // Calculate point positions
-  const points = weeklyData.values.map((value, index) => {
+  const points = weeklyValues.map((value, index) => {
     const x =
       paddingHorizontal +
-      (index * (chartWidth - 2 * paddingHorizontal)) / (weeklyData.labels.length - 1);
+      (index * (chartWidth - 2 * paddingHorizontal)) / (weeklyLabels.length - 1);
     const y =
       paddingTop + ((maxValue - value) / valueRange) * (chartHeight - paddingTop - paddingBottom);
     return { x, y, value };
@@ -88,14 +98,14 @@ const WeeklyWeightLossTracker = () => {
   ).current;
 
   // Handle touch on the chart
-  const handleTouch = (x : number) => {
+  const handleTouch = (x: number) => {
     // Calculate which point is closest to the touch
     const effectiveWidth = chartWidth - 2 * paddingHorizontal;
-    const segmentWidth = effectiveWidth / (weeklyData.labels.length - 1);
+    const segmentWidth = effectiveWidth / (weeklyLabels.length - 1);
 
     // Find nearest label position
     let index = Math.round((x - paddingHorizontal) / segmentWidth);
-    index = Math.max(0, Math.min(index, weeklyData.labels.length - 1));
+    index = Math.max(0, Math.min(index, weeklyLabels.length - 1));
 
     setSelectedIndex(index);
   };
@@ -145,7 +155,7 @@ const WeeklyWeightLossTracker = () => {
           <Path d={linePath} stroke="#ff5757" strokeWidth={3} fill="none" />
 
           {/* Day labels */}
-          {weeklyData.labels.map((label, i) => (
+          {weeklyLabels.map((label, i) => (
             <SvgText
               key={i}
               x={points[i].x}

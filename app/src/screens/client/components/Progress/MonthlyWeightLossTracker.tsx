@@ -1,6 +1,6 @@
 import { Entypo } from '@expo/vector-icons';
 import { addMonths, format, subMonths } from 'date-fns';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, PanResponder, Text, TouchableOpacity, View } from 'react-native';
 import Svg, {
   Circle,
@@ -11,12 +11,15 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
+import { processMonthlyData } from '../../../../utils/processWeightProgressData';
+import { useWeightProgress } from './WeightLossTrackerWithDetails';
 
 const screenWidth = Dimensions.get('window').width;
 
 const MonthlyWeightLossTracker = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const { monthData, fetchMonthData } = useWeightProgress();
 
   // Chart dimensions
   const chartWidth = screenWidth - 48;
@@ -25,48 +28,28 @@ const MonthlyWeightLossTracker = () => {
   const paddingBottom = 30;
   const paddingTop = 20;
 
-  // Static monthly data (31 days max)
-  const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+  // Fetch required month data
+  useEffect(() => {
+    const currentMonthKey = format(currentDate, 'MMMM yyyy').toLowerCase();
+    fetchMonthData(currentMonthKey);
+  }, [currentDate]);
 
-  // Generate static data for each day in the month
-  const generateMonthlyData = () => {
-    // Starting weight and small fluctuations
-    const baseWeight = 75.0;
-    const trend = -0.03; // small downward trend per day
-
-    const labels = [];
-    const values = [];
-
-    for (let i = 1; i <= daysInMonth; i++) {
-      labels.push(i.toString());
-
-      // Create weight with slight daily variation and overall downward trend
-      const randomVariation = Math.random() * 0.6 - 0.3; // -0.3 to +0.3 kg variation
-      const weight = baseWeight + trend * i + randomVariation;
-      values.push(parseFloat(weight.toFixed(1)));
-    }
-
-    return { labels, values };
-  };
-
-  const monthlyData = generateMonthlyData();
-
-  // Display only 7 days at a time for better visibility
-  const displayEveryNth = Math.ceil(daysInMonth / 7);
-  const filteredLabels = monthlyData.labels.filter(
-    (_, i) => i % displayEveryNth === 0 || i === daysInMonth - 1
+  // Process monthly data
+  const { labels: monthlyLabels, values: monthlyValues } = processMonthlyData(
+    currentDate,
+    monthData
   );
 
   // Find min and max values for scaling
-  const minValue = Math.min(...monthlyData.values) - 1;
-  const maxValue = Math.max(...monthlyData.values) + 1;
+  const minValue = Math.min(...monthlyValues) - 2;
+  const maxValue = Math.max(...monthlyValues) + 2;
   const valueRange = maxValue - minValue;
 
-  // Calculate point positions for all days
-  const points = monthlyData.values.map((value, index) => {
+  // Calculate point positions
+  const points = monthlyValues.map((value, index) => {
     const x =
       paddingHorizontal +
-      (index * (chartWidth - 2 * paddingHorizontal)) / (monthlyData.labels.length - 1);
+      (index * (chartWidth - 2 * paddingHorizontal)) / (monthlyLabels.length - 1);
     const y =
       paddingTop + ((maxValue - value) / valueRange) * (chartHeight - paddingTop - paddingBottom);
     return { x, y, value };
@@ -107,14 +90,14 @@ const MonthlyWeightLossTracker = () => {
   ).current;
 
   // Handle touch on the chart
-  const handleTouch = (x) => {
+  const handleTouch = (x: number) => {
     // Calculate which point is closest to the touch
     const effectiveWidth = chartWidth - 2 * paddingHorizontal;
-    const pointDistance = effectiveWidth / (monthlyData.labels.length - 1);
+    const pointDistance = effectiveWidth / (monthlyLabels.length - 1);
 
     // Convert touch position to index
     let index = Math.round((x - paddingHorizontal) / pointDistance);
-    index = Math.max(0, Math.min(index, monthlyData.labels.length - 1));
+    index = Math.max(0, Math.min(index, monthlyLabels.length - 1));
 
     setSelectedIndex(index);
   };
@@ -164,9 +147,9 @@ const MonthlyWeightLossTracker = () => {
           <Path d={linePath} stroke="#ff5757" strokeWidth={3} fill="none" />
 
           {/* Day labels - show only every nth label to avoid overcrowding */}
-          {monthlyData.labels.map((label, i) => {
+          {monthlyLabels.map((label, i) => {
             // Only display certain labels to avoid overcrowding
-            if (i % displayEveryNth === 0 || i === monthlyData.labels.length - 1) {
+            if (i % 5 === 0 || i === monthlyLabels.length - 1) {
               return (
                 <SvgText
                   key={i}

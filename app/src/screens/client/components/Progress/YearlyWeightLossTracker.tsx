@@ -1,5 +1,5 @@
 import { Entypo } from '@expo/vector-icons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, PanResponder, Text, TouchableOpacity, View } from 'react-native';
 import Svg, {
   Circle,
@@ -10,12 +10,15 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from 'react-native-svg';
+import { processYearlyData } from '../../../../utils/processWeightProgressData';
+import { useWeightProgress } from './WeightLossTrackerWithDetails';
 
 const screenWidth = Dimensions.get('window').width;
 
 const YearlyWeightLossTracker = () => {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [selectedIndex, setSelectedIndex] = useState(4); // Default to May for 2025
+  const { monthData, fetchMonthData } = useWeightProgress();
 
   // Chart dimensions
   const chartWidth = screenWidth - 48;
@@ -24,22 +27,31 @@ const YearlyWeightLossTracker = () => {
   const paddingBottom = 30;
   const paddingTop = 20;
 
-  // Static yearly data (12 months)
-  const yearlyData = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    values: [80.2, 79.5, 78.3, 77.0, 75.8, 74.9, 74.1, 73.5, 73.0, 72.5, 72.0, 71.5],
-  };
+  // Fetch required month data
+  useEffect(() => {
+    // Fetch data for all months in the current year
+    for (let month = 0; month < 12; month++) {
+      const date = new Date(currentYear, month, 1);
+      const monthKey = date
+        .toLocaleString('default', { month: 'long', year: 'numeric' })
+        .toLowerCase();
+      fetchMonthData(monthKey);
+    }
+  }, [currentYear]);
+
+  // Process yearly data
+  const { labels: yearlyLabels, values: yearlyValues } = processYearlyData(currentYear, monthData);
 
   // Find min and max values for scaling
-  const minValue = Math.min(...yearlyData.values) - 2;
-  const maxValue = Math.max(...yearlyData.values) + 2;
+  const minValue = Math.min(...yearlyValues) - 3;
+  const maxValue = Math.max(...yearlyValues) + 3;
   const valueRange = maxValue - minValue;
 
   // Calculate point positions
-  const points = yearlyData.values.map((value, index) => {
+  const points = yearlyValues.map((value, index) => {
     const x =
       paddingHorizontal +
-      (index * (chartWidth - 2 * paddingHorizontal)) / (yearlyData.labels.length - 1);
+      (index * (chartWidth - 2 * paddingHorizontal)) / (yearlyLabels.length - 1);
     const y =
       paddingTop + ((maxValue - value) / valueRange) * (chartHeight - paddingTop - paddingBottom);
     return { x, y, value };
@@ -80,14 +92,14 @@ const YearlyWeightLossTracker = () => {
   ).current;
 
   // Handle touch on the chart
-  const handleTouch = (x) => {
+  const handleTouch = (x: number) => {
     // Calculate which point is closest to the touch
     const effectiveWidth = chartWidth - 2 * paddingHorizontal;
-    const segmentWidth = effectiveWidth / (yearlyData.labels.length - 1);
+    const segmentWidth = effectiveWidth / (yearlyLabels.length - 1);
 
     // Find nearest label position
     let index = Math.round((x - paddingHorizontal) / segmentWidth);
-    index = Math.max(0, Math.min(index, yearlyData.labels.length - 1));
+    index = Math.max(0, Math.min(index, yearlyLabels.length - 1));
 
     setSelectedIndex(index);
   };
@@ -134,7 +146,7 @@ const YearlyWeightLossTracker = () => {
           <Path d={linePath} stroke="#ff5757" strokeWidth={3} fill="none" />
 
           {/* Month labels */}
-          {yearlyData.labels.map((label, i) => (
+          {yearlyLabels.map((label, i) => (
             <SvgText
               key={i}
               x={points[i].x}
