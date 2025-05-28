@@ -12,7 +12,7 @@ const AddUserScreen = () => <AddScreen type='client' onSubmit={handleAddClient} 
 const UserScreen = ({ navigation }: { navigation: any }) => {
   return (
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="Client" />}>
-      <Tab.Screen name="Manage" component={ManageClient} />
+      <Tab.Screen name="Manage" component={() => <ManageClient navigation={navigation} />} />
       <Tab.Screen name="Add" component={AddUserScreen} />
     </Tab.Navigator>
   );

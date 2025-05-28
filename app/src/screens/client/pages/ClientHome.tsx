@@ -14,10 +14,21 @@ import {
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
 import ClientProgress from '~/components/ClientProgress';
 import DumbbellToCircleLoader from '~/components/Loader';
+import ProgressChart from '~/components/weightProgressChart';
+import Colors from '~/constants/colors';
 import { AuthContext } from '~/context/AuthContext';
 import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
 
+import { UserContext } from '~/context/ClientContext';
+import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 const screenWidth = Dimensions.get('window').width;
+
+const getToday = () => {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+};
 
 const Header = ({ navigation, clientData }: any) => {
   const { logout } = useContext(AuthContext);
@@ -67,6 +78,7 @@ const Header = ({ navigation, clientData }: any) => {
 };
 
 export default function ClientHome({ navigation }: any) {
+  const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
 
   useEffect(() => {
@@ -103,28 +115,34 @@ export default function ClientHome({ navigation }: any) {
         <ClientProgress navigation={navigation} />
       </View>
 
-      <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('WorkoutPlan')}>
-        <Image
-          source={{
-            uri: 'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
-          }}
-          className="h-80 w-full rounded-3xl"
-        />
-        <LinearGradient
-          colors={['transparent', 'rgba(0,0,0,0.8)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
-        />
-        <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-          Chest & Triceps
-        </Text>
-      </Pressable>
+      {workoutPlan && (
+        <Pressable
+          className="relative mt-6 px-6"
+          onPress={() => navigation.navigate('WorkoutPlan')}>
+          <Image
+            source={{
+              uri:
+                workoutPlan?.workoutPlanPicture ||
+                'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
+            }}
+            className="h-80 w-full rounded-3xl"
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(0,0,0,0.8)']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+          />
+          <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+            {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
+          </Text>
+        </Pressable>
+      )}
 
       <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
-            uri: 'https://www.beyond-nutrition.ae/wp-content/uploads/2023/03/meal-planning-notepad-food-assortment.jpg',
+            uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
           }}
           className="h-80 w-full rounded-3xl"
         />

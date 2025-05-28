@@ -91,18 +91,13 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         ListHeaderComponent={
           <>
             <LinearGradient colors={['#FD555566', '#111214']} locations={[0.2, 0.9]}>
-              <View className="flex-row items-center justify-between rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
+              <View className="relative flex-row items-center justify-center rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
                 <TouchableOpacity
-                  className="h-10 w-10 items-center justify-center rounded-lg bg-[#0000004D]"
+                  className="absolute left-4 h-10 w-10 items-center justify-center rounded-lg bg-black/30"
                   onPress={() => navigation.goBack()}>
                   <Ionicons name="chevron-back" size={24} color="white" />
                 </TouchableOpacity>
                 <Text className="text-lg font-bold text-white">Trainer Profile</Text>
-                <TouchableOpacity
-                  className="h-10 w-10 items-center justify-center rounded-lg bg-[#0000004D]"
-                  onPress={() => console.log('Edit Profile')}>
-                  <Ionicons name="ellipsis-vertical" size={24} color="white" />
-                </TouchableOpacity>
               </View>
 
               <View className="mt-6 items-center">
@@ -110,7 +105,9 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
                 <Text className="mt-2 text-xl font-bold text-white">{trainer.name}</Text>
                 <View className="mt-1 flex-row items-center">
                   <Text className="text-lg text-yellow-400">⭐</Text>
-                  <Text className="ml-1 text-lg text-gray-300">{trainer.rating} ratings</Text>
+                  <Text className="ml-1 text-lg text-gray-300">
+                    {trainer.rating.toPrecision(2)} ratings
+                  </Text>
                 </View>
               </View>
               <Text className="ml-4 mt-6 text-lg font-semibold text-white">
@@ -122,7 +119,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         data={clients}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View className="mx-4 mt-4 rounded-2xl bg-[#24262BB2] p-4"> 
+          <View className="mx-4 mt-4 rounded-2xl bg-[#24262BB2] p-4">
             <View className="flex-row items-center ">
               <Image
                 source={{ uri: item.image || 'https://randomuser.me/api/portraits/men/1.jpg' }}

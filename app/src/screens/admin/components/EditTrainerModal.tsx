@@ -76,7 +76,7 @@ const EditTrainerModal: React.FC<EditTrainerModalProps> = ({ isVisible, onClose,
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <View className="flex-1 items-center bg-[#111214] p-5">
+      <View className="flex-1  bg-[#111214] p-1">
         <InputField
           label="Trainer Email"
           placeholder="abc@gmail.com"

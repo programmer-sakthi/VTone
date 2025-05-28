@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Text, View, ActivityIndicator } from 'react-native';
+import { FlatList, Image, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { handleFetchClient } from '~/api/admin/fetchClient';
 
@@ -7,10 +7,10 @@ interface Client {
   id: string;
   name: string;
   phone: string;
-  image?: string; 
+  image?: string;
 }
 
-const ManageClient = () => {
+const ManageClient = ({ navigation }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -46,7 +46,11 @@ const ManageClient = () => {
         data={clients}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View className="mx-4 my-1 rounded-3xl bg-[#1D1E24]">
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('ClientProfile');
+            }}
+            className="mx-4 my-1 rounded-3xl bg-[#1D1E24]">
             <View className="flex-row items-center px-4 py-6">
               <Image
                 source={{
@@ -56,14 +60,13 @@ const ManageClient = () => {
               />
               <View className="flex-1">
                 <View>
-                    <Text className="text-lg font-semibold text-white">{item.name}</Text>
-                    <Text className="mt-1 text-sm text-gray-400">ID: {item.id}</Text>
-
+                  <Text className="text-lg font-semibold text-white">{item.name}</Text>
+                  <Text className="mt-1 text-sm text-gray-400">ID: {item.id}</Text>
                 </View>
                 <Text className="mt-1 text-sm text-gray-400">📞 {item.phone}</Text>
               </View>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
         contentContainerStyle={{ paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
