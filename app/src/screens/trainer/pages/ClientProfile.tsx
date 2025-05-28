@@ -1,16 +1,24 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput } from 'react-native';
-import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import textStyle from '~/components/textStyle';
-import ProgressChart from '~/components/weightProgressChart';
-import Colors from '~/constants/colors';
-import AttendanceCalendar from '~/components/AttendanceCalendar';
+import { useContext, useEffect, useState } from 'react';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import tw from 'twrnc';
-import { useState, useContext, useEffect } from 'react';
-import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
+import AttendanceCalendar from '~/components/AttendanceCalendar';
+import textStyle from '~/components/textStyle';
+import Colors from '~/constants/colors';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
+import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
 
 const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) => {
   const hasPlan = Boolean(plan?.workoutPlanName || plan?.dietPlanName);
@@ -55,7 +63,7 @@ const PlanCard = ({ title, plan, onOptionsPress, navigation, clientId }: any) =>
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId } = route.params;
-  const { clients, workoutPlans, dietPlans,fetchData } = useContext(TrainerContext);
+  const { clients, workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
 
   const clientData = clients.find((client) => client.id === clientId);
 
@@ -63,7 +71,7 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
-  const [caloriGoal , setCaloriGoal] = useState();
+  const [caloriGoal, setCaloriGoal] = useState();
   // Set workoutPlan and dietPlan based on clientData
   useEffect(() => {
     if (clientData?.workoutPlanId) {
@@ -75,9 +83,7 @@ const ClientProfile = ({ navigation, route }: any) => {
       setWorkoutPlan({});
     }
     if (clientData?.dietPlanId) {
-      const foundDietPlan = dietPlans.find(
-        (plan) => plan.dietPlanId === clientData.dietPlanId
-      );
+      const foundDietPlan = dietPlans.find((plan) => plan.dietPlanId === clientData.dietPlanId);
       setDietPlan(foundDietPlan || {});
     } else {
       setDietPlan({});
@@ -99,14 +105,14 @@ const ClientProfile = ({ navigation, route }: any) => {
         .then((res) => {
           setShowSheet(false); // Close sheet first
           setTimeout(() => {
-            Alert.alert("Plan Unassigned",res.message);
+            Alert.alert('Plan Unassigned', res.message);
             fetchData();
           }, 300); // Delay to ensure sheet closes before alert
         })
         .catch((err) => {
           setShowSheet(false);
           setTimeout(() => {
-            Alert.alert("Error", err.message);
+            Alert.alert('Error', err.message);
           }, 300);
         });
     }
@@ -122,10 +128,10 @@ const ClientProfile = ({ navigation, route }: any) => {
 
     if (action === 'edit') {
       const planToEdit = isWorkout ? workoutPlan : dietPlan;
-      navigation.navigate(
-        isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan',
-        { plan: planToEdit, edit: true }
-      );
+      navigation.navigate(isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan', {
+        plan: planToEdit,
+        edit: true,
+      });
       setShowSheet(false);
     }
   };
@@ -157,7 +163,7 @@ const ClientProfile = ({ navigation, route }: any) => {
 
         <View style={tw`flex-1 p-4 pb-2`}>
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View className={`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
+          <View className={`mt-2 gap-2 rounded-4xl bg-gray-90 p-4`}>
             {[
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
@@ -165,19 +171,27 @@ const ClientProfile = ({ navigation, route }: any) => {
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
               <View key={index} style={tw` mb pb-1 gap-5`}>
-                <View className='flex-1 flex-row'>
-                <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
-                <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
+                <View className="flex-1 flex-row">
+                  <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
+                  <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
                 </View>
-                {label !== 'Height'  && <View className='w-full h-px bg-gray-400'/> }
+                {label !== 'Height' && <View className="h-px w-full bg-gray-400" />}
               </View>
             ))}
           </View>
 
-          <View className='fleax-1 bg-gray-90 flex-row p-4 gap-4 mt-4 rounded-xl'>
-            <TextInput className='flex-1 p-4 bg-black rounded-xl mt-2' placeholder='Calori Goal' value={caloriGoal} placeholderTextColor={Colors.whiteShade} onChangeText={(text) => setCaloriGoal(text)} />
-            <TouchableOpacity className='p-4 bg-red-500 rounded-xl mt-2' onPress={() => console.log(caloriGoal)}>
-              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calori Goal</Text>
+          <View className="fleax-1 mt-4 flex-row gap-4 rounded-xl bg-gray-90 p-4">
+            <TextInput
+              className="mt-2 flex-1 rounded-xl bg-black p-4"
+              placeholder="Calori Goal"
+              value={caloriGoal}
+              placeholderTextColor={Colors.whiteShade}
+              onChangeText={(text) => setCaloriGoal(text)}
+            />
+            <TouchableOpacity
+              className="mt-2 rounded-xl bg-red-500 p-4"
+              onPress={() => console.log(caloriGoal)}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set calorie Goal</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity
@@ -196,9 +210,9 @@ const ClientProfile = ({ navigation, route }: any) => {
               clientId={clientId}
             />
           </TouchableOpacity>
-        
+
           <TouchableOpacity
-            onPress={() =>{
+            onPress={() => {
               navigation.navigate('Assign Plan', {
                 plan: dietPlan,
                 planType: 'diet',
@@ -214,17 +228,14 @@ const ClientProfile = ({ navigation, route }: any) => {
               clientId={clientId}
             />
           </TouchableOpacity>
-          
+
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
-          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
-            <ProgressChart />
-          </View>
+          <WeightLossTracker clientId={clientId} />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
             <AttendanceCalendar />
           </View>
-          
         </View>
       </ScrollView>
 
