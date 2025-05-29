@@ -8,6 +8,7 @@ import DietPlan from '~/screens/client/pages/DietPlan';
 import HydrationTracker from '~/screens/client/pages/HydrationTracker';
 import WorkoutFlow from '~/screens/client/pages/WorkoutFlow';
 import WorkoutPlan from '~/screens/client/pages/WorkoutPlan';
+import OnboardingNavigation from './OnboardingNavigation';
 
 const Stack = createStackNavigator();
 
@@ -27,6 +28,7 @@ const ClientStack = () => {
       <Stack.Screen name="ClientProgress" component={ClientProgress} />
       <Stack.Screen name="ClientAchievements" component={ClientAchievements} />
       <Stack.Screen name="HydrationTracker" component={HydrationTracker} />
+      <Stack.Screen name="ClientOnboarding" component={OnboardingNavigation} />
     </Stack.Navigator>
   );
 };
