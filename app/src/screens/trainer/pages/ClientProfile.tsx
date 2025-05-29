@@ -97,8 +97,13 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [workoutPlan, setWorkoutPlan] = useState<any>({});
   const [dietPlan, setDietPlan] = useState<any>({});
   const [sheetPlanType, setSheetPlanType] = useState<string | null>(null);
-  const [caloriGoal , setCaloriGoal] = useState();
-  // Set workoutPlan and dietPlan based on clientData
+  const [caloriGoal, setCaloriGoal] = useState<string>(
+    clientData?.dailyCalories ? String(clientData?.dailyCalories) : ''
+  );
+
+  const initialSelectedDate = route.params?.selectedDate || dayjs().format('YYYY-MM-DD');
+  const [selectedDate, setSelectedDate] = useState(initialSelectedDate);
+
   useEffect(() => {
     if (clientData?.workoutPlanId) {
       const foundWorkoutPlan = workoutPlans.find(
@@ -209,16 +214,16 @@ const ClientProfile = ({ navigation, route }: any) => {
           end={{ x: 0.5, y: 1 }}
           style={tw`px-4 pt-12 pb-4`}>
           <View style={tw`flex-row justify-between items-center`}>
-            <TouchableOpacity onPress={() => navigation.goBack()} className='h-10 w-10 items-center justify-center rounded-lg bg-[#0000004D]'>
-              <Ionicons name="chevron-back" size={24} color={Colors.whiteShade} />
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
             {/* <TouchableOpacity>
               <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
-            </TouchableOpacity> */}
+            </TouchableOpacity>  vertical three dots*/} 
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
             <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
-            <Text style={textStyle(24, '800', Colors.whiteShade)}>{clientData?.name}</Text>
+            <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             <Text style={textStyle(12, '400', Colors.whiteShade)}>
               Trainer {clientData?.trainer}
             </Text>
@@ -227,27 +232,48 @@ const ClientProfile = ({ navigation, route }: any) => {
 
         <View style={tw`flex-1 p-4 pb-2`}>
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View className={`bg-gray-90/70 rounded-4xl p-4 mt-2 gap-2`}>
+          <View className={`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
             {[
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw`pb-1 gap-5`}>
-                <View className='flex-1 flex-row gap-3'>
-                <Text className='text-2xl font-semibold text-white'>{label}:</Text>
-                <Text className='text-lg font-bold text-white/70 mt-1'>{value}</Text>
+              <View key={index} style={tw` mb pb-1 gap-5`}>
+                <View className='flex-1 flex-row'>
+                <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
+                <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
                 </View>
-                {label !== 'Height'  && <View className='w-full h-px bg-gray-400/70'/> }
+                {label !== 'Height'  && <View className='w-full h-px bg-gray-400'/> }
               </View>
             ))}
           </View>
 
           <View className='fleax-1 bg-gray-90 flex-row p-4 gap-4 mt-4 rounded-xl'>
-            <TextInput className='flex-1 p-4 bg-black rounded-xl mt-2' placeholder='Calori Goal' value={caloriGoal} placeholderTextColor={Colors.whiteShade} onChangeText={(text) => setCaloriGoal(text)} />
-            <TouchableOpacity className='p-4 bg-red-500 rounded-xl mt-2' onPress={() => console.log(caloriGoal)}>
-              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calori Goal</Text>
+            <TextInput
+              className='flex-1 p-4 bg-black rounded-xl mt-2 color-white'
+              placeholder='Calorie Goal'
+              value={caloriGoal}
+              placeholderTextColor={Colors.whiteShade}
+              keyboardType="numeric"
+              onChangeText={text => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
+            />
+            <TouchableOpacity
+              className='p-4 bg-red-500 rounded-xl mt-2'
+              onPress={async () => {
+                if (!caloriGoal) {
+                  Alert.alert('Error', 'Please enter a calorie goal');
+                  return;
+                }
+                try {
+                  await handleSetCalorieGoal(clientId, Number(caloriGoal));
+                  Alert.alert('Success', 'Calorie goal updated!');
+                  fetchData();
+                } catch (err: any) {
+                  Alert.alert('Error', err.message || 'Failed to update calorie goal');
+                }
+              }}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calorie Goal</Text>
             </TouchableOpacity>
           </View>
           <TouchableOpacity
