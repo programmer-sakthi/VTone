@@ -7,10 +7,14 @@ interface Client {
   id: string;
   name: string;
   phone: string;
-  image?: string;
+  gender: string;
+  weight: number;
+  height: number;
+  profilePicture?: string;
+  trainerName?: string;
 }
 
-const ManageClient = ({ navigation }) => {
+const ManageClient = ({ navigation }: any) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,13 +52,15 @@ const ManageClient = ({ navigation }) => {
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => {
-              navigation.navigate('ClientProfile');
+              navigation.navigate('ClientProfile', {
+                clientId: item.id,
+                clientData: item,});
             }}
             className="mx-4 my-1 rounded-3xl bg-[#1D1E24]">
             <View className="flex-row items-center px-4 py-6">
               <Image
                 source={{
-                  uri: item.image || 'https://picsum.photos/200',
+                  uri: item?.profilePicture,
                 }}
                 className="mr-3 h-16 w-16 rounded-xl"
               />
