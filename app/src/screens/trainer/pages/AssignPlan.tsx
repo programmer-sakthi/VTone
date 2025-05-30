@@ -25,22 +25,39 @@ const AssignPlan = ({ navigation, route }: any) => {
     setAssigning(true);
     try {
       if (planType === 'workout') {
-        await assignWorkoutPlanToClient(
+        const result = await assignWorkoutPlanToClient(
           clientId,
           dayjs(selectedDate).format('YYYY-MM-DD'),
           selectedPlan.workoutPlanId,
         );
+        if (result.success) {
+          Alert.alert('Success', 'Workout plan assigned successfully!', [
+            {
+              text: 'OK',
+              onPress: () => {
+                fetchData();
+                navigation.goBack();
+              }
+            }
+          ]);
+        }
       } else {
         const userRef = doc(db, 'Clients', clientId);
         await updateDoc(userRef, { dietPlanId: selectedPlan.dietPlanId });
-        return;
+        Alert.alert('Success', 'Diet plan assigned successfully!', [
+          {
+            text: 'OK',
+            onPress: () => {
+              fetchData();
+              navigation.goBack();
+            }
+          }
+        ]);
       }
-      navigation.goBack();
     } catch (error: any) {
       console.error('Error assigning plan:', error);
       Alert.alert('Error', error.message || 'Failed to assign plan');
     } finally {
-      fetchData();
       setAssigning(false);
     }
   };

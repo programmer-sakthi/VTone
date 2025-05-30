@@ -20,22 +20,41 @@ interface RouteParams {
   plan: any;
   clientId: string;
   selectedDate: string;
+  existingExercises?: {
+    workoutName: string;
+    sets: {
+      reps: string;
+      weight: string;
+    }[];
+  }[];
 }
 
 const EditPlan = ({ navigation, route }: { navigation: any; route: { params: RouteParams } }) => {
-  const { plan, clientId, selectedDate } = route.params;
+  const { plan, clientId, selectedDate, existingExercises = [] } = route.params;
   const { workoutData, fetchData } = useContext(TrainerContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
-  const [exerciseSets, setExerciseSets] = useState<{ [key: string]: ExerciseSet[] }>({});
+  const [exerciseSets, setExerciseSets] = useState<{ [key: string]: ExerciseSet[] }>(() => {
+    // Initialize with existing exercises if available
+    const initialSets: { [key: string]: ExerciseSet[] } = {};
+    existingExercises.forEach((exercise) => {
+      initialSets[exercise.workoutName] = exercise.sets;
+    });
+    return initialSets;
+  });
   const [currentSets, setCurrentSets] = useState<ExerciseSet[]>([{ reps: '', weight: '' }]);
   const [workoutDetails, setWorkoutDetails] = useState<{
     workoutPicture: string;
     targetMuscles: string[];
   }>({ workoutPicture: '', targetMuscles: [] });
   const [searchQuery, setSearchQuery] = useState('');
-  const [emergencyExercises, setEmergencyExercises] = useState<string[]>([]);
+  const [emergencyExercises, setEmergencyExercises] = useState<string[]>(() => {
+    // Initialize with existing emergency exercises
+    return existingExercises
+      .filter((ex) => !plan.exercises.some((planEx: any) => planEx.workoutName === ex.workoutName))
+      .map((ex) => ex.workoutName);
+  });
 
   useEffect(() => {
     // Validate required data when component mounts
@@ -51,7 +70,12 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
         ]
       );
     }
-    console.log('Context values:', { clientId, selectedDate, planId: plan?.workoutPlanId });
+    console.log('Context values:', { 
+      clientId, 
+      selectedDate, 
+      planId: plan?.workoutPlanId,
+      existingExercisesCount: existingExercises?.length 
+    });
   }, [clientId, selectedDate]);
 
   // Filter exercises that aren't in the plan
@@ -107,6 +131,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
   const handleOpenModal = (exercise: any) => {
     setSelectedExercise(exercise.workoutName);
+    // Use existing sets if available, otherwise initialize with empty set
     setCurrentSets(exerciseSets[exercise.workoutName] || [{ reps: '', weight: '' }]);
     const workout = workoutData.find(w => w.workoutName === exercise.workoutName);
     if (workout) {

@@ -36,9 +36,20 @@ interface WeightProgressEntry {
   weight: number;
 }
 
+interface ExerciseSet {
+  reps: string;
+  weight: string;
+}
+
+interface Exercise {
+  workoutName: string;
+  sets: ExerciseSet[];
+}
+
 interface WorkoutPlanIdEntry {
   date: string;
   workoutPlanId: string;
+  exercises?: Exercise[];
 }
 
 interface Client {

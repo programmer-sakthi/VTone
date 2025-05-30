@@ -224,9 +224,6 @@ const ClientProfile = ({ navigation, route }: any) => {
           <View style={tw`items-center mt-4 gap-2`}>
             <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
             <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
-            <Text style={textStyle(12, '400', Colors.whiteShade)}>
-              Trainer {clientData?.trainer}
-            </Text>
           </View>
         </LinearGradient>
 
