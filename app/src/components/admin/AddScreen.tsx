@@ -3,6 +3,9 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import InputField from '~/components/InputField';
 
+const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
+type PlanType = typeof PLAN_TYPES[number];
+
 interface AddScreenProps {
   type: 'trainer' | 'client';
   onSubmit: (data: {
@@ -12,6 +15,10 @@ interface AddScreenProps {
     email: string;
     phone: string;
     joiningDate?: string;
+    feeDetails?: {
+      plan: PlanType;
+      lastFeeDate: string;
+    };
   }) => Promise<void>;
 }
 
@@ -21,9 +28,9 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-
   const [joiningDate, setJoiningDate] = useState<Date>(new Date());
-
+  const [selectedPlan, setSelectedPlan] = useState<PlanType>('monthly');
+  const [lastFeeDate, setLastFeeDate] = useState<Date>(new Date());
 
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
 
@@ -32,6 +39,7 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
 
   const handleConfirm = (date: Date) => {
     setJoiningDate(date);
+    setLastFeeDate(date);
     hideDatePicker();
   };
 
@@ -63,7 +71,13 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
         password,
         email,
         phone,
-        ...(type === 'client' && { joiningDate: joiningDate.toISOString().split('T')[0] }),
+        ...(type === 'client' && {
+          joiningDate: joiningDate.toISOString().split('T')[0],
+          feeDetails: {
+            plan: selectedPlan,
+            lastFeeDate: lastFeeDate.toISOString(),
+          },
+        }),
       };
 
       await onSubmit(data);
@@ -109,24 +123,51 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
           onChangeText={setPassword}
         />
 
-        {/* Client Only: Joining Date Picker */}
+        {/* Client Only: Joining Date and Fee Details */}
         {type === 'client' && (
-          <View className="my-4 w-[90%]">
-            <Text className="mb-2 text-white">Select Joining Date</Text>
-            <Pressable
-              onPress={showDatePicker}
-              className="w-full rounded-lg border border-white p-3">
-              <Text className="text-white">{joiningDate.toDateString()}</Text>
-            </Pressable>
+          <>
+            <View className="my-4 w-[90%]">
+              <Text className="mb-2 text-white">Select Joining Date</Text>
+              <Pressable
+                onPress={showDatePicker}
+                className="w-full rounded-lg border border-white p-3">
+                <Text className="text-white">{joiningDate.toDateString()}</Text>
+              </Pressable>
 
-            <DateTimePickerModal
-              isVisible={isDatePickerVisible}
-              mode="date"
-              date={joiningDate}
-              onConfirm={handleConfirm}
-              onCancel={hideDatePicker}
-            />
-          </View>
+              <DateTimePickerModal
+                isVisible={isDatePickerVisible}
+                mode="date"
+                date={joiningDate}
+                onConfirm={handleConfirm}
+                onCancel={hideDatePicker}
+              />
+            </View>
+
+            {/* Fee Plan Selection */}
+            <View className="my-4 w-[90%]">
+              <Text className="mb-2 text-white">Select Fee Plan</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {PLAN_TYPES.map((plan) => (
+                  <Pressable
+                    key={plan}
+                    onPress={() => setSelectedPlan(plan)}
+                    className={`rounded-full px-6 py-3 ${
+                      selectedPlan === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
+                    }`}>
+                    <Text className="text-white capitalize">{plan}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            {/* Last Fee Date - Now showing joining date */}
+            <View className="my-4 w-[90%]">
+              <Text className="mb-2 text-white">Last Fee Payment Date (Same as Joining Date)</Text>
+              <View className="w-full rounded-lg border border-gray-700 p-3">
+                <Text className="text-gray-400">{lastFeeDate.toDateString()}</Text>
+              </View>
+            </View>
+          </>
         )}
 
         <View className="mt-10 w-[90%]">

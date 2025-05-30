@@ -8,7 +8,11 @@ interface UserData {
   password: string;
   email: string;
   phone: string;
-  joiningDate?: string
+  joiningDate?: string;
+  feeDetails: {
+    plan: "monthly" | "quarterly" | "half-yearly" | "yearly";
+    lastFeeDate: string // ISO date string
+  };
 }
 
 const handleAddClient = async (clientData: UserData): Promise<void> => {
