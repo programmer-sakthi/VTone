@@ -88,8 +88,8 @@ interface WorkoutPlan {
   trainerId: string;
   exercises: {
     workoutName: string;
-    sets: { reps: string; weight: string }[];
   }[];
+  lastEditor: string;
 }
 
 // Define the DietPlan interface

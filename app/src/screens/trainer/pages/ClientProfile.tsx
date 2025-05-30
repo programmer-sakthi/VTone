@@ -328,16 +328,6 @@ const ClientProfile = ({ navigation, route }: any) => {
       </ScrollView>
 
       <CustomBottomSheet isVisible={showSheet} onClose={() => setShowSheet(false)}>
-        <TouchableOpacity
-          style={tw`p-4 border-b border-gray-500`}
-          onPress={() => onSheetAction('edit')}>
-          <Text style={tw`text-white text-lg`}>Edit Plan</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={tw`p-4 border-b border-gray-500`}
-          onPress={() => onSheetAction('assign')}>
-          <Text style={tw`text-white text-lg`}>Assign Other Plan</Text>
-        </TouchableOpacity>
         <TouchableOpacity style={tw`p-4`} onPress={() => onSheetAction('remove')}>
           <Text style={tw`text-white text-lg`}>Remove Plan</Text>
         </TouchableOpacity>

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Alert } from 'react-native';
 
 // Update with your actual backend server IP and port
-const BACKEND_URL = 'http://192.168.66.60:5000';  // Using the IP from your error that's accessible
+const BACKEND_URL = process.env.BACKEND_URL;  // Using the IP from your error that's accessible
 const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadWorkoutPlanPicture`;
 
 export const addWorkoutPlan = async (workoutPlanData: {
