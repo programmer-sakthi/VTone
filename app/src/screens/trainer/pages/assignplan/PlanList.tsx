@@ -1,12 +1,25 @@
 import { View, Text, TextInput, ScrollView, Pressable, Image } from 'react-native';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack'; 
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { useNavigation } from '@react-navigation/native';
+import { WorkoutPlanContext } from '~/navigation/trainer/ClientWorkoutPlanTabNavigation';
 
-const PlanList = ({ navigation }: any) => {
+type NavigationType = {
+  navigate: (screen: string, params: any) => void;
+};
+
+const PlanList = () => {
   const { workoutPlans } = useContext(TrainerContext);
-  const [searchQuery, setSearchQuery] = useState<string>(''); // State for search query
+  const { clientId, selectedDate } = useContext(WorkoutPlanContext);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const navigation = useNavigation<NavigationType>();
+
+  useEffect(() => {
+    console.log('clientId from context:', clientId);
+    console.log('selectedDate from context:', selectedDate);
+  }, [clientId, selectedDate]);
 
   // Filter workout plans based on search query
   const filteredWorkoutPlans = workoutPlans.filter((plan) =>
@@ -34,7 +47,11 @@ const PlanList = ({ navigation }: any) => {
           filteredWorkoutPlans.map((plan) => (
             <View key={plan.workoutPlanId} className="relative mt-6 px-6 overflow-hidden rounded-3xl bg-gray-90/70">
               <Pressable
-                onPress={() => navigation.navigate('Edit Plan', { plan : plan })}
+                onPress={() => navigation.navigate('Edit Plan', {
+                  plan: plan,
+                  clientId: clientId,
+                  selectedDate: selectedDate
+                })}
               >
                 <Image
                   source={{ uri: plan.workoutPlanPicture }}
