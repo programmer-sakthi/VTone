@@ -34,7 +34,7 @@ const PlanList = ({ navigation }: any) => {
           filteredWorkoutPlans.map((plan) => (
             <View key={plan.workoutPlanId} className="relative mt-6 px-6 overflow-hidden rounded-3xl bg-gray-90/70">
               <Pressable
-                onPress={() => navigation.navigate('Workout Details', { plan : plan })}
+                onPress={() => navigation.navigate('Edit Plan', { plan : plan })}
               >
                 <Image
                   source={{ uri: plan.workoutPlanPicture }}
