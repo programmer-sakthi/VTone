@@ -9,6 +9,7 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '~/context/AuthContext';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
+import StartupScreen from '~/components/StartUpScreen';
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -51,9 +52,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
   if (loading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#FD5555" />
-      </SafeAreaView>
+      <StartupScreen />
     );
   }
 

@@ -223,16 +223,13 @@ const ClientProfile = ({ navigation, route }: any) => {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
-            <TouchableOpacity>
+            {/* <TouchableOpacity>
               <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
-            </TouchableOpacity>
+            </TouchableOpacity>  vertical three dots*/} 
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
             <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
             <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
-            <Text style={textStyle(12, '400', Colors.whiteShade)}>
-              Trainer {clientData?.trainer}
-            </Text>
           </View>
         </LinearGradient>
 
@@ -331,16 +328,6 @@ const ClientProfile = ({ navigation, route }: any) => {
       </ScrollView>
 
       <CustomBottomSheet isVisible={showSheet} onClose={() => setShowSheet(false)}>
-        <TouchableOpacity
-          style={tw`p-4 border-b border-gray-500`}
-          onPress={() => onSheetAction('edit')}>
-          <Text style={tw`text-white text-lg`}>Edit Plan</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={tw`p-4 border-b border-gray-500`}
-          onPress={() => onSheetAction('assign')}>
-          <Text style={tw`text-white text-lg`}>Assign Other Plan</Text>
-        </TouchableOpacity>
         <TouchableOpacity style={tw`p-4`} onPress={() => onSheetAction('remove')}>
           <Text style={tw`text-white text-lg`}>Remove Plan</Text>
         </TouchableOpacity>

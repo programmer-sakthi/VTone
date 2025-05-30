@@ -24,6 +24,11 @@ import AssignPlan from '~/screens/trainer/pages/AssignPlan';
 import ExerciseDetails from '~/screens/trainer/pages/ExerciseDetails'; 
 import WorkoutPlans from '~/screens/trainer/pages/WorkoutPlans';
 import ExercisesTabNavigation from './ExercisesTabNavigation';
+import StartupScreen from '~/components/StartUpScreen';
+import ClientWorkoutTabNavigation from './ClientWorkoutPlanTabNavigation';
+import AddNewExercises from '~/screens/trainer/pages/assignplan/AddNewExercise';
+import EditPlan from '~/screens/trainer/pages/assignplan/EditPlan';
+import CreatePlan from '~/screens/trainer/pages/assignplan/CreatePlan';
 
 // Define the Client interface
 interface WeightProgressEntry {
@@ -31,9 +36,20 @@ interface WeightProgressEntry {
   weight: number;
 }
 
+interface ExerciseSet {
+  reps: string;
+  weight: string;
+}
+
+interface Exercise {
+  workoutName: string;
+  sets: ExerciseSet[];
+}
+
 interface WorkoutPlanIdEntry {
   date: string;
   workoutPlanId: string;
+  exercises?: Exercise[];
 }
 
 interface Client {
@@ -83,8 +99,8 @@ interface WorkoutPlan {
   trainerId: string;
   exercises: {
     workoutName: string;
-    sets: { reps: string; weight: string }[];
   }[];
+  lastEditor: string;
 }
 
 // Define the DietPlan interface
@@ -96,6 +112,34 @@ interface DietPlan {
   trainerId: string;
   lastEditor: string;
 }
+
+// Define the navigation param list type
+type TrainerStackParamList = {
+  TrainerHome: undefined;
+  'WorkoutPlan': undefined;
+  'Diet Plan': undefined;
+  EditPlanScreen: undefined;
+  Exercise: { exerciseData: any };
+  'Add Exercise': { exerciseData: any };
+  CreateWorkout: undefined;
+  'Workout Details': { plan: any };
+  'Edit Workout Plan': { plan: any };
+  'Edit Workout': { plan: any };
+  'All Exercise': undefined;
+  ExerciseDetails: undefined;
+  'Edit Plan': {
+    plan: any;
+    clientId: string;
+    selectedDate: string;
+  };
+  'DietPlan Details': { plan: any };
+  'Edit Diet Plan': { plan: any };
+  'Assign Plan': { plan: any };
+  'My Profile': { trainerId: string | null };
+  ClientProfile: { trainerId: string | null };
+  'Workout Plan': { clientId: string | null };
+  'Client Workout Plan': { clientId: string | null };
+};
 
 export const TrainerContext = createContext<{
   clients: Client[];
@@ -123,7 +167,7 @@ export const TrainerContext = createContext<{
   fetchData: async () => {},
 });
 
-const Stack = createStackNavigator();
+const Stack = createStackNavigator<TrainerStackParamList>();
 
 const TrainerStack = () => {
   const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
@@ -187,9 +231,7 @@ const TrainerStack = () => {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#111214' }}>
-        <ActivityIndicator size="large" color="#FD5555" />
-      </View>
+      <StartupScreen />
     );
   }
 
@@ -218,13 +260,22 @@ const TrainerStack = () => {
         <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
         <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
+        <Stack.Screen name="Add Exercise" component={AddNewExercises} initialParams={{ exerciseData: null }} />
         <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
         {/* <Stack.Screen name="Notification" component={NotificationScreen} /> */}
         <Stack.Screen name="Workout Details" component={WorkoutDetails} initialParams={{plan : null}} />
         <Stack.Screen name="Edit Workout Plan" component={AddWorkoutPlan} initialParams={{ plan: null }} />
+        <Stack.Screen name="Edit Workout" component={CreatePlan} initialParams={{ plan: null }} />
         <Stack.Screen name="All Exercise" component={ExercisesTabNavigation} />
         <Stack.Screen name="ExerciseDetails" component={ExerciseDetails} />
-        
+        <Stack.Screen
+          name="Edit Plan"
+          component={EditPlan}
+          options={{
+            title: 'Edit Workout Plan',
+            headerShown: true
+          }}
+        />
         <Stack.Screen
           name="DietPlan Details"
           component={DietPlanDetails}
@@ -237,10 +288,9 @@ const TrainerStack = () => {
         />
         <Stack.Screen name="Assign Plan" component={AssignPlan} initialParams={{ plan: null }} />
         <Stack.Screen
-          name="TrainerProfileEdit"
+          name="My Profile"
           component={TrainerProfileEdit}
           initialParams={{ trainerId: null }}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="ClientProfile"
@@ -248,7 +298,8 @@ const TrainerStack = () => {
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />
-        <Stack.Screen name='Workout Plan' component={WorkoutPlans} initialParams={{clienId:null}}/>
+        <Stack.Screen name='Workout Plan' component={WorkoutPlans} initialParams={{clientId: null}}/>
+        <Stack.Screen name='Client Workout Plan' component={ClientWorkoutTabNavigation} initialParams={{clientId: null}}/>
       </Stack.Navigator>
     </TrainerContext.Provider>
   );

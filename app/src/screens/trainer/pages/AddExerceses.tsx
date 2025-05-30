@@ -1,20 +1,17 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import ExerciseCard from '../components/ExerciseCard';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack'; // Import TrainerContext
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 type Exercise = {
   workoutName: string;
-  sets: { weight: string; reps: string }[];
 };
 
-
 const AddExercises = ({ navigation, route }: any) => {
-  const {exercises , setExercises } = route.params;
-  const { workoutData } = useContext(TrainerContext); // Fetch workoutData from TrainerContext
+  const { exercises, setExercises } = route.params;
+  const { workoutData } = useContext(TrainerContext);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]); // State for selected exercises
+  const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]);
 
   const filteredExercises = workoutData.filter((workout: { workoutName: string }) =>
     workout.workoutName.toLowerCase().includes(searchQuery.toLowerCase())
@@ -24,7 +21,7 @@ const AddExercises = ({ navigation, route }: any) => {
     if (selected) {
       setSelectedExercises((prev) => [
         ...prev,
-        { workoutName: exercise.workoutName, sets: [{ weight: '', reps: '' }] },
+        { workoutName: exercise.workoutName }
       ]);
     } else {
       setSelectedExercises((prev) =>
@@ -33,20 +30,13 @@ const AddExercises = ({ navigation, route }: any) => {
     }
   };
 
-  const handleExerciseChange = (updatedExercise: Exercise) => {
-    setSelectedExercises((prev) =>
-      prev.map((ex) =>
-        ex.workoutName === updatedExercise.workoutName ? updatedExercise : ex
-      )
-    );
-  };
-
   useEffect(() => {
     setSelectedExercises(exercises);
   }, []);
+
   const handleSaveExercises = () => {
-    setExercises(selectedExercises); // Pass selected exercises back to AddWorkoutPlan
-    navigation.goBack(); // Navigate back to AddWorkoutPlan
+    setExercises(selectedExercises);
+    navigation.goBack();
   };
 
   return (
@@ -67,15 +57,35 @@ const AddExercises = ({ navigation, route }: any) => {
       <ScrollView className="space-y-4 px-4">
         <Text className="text-xl font-semibold text-white">Added Exercises</Text>
         {selectedExercises.length > 0 ? (
-          selectedExercises.map((exercise) => (
-            <ExerciseCard
-              key={exercise.workoutName}
-              exercise={exercise}
-              selected
-              onToggleSelect={handleToggleSelect}
-              onChange={handleExerciseChange}
-            />
-          ))
+          selectedExercises.map((exercise) => {
+            const workoutDetails = workoutData.find(w => w.workoutName === exercise.workoutName);
+            return (
+              <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
+                <View className="flex-row gap-4">
+                  <Image 
+                    source={{ uri: workoutDetails?.workoutPicture }} 
+                    className="h-20 w-20 rounded-lg"
+                  />
+                  <View className="flex-1">
+                    <View className="flex-row justify-between items-center">
+                      <View className="flex-1">
+                        <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
+                        {workoutDetails?.targetMuscles && (
+                          <Text className="text-sm text-gray-400">{workoutDetails.targetMuscles.join(', ')}</Text>
+                        )}
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => handleToggleSelect(false, exercise)}
+                        className="bg-red-500 px-4 py-2 rounded-lg"
+                      >
+                        <Text className="text-white font-semibold">Remove</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            );
+          })
         ) : (
           <Text className="text-gray-500">No exercises added yet.</Text>
         )}
@@ -89,13 +99,28 @@ const AddExercises = ({ navigation, route }: any) => {
               )
           )
           .map((exercise) => (
-            <ExerciseCard
-              key={exercise.workoutName}
-              exercise={{ workoutName: exercise.workoutName, sets: [] }}
-              selected={false}
-              onToggleSelect={handleToggleSelect}
-              onChange={handleExerciseChange}
-            />
+            <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
+              <View className="flex-row gap-4">
+                <Image 
+                  source={{ uri: exercise.workoutPicture }} 
+                  className="h-20 w-20 rounded-lg"
+                />
+                <View className="flex-1">
+                  <View className="flex-row justify-between items-center">
+                    <View className="flex-1">
+                      <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
+                      <Text className="text-sm text-gray-400">{exercise.targetMuscles.join(', ')}</Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => handleToggleSelect(true, exercise)}
+                      className="bg-green-500 px-4 py-2 rounded-lg"
+                    >
+                      <Text className="text-white font-semibold">Add</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </View>
           ))}
 
         <TouchableOpacity

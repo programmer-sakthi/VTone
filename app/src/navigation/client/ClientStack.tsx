@@ -1,4 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStackNavigator } from '@react-navigation/stack';
+import { doc, getDoc } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { db } from '~/firebase/firebaseConfig';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
 import ClientAchievements from '~/screens/client/pages/ClientAchievements';
 import ClientHome from '~/screens/client/pages/ClientHome';
@@ -8,13 +12,42 @@ import DietPlan from '~/screens/client/pages/DietPlan';
 import HydrationTracker from '~/screens/client/pages/HydrationTracker';
 import WorkoutFlow from '~/screens/client/pages/WorkoutFlow';
 import WorkoutPlan from '~/screens/client/pages/WorkoutPlan';
+import OnboardingNavigation from './OnboardingNavigation';
 
 const Stack = createStackNavigator();
 
 const ClientStack = () => {
+  const [initialRoute, setInitialRoute] = useState<string | null>(null);
+
+  useEffect(() => {
+    const checkOnboardingStatus = async () => {
+      try {
+        const userId = await AsyncStorage.getItem('userId');
+        if (!userId) return;
+
+        const clientRef = doc(db, 'Clients', userId);
+        const clientDoc = await getDoc(clientRef);
+
+        if (clientDoc.exists()) {
+          const clientData = clientDoc.data();
+          setInitialRoute(clientData.isOnboardingDone ? 'ClientHome' : 'ClientOnboarding');
+        } else {
+          setInitialRoute('ClientOnboarding');
+        }
+      } catch (error) {
+        console.error('Error checking onboarding status:', error);
+        setInitialRoute('ClientOnboarding');
+      }
+    };
+
+    checkOnboardingStatus();
+  }, []);
+
+  if (!initialRoute) return null;
+
   return (
     <Stack.Navigator
-      initialRouteName="ClientHome"
+      initialRouteName={initialRoute}
       screenOptions={{
         headerShown: false,
       }}>
@@ -27,6 +60,7 @@ const ClientStack = () => {
       <Stack.Screen name="ClientProgress" component={ClientProgress} />
       <Stack.Screen name="ClientAchievements" component={ClientAchievements} />
       <Stack.Screen name="HydrationTracker" component={HydrationTracker} />
+      <Stack.Screen name="ClientOnboarding" component={OnboardingNavigation} />
     </Stack.Navigator>
   );
 };

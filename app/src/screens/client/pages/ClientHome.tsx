@@ -12,15 +12,12 @@ import {
   View,
 } from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
-import ClientProgress from '~/components/ClientProgress';
-import DumbbellToCircleLoader from '~/components/Loader';
-import ProgressChart from '~/components/weightProgressChart';
-import Colors from '~/constants/colors';
-import { AuthContext } from '~/context/AuthContext';
-import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
-
-import { UserContext } from '~/context/ClientContext';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
+import ClientProgress from '~/components/ClientProgress';
+import StartupScreen from '~/components/StartUpScreen';
+import { AuthContext } from '~/context/AuthContext';
+import { UserContext } from '~/context/ClientContext';
+import WeightLossTracker from '../components/WeightLossTracker';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -80,31 +77,36 @@ const Header = ({ navigation, clientData }: any) => {
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null); // Store client data in state
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setLoading(true);
         const clientId = await AsyncStorage.getItem('userId');
-        if (!clientId) {
-          console.error('No client ID found');
-          return;
-        }
         const data = await fetchClientDetails(clientId);
-        if (!data) {
-          console.error('No client data found');
-          return;
-        }
+        setUser(data);
         setClientData(data);
-      } catch (error) {
-        console.error('Error fetching client details:', error);
+
+        const today = getToday();
+        const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
+
+        if (todayEntry) {
+          const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+          setWorkoutPlan(fetchedPlan);
+        } else {
+          setWorkoutPlan(null);
+        }
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchData();
   }, []);
 
-  if (!clientData) {
-    return <DumbbellToCircleLoader />; // Show loading state while fetching data
+  if (loading) {
+    return <StartupScreen />;
   }
 
   return (
