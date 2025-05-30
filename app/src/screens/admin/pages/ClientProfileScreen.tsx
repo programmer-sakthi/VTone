@@ -1,16 +1,102 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput, Modal, Platform } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import textStyle from '~/components/textStyle';
 import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
+import { useState, useEffect } from 'react';
+import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
+
+const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
+
+interface FeeDetails {
+  plan: typeof PLAN_TYPES[number];
+  lastFeeDate: string;
+}
+
+interface ClientData {
+  id: string;
+  name: string;
+  phone: string;
+  gender: string;
+  weight: number;
+  height: number;
+  profilePicture?: string;
+  trainerName?: string;
+  feeDetails?: FeeDetails;
+}
 
 const ClientProfile = ({ navigation, route }: any) => {
-  
-  const { clientId, clientData } = route.params;
+  const { clientId, clientData: initialClientData, fetchClients } = route.params;
+  const [clientData, setClientData] = useState<ClientData>(initialClientData);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<typeof PLAN_TYPES[number]>(
+    clientData?.feeDetails?.plan || 'monthly'
+  );
+  const [selectedDate, setSelectedDate] = useState(
+    clientData?.feeDetails?.lastFeeDate ? new Date(clientData.feeDetails.lastFeeDate) : new Date()
+  );
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [updating, setUpdating] = useState(false);
+
+  // Function to refresh client data
+  const refreshClientData = async () => {
+    try {
+      const clientRef = doc(db, 'Clients', clientId);
+      const clientSnap = await getDoc(clientRef);
+      
+      if (clientSnap.exists()) {
+        const freshData = clientSnap.data() as ClientData;
+        setClientData(freshData);
+      }
+    } catch (error) {
+      console.error('Error refreshing client data:', error);
+    }
+  };
+
+  useEffect(() => {
+    refreshClientData();
+  }, []);
+
+  const handleUpdateFeeDetails = async () => {
+    if (updating) return;
+    setUpdating(true);
+
+    try {
+      const newFeeDetails = {
+        plan: selectedPlan,
+        lastFeeDate: selectedDate.toISOString(),
+      };
+
+      const clientRef = doc(db, 'Clients', clientId);
+      await updateDoc(clientRef, {
+        feeDetails: newFeeDetails,
+      });
+
+      // Refresh both local and parent screen data
+      await refreshClientData();
+      if (fetchClients) {
+        await fetchClients();
+      }
+
+      Alert.alert('Success', 'Fee details updated successfully!');
+      setModalVisible(false);
+    } catch (error) {
+      console.error('Error updating fee details:', error);
+      Alert.alert('Error', 'Failed to update fee details. Please try again.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const formatPlanName = (plan: string) => {
+    return plan.charAt(0).toUpperCase() + plan.slice(1);
+  };
 
   return (
     <View style={tw`flex-1 bg-black`}>
@@ -35,20 +121,47 @@ const ClientProfile = ({ navigation, route }: any) => {
         </LinearGradient>
 
         <View style={tw`flex-1 p-4 pb-2`}>
+          {/* Fee Details Section */}
+          <View style={tw`mb-4`}>
+            <View style={tw`flex-row justify-between items-center mb-2`}>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Fee Details</Text>
+              <TouchableOpacity onPress={() => setModalVisible(true)}>
+                <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
+              </TouchableOpacity>
+            </View>
+            <View style={tw`bg-gray-90 rounded-4xl p-4`}>
+              <View style={tw`flex-row justify-between items-center mb-2`}>
+                <Text style={textStyle(14, '500', Colors.whiteShade)}>Plan Type</Text>
+                <Text style={textStyle(14, '600', '#22C55E')}>
+                  {clientData?.feeDetails?.plan ? formatPlanName(clientData.feeDetails.plan) : 'Not Set'}
+                </Text>
+              </View>
+              <View style={tw`flex-row justify-between items-center`}>
+                <Text style={textStyle(14, '500', Colors.whiteShade)}>Last Payment</Text>
+                <Text style={textStyle(14, '500', Colors.whiteShade)}>
+                  {clientData?.feeDetails?.lastFeeDate 
+                    ? new Date(clientData.feeDetails.lastFeeDate).toLocaleDateString() 
+                    : 'Not Set'}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Personal Metrics Section */}
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View className={`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
+          <View style={tw`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
             {[
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw` mb pb-1 gap-5`}>
-                <View className='flex-1 flex-row'>
-                <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
-                <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
+              <View key={index} style={tw`mb pb-1 gap-5`}>
+                <View style={tw`flex-1 flex-row justify-between`}>
+                  <Text style={textStyle(14, '500', Colors.whiteShade)}>{label}:</Text>
+                  <Text style={textStyle(14, '600', Colors.whiteShade)}>{value}</Text>
                 </View>
-                {label !== 'Height'  && <View className='w-full h-px bg-gray-400'/> }
+                {index < 3 && <View style={tw`w-full h-px bg-gray-800`} />}
               </View>
             ))}
           </View>
@@ -60,11 +173,112 @@ const ClientProfile = ({ navigation, route }: any) => {
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
-            <AttendanceCalendar clientId={clientId}/>
+            <AttendanceCalendar clientId={clientId} />
           </View>
-          
         </View>
       </ScrollView>
+
+      {/* Fee Details Edit Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}>
+        <View style={tw`flex-1 justify-end`}>
+          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
+            <View style={tw`flex-row justify-between items-center mb-4`}>
+              <Text style={textStyle(18, '600', Colors.whiteShade)}>Update Fee Details</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={24} color={Colors.whiteShade} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={textStyle(14, '500', Colors.whiteShade)}>Select Plan</Text>
+            <View style={tw`flex-row flex-wrap gap-2 my-2`}>
+              {PLAN_TYPES.map((plan) => (
+                <TouchableOpacity
+                  key={plan}
+                  onPress={() => setSelectedPlan(plan)}
+                  style={tw`px-4 py-2 rounded-full ${
+                    selectedPlan === plan ? 'bg-red-500' : 'bg-gray-800'
+                  }`}>
+                  <Text
+                    style={textStyle(14, '500', selectedPlan === plan ? '#FFFFFF' : Colors.whiteShade)}>
+                    {plan.charAt(0).toUpperCase() + plan.slice(1)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={[textStyle(14, '500', Colors.whiteShade), tw`mt-4 mb-2`]}>Last Payment Date</Text>
+            <TouchableOpacity
+              onPress={() => setShowDatePicker(true)}
+              style={tw`bg-gray-800 p-4 rounded-xl mb-4`}>
+              <Text style={textStyle(14, '500', Colors.whiteShade)}>
+                {selectedDate.toLocaleDateString()}
+              </Text>
+            </TouchableOpacity>
+
+            {showDatePicker && Platform.OS === 'android' && (
+              <DateTimePicker
+                value={selectedDate}
+                mode="date"
+                display="default"
+                onChange={(event, date) => {
+                  setShowDatePicker(false);
+                  if (date) {
+                    setSelectedDate(date);
+                  }
+                }}
+              />
+            )}
+
+            {Platform.OS === 'ios' && (
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={showDatePicker}
+                onRequestClose={() => setShowDatePicker(false)}>
+                <View style={tw`flex-1 justify-end bg-black/50`}>
+                  <View style={tw`bg-[#1D1E24] p-4`}>
+                    <View style={tw`flex-row justify-between items-center mb-4`}>
+                      <TouchableOpacity onPress={() => setShowDatePicker(false)}>
+                        <Text style={textStyle(16, '600', Colors.whiteShade)}>Cancel</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setShowDatePicker(false);
+                        }}>
+                        <Text style={textStyle(16, '600', Colors.whiteShade)}>Done</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <DateTimePicker
+                      value={selectedDate}
+                      mode="date"
+                      display="spinner"
+                      onChange={(event, date) => {
+                        if (date) {
+                          setSelectedDate(date);
+                        }
+                      }}
+                      style={tw`h-48`}
+                    />
+                  </View>
+                </View>
+              </Modal>
+            )}
+
+            <TouchableOpacity
+              onPress={handleUpdateFeeDetails}
+              disabled={updating}
+              style={tw`bg-red-500 p-4 rounded-xl mt-4`}>
+              <Text style={tw`text-white text-center font-semibold`}>
+                {updating ? 'Updating...' : 'Update Fee Details'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
