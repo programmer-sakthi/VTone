@@ -418,3 +418,50 @@ export const deleteExercisePicture = async (req, res) => {
     });
   }
 };
+
+// Delete Profile Picture
+export const deleteProfilePicture = async (req, res) => {
+  try {
+    console.log('Delete profile picture request body:', req.body);
+    const { userId } = req.body;
+    
+    if (!userId) {
+      console.error('No userId provided');
+      return res.status(400).json({ 
+        success: false, 
+        message: "userId is required",
+        result: 'error'
+      });
+    }
+
+    console.log('Attempting to delete profile picture for userId:', userId);
+    const result = await cloudinary.uploader.destroy(
+      `vtone/profilePictures/${userId}`,
+      { resource_type: "image" }
+    );
+    console.log('Cloudinary delete result:', result);
+
+    if (result.result === "ok" || result.result === "not found") {
+      return res.status(200).json({
+        success: true,
+        message: "Profile picture deletion processed",
+        result: result.result,
+      });
+    } else {
+      console.error('Failed to delete image:', result);
+      return res.status(500).json({ 
+        success: false, 
+        message: "Failed to delete profile picture", 
+        result: result 
+      });
+    }
+  } catch (error) {
+    console.error("Delete Profile Picture Error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Cloudinary delete failed",
+      error: error.message,
+      result: 'error'
+    });
+  }
+};

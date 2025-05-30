@@ -7,7 +7,33 @@ import ManageClient from '~/components/admin/ManageClient';
 
 const Tab = createMaterialTopTabNavigator();
 const ManageScreen = () => <Text>Manage Trainer</Text>;
-const AddUserScreen = () => <AddScreen type='client' onSubmit={handleAddClient} />;
+
+// Wrapper function to ensure data matches UserData interface
+const handleAddClientWrapper = async (data: {
+  name: string;
+  id: string;
+  password: string;
+  email: string;
+  phone: string;
+  joiningDate?: string;
+  feeDetails?: {
+    plan: "monthly" | "quarterly" | "half-yearly" | "yearly";
+    lastFeeDate: string;
+  };
+}) => {
+  // Ensure feeDetails is present with default values if not provided
+  const clientData = {
+    ...data,
+    feeDetails: data.feeDetails || {
+      plan: "monthly",
+      lastFeeDate: new Date().toISOString()
+    }
+  };
+  
+  await handleAddClient(clientData);
+};
+
+const AddUserScreen = () => <AddScreen type='client' onSubmit={handleAddClientWrapper} />;
 
 const UserScreen = ({ navigation }: { navigation: any }) => {
   return (
@@ -17,4 +43,5 @@ const UserScreen = ({ navigation }: { navigation: any }) => {
     </Tab.Navigator>
   );
 };
+
 export default UserScreen;

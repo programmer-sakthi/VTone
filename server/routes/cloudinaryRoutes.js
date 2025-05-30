@@ -11,6 +11,7 @@ import {
   deleteDietPlanFile,
   deleteExercisePicture,
   uploadWorkoutVideo,
+  deleteProfilePicture,
 } from "../controllers/cloudinaryController.js";
 
 const router = express.Router();
@@ -19,11 +20,26 @@ const router = express.Router();
 const storage = multer.diskStorage({});
 const upload = multer({ storage });
 
+// Profile Picture Routes
 router.post(
   "/uploadProfilePicture",
   upload.single("profilePicture"),
   uploadProfilePicture
 );
+
+router.post("/deleteProfilePicture", async (req, res) => {
+  console.log('Received delete profile picture request:', req.body);
+  try {
+    await deleteProfilePicture(req, res);
+  } catch (error) {
+    console.error('Error in delete profile picture route:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Failed to delete profile picture',
+      error: error.message 
+    });
+  }
+});
 
 router.post(
   "/uploadWorkoutPlanPicture",

@@ -3,6 +3,11 @@ import { FlatList, Image, Text, View, ActivityIndicator, TouchableOpacity } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { handleFetchClient } from '~/api/admin/fetchClient';
 
+interface FeeDetails {
+  plan: 'yearly' | 'monthly' | 'half-yearly' | 'quarterly';
+  lastFeeDate: string;
+}
+
 interface Client {
   id: string;
   name: string;
@@ -12,23 +17,25 @@ interface Client {
   height: number;
   profilePicture?: string;
   trainerName?: string;
+  feeDetails?: FeeDetails;
 }
 
 const ManageClient = ({ navigation }: any) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const fetchClients = async () => {
+    try {
+      const fetchedClients = await handleFetchClient();
+      setClients(fetchedClients);
+    } catch (error) {
+      console.error('Error fetching clients:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchClients = async () => {
-      try {
-        const fetchedClients = await handleFetchClient();
-        setClients(fetchedClients);
-      } catch (error) {
-        console.error('Error fetching clients:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchClients();
   }, []);
@@ -54,7 +61,10 @@ const ManageClient = ({ navigation }: any) => {
             onPress={() => {
               navigation.navigate('ClientProfile', {
                 clientId: item.id,
-                clientData: item,});
+                clientData: item,
+                fetchClients: fetchClients
+
+              });
             }}
             className="mx-4 my-1 rounded-3xl bg-[#1D1E24]">
             <View className="flex-row items-center px-4 py-6">
@@ -70,6 +80,16 @@ const ManageClient = ({ navigation }: any) => {
                   <Text className="mt-1 text-sm text-gray-400">ID: {item.id}</Text>
                 </View>
                 <Text className="mt-1 text-sm text-gray-400">📞 {item.phone}</Text>
+                {item.feeDetails && (
+                  <View className="mt-1 flex-row items-center">
+                    <Text className="text-sm text-emerald-400">
+                      {item.feeDetails.plan.charAt(0).toUpperCase() + item.feeDetails.plan.slice(1)} Plan
+                    </Text>
+                    <Text className="ml-2 text-xs text-gray-400">
+                      Last paid: {new Date(item.feeDetails.lastFeeDate).toLocaleDateString()}
+                    </Text>
+                  </View>
+                )}
               </View>
             </View>
           </TouchableOpacity>

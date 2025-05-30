@@ -1,88 +1,175 @@
-import { Feather, FontAwesome } from '@expo/vector-icons';
-import { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, FlatList, Image, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, FlatList, TouchableOpacity } from 'react-native';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
+import { Ionicons } from '@expo/vector-icons';
+import tw from 'twrnc';
 
-import FilterFeesData from '../components/FilterFeesData';
-import data from '../data/feesdata';
+interface ClientFeeDetails {
+  id: string;
+  name: string;
+  phone: string;
+  profileImage: string;
+  feeDetails: {
+    plan: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly';
+    lastFeeDate: string;
+  };
+}
 
-import { FeesDataType } from '~/types/FeesType';
+const PLAN_DURATIONS = {
+  monthly: 30,
+  quarterly: 90,
+  'half-yearly': 180,
+  yearly: 365,
+};
 
-const FeesManagement = () => {
-  const [filter, setFilter] = useState<string>('all');
-  const [showFilter, setShowFilter] = useState<boolean>(false);
-  const filteredData = useMemo(() => {
-    return filter === 'all' ? data : data.filter((item: FeesDataType) => item.status === filter);
-  }, [filter, data]);
+const FeeManagement = () => {
+  const [clients, setClients] = useState<ClientFeeDetails[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  return (
-    <View className="relative flex-1 gap-0 bg-body_bg">
-      <View className="w-full flex-row justify-between bg-body_bg pl-4 pr-4 pt-4">
-        <Text className="mt-2 text-2xl font-semibold text-white">Clients</Text>
-        <Pressable
-          className="flex-row items-center rounded-lg bg-transparent p-2"
-          onPress={() => setShowFilter(true)}>
-          <Text className="text-lg font-semibold text-white">Filter</Text>
-          <Feather name="filter" size={24} color="white" />
-        </Pressable>
-      </View>
-      {showFilter && (
-        <View className="absolute  right-2 top-16 z-10 rounded-lg">
-          <FilterFeesData filter={filter} setFilter={setFilter} closeTab={setShowFilter} />
-        </View>
-      )}
-      <View className="flex-1 rounded-t-3xl bg-transparent pl-4 pr-4">
-        <FlatList
-          data={filteredData}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <View className=" my-2 flex gap-4 rounded-2xl bg-[#222] p-4">
-              <View className="flex-row justify-between">
-                <Image
-                  source={{
-                    uri: 'https://i.pinimg.com/originals/07/33/ba/0733ba760b29378474dea0fdbcb97107.png',
-                  }}
-                  className="h-20 w-20 rounded-lg"
-                />
-                <View className="ml-4 flex-1">
-                  <Text className="mt-2 text-2xl font-semibold text-white">{item.name}</Text>
-                  <View className="mt-4 flex-row items-center gap-4">
-                    <FontAwesome name="phone" size={18} color="#71FD55" />
-                    <Text className="text-lg font-semibold text-white">{item.phone}</Text>
-                  </View>
-                </View>
+  const fetchClients = async () => {
+    try {
+      const clientsCollection = collection(db, 'Clients');
+      const clientSnapshot = await getDocs(clientsCollection);
+      const clientList = clientSnapshot.docs.map(doc => ({
+        ...doc.data(),
+        id: doc.id,
+      })) as ClientFeeDetails[];
+
+      setClients(clientList.filter(client => client.feeDetails));
+    } catch (error) {
+      console.error('Error fetching clients:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchClients();
+  }, []);
+
+  const calculateDaysRemaining = (lastFeeDate: string, planType: keyof typeof PLAN_DURATIONS) => {
+    const lastDate = new Date(lastFeeDate);
+    const durationInDays = PLAN_DURATIONS[planType];
+    const dueDate = new Date(lastDate.getTime() + durationInDays * 24 * 60 * 60 * 1000);
+    const today = new Date();
+    const remainingDays = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return { remainingDays, dueDate };
+  };
+
+  const getFeeStatus = (daysRemaining: number) => {
+    if (daysRemaining < 0) {
+      return {
+        text: 'OVERDUE',
+        style: tw`bg-red-500/20`,
+        textStyle: tw`text-red-500 font-medium text-sm`,
+        containerStyle: tw`border border-red-500/30`
+      };
+    } else if (daysRemaining <= 10) {
+      return {
+        text: `${daysRemaining} DAYS LEFT`,
+        style: tw`bg-yellow-500/20`,
+        textStyle: tw`text-yellow-500 font-medium text-sm`,
+        containerStyle: tw`border border-yellow-500/30`
+      };
+    } else {
+      return {
+        text: 'ACTIVE',
+        style: tw`bg-emerald-500/20`,
+        textStyle: tw`text-emerald-500 font-medium text-sm`,
+        containerStyle: tw`border border-emerald-500/30`
+      };
+    }
+  };
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const renderItem = ({ item }: { item: ClientFeeDetails }) => {
+    const { remainingDays, dueDate } = calculateDaysRemaining(item.feeDetails.lastFeeDate, item.feeDetails.plan);
+    const status = getFeeStatus(remainingDays);
+    const lastFeeDate = new Date(item.feeDetails.lastFeeDate);
+
+    return (
+      <View style={[tw`bg-[#1D1E24] rounded-xl p-4 mb-4 mx-4`, status.containerStyle]}>
+        <View style={tw`flex-row items-center`}>
+          <Image
+            source={{ 
+              uri: item.profileImage
+            }}
+            style={tw`w-16 h-16 rounded-xl bg-gray-800`}
+          />
+          <View style={tw`flex-1 ml-4`}>
+            <Text style={tw`text-white font-semibold text-lg`}>{item.name}</Text>
+            <Text style={tw`text-gray-400 text-sm mb-1`}>📞 {item.phone}</Text>
+            
+            <View style={tw`flex-row items-center justify-between`}>
+              <View>
+                <Text style={tw`text-gray-400 text-xs`}>Plan Type</Text>
+                <Text style={tw`text-white text-sm font-medium`}>
+                  {item.feeDetails.plan.charAt(0).toUpperCase() + item.feeDetails.plan.slice(1)}
+                </Text>
               </View>
-              <View className="w-9/10 h-px bg-white" />
-              <View className="flex-row justify-between">
-                {item.status === 'paid' ? (
-                  <Text className="mt-1 text-lg font-semibold text-[#71FD55]">Fees paid</Text>
-                ) : (
-                  <Text className="mt-1 text-lg font-semibold text-red-500">
-                    {(() => {
-                      const diff =
-                        new Date(Date.parse(item.dueDate)).getTime() - new Date().getTime();
-                      const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-                      return days < 0 ? 'Overdue' : days + ' days left to  fees date';
-                    })()}
-                  </Text>
-                )}
+              
+              <View>
+                <Text style={tw`text-gray-400 text-xs`}>Last Payment</Text>
+                <Text style={tw`text-white text-sm font-medium`}>
+                  {formatDate(lastFeeDate)}
+                </Text>
+              </View>
 
-                <TouchableOpacity
-                  disabled={item.status === 'paid'}
-                  className={`rounded-lg p-2 pl-4 pr-4 ${
-                    item.status === 'paid' ? 'bg-red-500' : 'bg-red-600'
-                  }`}
-                  onPress={() => {
-                    alert('Notification sent');
-                  }}>
-                  <Text className="text-center text-lg font-semibold text-white">Remaind</Text>
-                </TouchableOpacity>
+              <View>
+                <Text style={tw`text-gray-400 text-xs`}>Next Due</Text>
+                <Text style={tw`text-white text-sm font-medium`}>
+                  {formatDate(dueDate)}
+                </Text>
               </View>
             </View>
+          </View>
+        </View>
+
+        <View style={tw`flex-row justify-between items-center mt-3 pt-3 border-t border-gray-800`}>
+          <View style={[tw`px-3 py-1.5 rounded-full`, status.style]}>
+            <Text style={status.textStyle}>
+              {status.text}
+            </Text>
+          </View>
+
+          {(remainingDays <= 10 || remainingDays < 0) && (
+            <TouchableOpacity
+              onPress={() => {}}
+              style={tw`bg-[#FD5555] p-2 rounded-full`}>
+              <Ionicons name="notifications" size={18} color="white" />
+            </TouchableOpacity>
           )}
-        />
+        </View>
       </View>
+    );
+  };
+
+  if (loading) {
+    return (
+      <View style={tw`flex-1 justify-center items-center bg-black`}>
+        <Text style={tw`text-white`}>Loading...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={tw`flex-1 bg-black pt-4`}>
+      <FlatList
+        data={clients}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={tw`pb-4`}
+      />
     </View>
   );
 };
 
-export default FeesManagement;
+export default FeeManagement;
