@@ -11,16 +11,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getAttendance } from '~/api/client/attendence';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
-import ClientProgress from '~/components/ClientProgress';
-import ProgressChart from '~/components/weightProgressChart';
-import Colors from '~/constants/colors';
-import { AuthContext } from '~/context/AuthContext';
-import WeightLossTracker from '../components/WeightLossTracker';
-import { UserContext } from '~/context/ClientContext';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
+import ClientProgress from '~/components/ClientProgress';
 import StartupScreen from '~/components/StartUpScreen';
+import { AuthContext } from '~/context/AuthContext';
+import { UserContext } from '~/context/ClientContext';
+import WeightLossTracker from '../components/WeightLossTracker';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -100,8 +97,6 @@ export default function ClientHome({ navigation }: any) {
         } else {
           setWorkoutPlan(null);
         }
-      } catch (error) {
-        console.error('Error fetching client data:', error);
       } finally {
         setLoading(false);
       }
