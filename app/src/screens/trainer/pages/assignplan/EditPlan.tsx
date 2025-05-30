@@ -282,8 +282,8 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
       className="flex-1"
       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
-      <View className="flex-1 bg-black">
-        <View className="h-4 rounded-b-3xl bg-header_bg" />
+    <View className="flex-1 bg-black">
+      <View className="h-4 rounded-b-3xl bg-header_bg" />
 
         <ScrollView 
           contentContainerStyle={{ paddingBottom: 100 }}
@@ -291,15 +291,15 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="mb-6 items-center">
-            <Image
-              source={{ uri: plan.workoutPlanPicture }}
-              className="mb-4 h-40 w-40 rounded-2xl"
-              resizeMode="cover"
-            />
-            <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
-            <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
-          </View>
+        <View className="mb-6 items-center">
+          <Image
+            source={{ uri: plan.workoutPlanPicture }}
+            className="mb-4 h-40 w-40 rounded-2xl"
+            resizeMode="cover"
+          />
+          <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
+          <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
+        </View>
 
           <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises:</Text>
 
@@ -308,7 +308,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
             const exerciseSetsArray = exerciseSets[exercise.workoutName] || [];
             
             return (
-              <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
+          <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
                 <View className="flex-row gap-4">
                   <Image 
                     source={{ uri: workout?.workoutPicture }} 
@@ -328,7 +328,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                       >
                         <Text className="text-white font-semibold">
                           {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
-                        </Text>
+                  </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -472,7 +472,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
             )}
           </View>
 
-          <TouchableOpacity
+        <TouchableOpacity
             onPress={handleAssignPlan}
             disabled={isAssigning}
             className={`mt-6 h-14 items-center justify-center rounded-xl ${isAssigning ? 'bg-gray-500' : 'bg-red-500'}`}
@@ -537,19 +537,19 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
                 <TouchableOpacity onPress={handleAddSet}>
                   <Text className="mb-4 mt-2 text-center text-red-500">ADD SET</Text>
-                </TouchableOpacity>
+        </TouchableOpacity>
 
-                <TouchableOpacity 
+        <TouchableOpacity
                   className="mt-6 rounded-xl bg-red-500 py-3" 
                   onPress={handleSave}
-                >
+        >
                   <Text className="text-center font-semibold text-white">Close</Text>
-                </TouchableOpacity>
+        </TouchableOpacity>
               </View>
             </View>
           </KeyboardAvoidingView>
         </Modal>
-      </View>
+    </View>
     </KeyboardAvoidingView>
   );
 };
