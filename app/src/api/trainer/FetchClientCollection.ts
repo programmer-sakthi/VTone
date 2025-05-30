@@ -6,9 +6,20 @@ interface WeightProgressEntry {
   weight: number;
 }
 
+interface ExerciseSet {
+  reps: string;
+  weight: string;
+}
+
+interface Exercise {
+  workoutName: string;
+  sets: ExerciseSet[];
+}
+
 interface WorkoutPlanIdEntry {
   date: string;
   workoutPlanId: string;
+  exercises?: Exercise[];
 }
 
 interface Client {
@@ -52,7 +63,17 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
         weight: data.weight,
         profilePicture: data.profileImage || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`,
         dailyCalories: data.goals?.dailyCalories ?? 0,
-        workoutPlanIdList: data.workoutPlanIdList ?? [], // <-- Fetch the workoutPlanIdList
+        workoutPlanIdList: data.workoutPlanIdList?.map((entry: any) => ({
+          date: entry.date,
+          workoutPlanId: entry.workoutPlanId,
+          exercises: entry.exercises?.map((exercise: any) => ({
+            workoutName: exercise.workoutName,
+            sets: exercise.sets?.map((set: any) => ({
+              reps: set.reps,
+              weight: set.weight
+            })) || []
+          })) || []
+        })) || [], // <-- Updated to include exercises with sets
       };
 
       if (data.workoutPlanId) {
