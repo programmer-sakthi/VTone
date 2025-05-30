@@ -1,6 +1,17 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useState } from 'react';
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { completeOnboarding } from '~/api/client/completeOnboarding';
+
+type RootStackParamList = {
+  ClientHome: undefined;
+  StepTwo: undefined;
+  StepThree: undefined;
+};
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface FormData {
   gender: string;
@@ -23,9 +34,10 @@ export default function StepThree({
   formData: FormData;
   setFormData: React.Dispatch<React.SetStateAction<FormData>>;
 }) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp>();
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (
       !formData.dailyCalories ||
       !formData.macros.protein ||
@@ -35,8 +47,39 @@ export default function StepThree({
       alert('Please fill in all fields');
       return;
     }
-    console.log('Submitted:', formData);
-    navigation.navigate('ClientHome');
+
+    try {
+      setLoading(true);
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) {
+        throw new Error('User ID not found');
+      }
+
+      await completeOnboarding(userId, {
+        gender: formData.gender,
+        weight: parseFloat(formData.weight),
+        height: parseFloat(formData.height),
+        goals: {
+          targetWeight: parseFloat(formData.targetWeight),
+          dailyCalories: parseFloat(formData.dailyCalories),
+          timeframe: {
+            weeks: parseInt(formData.timeframe),
+          },
+          macros: {
+            protein: parseFloat(formData.macros.protein),
+            carbs: parseFloat(formData.macros.carbs),
+            fat: parseFloat(formData.macros.fat),
+          },
+        },
+      });
+
+      navigation.navigate('ClientHome');
+    } catch (error) {
+      console.error('Error completing onboarding:', error);
+      alert('Failed to complete onboarding. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -112,8 +155,13 @@ export default function StepThree({
 
       <TouchableOpacity
         className="absolute bottom-8 left-5 right-5 items-center rounded-2xl bg-red-500 py-4"
-        onPress={handleSubmit}>
-        <Text className="text-base font-bold text-white">Start your fitness journey!</Text>
+        onPress={handleSubmit}
+        disabled={loading}>
+        {loading ? (
+          <ActivityIndicator color="white" />
+        ) : (
+          <Text className="text-base font-bold text-white">Start your fitness journey!</Text>
+        )}
       </TouchableOpacity>
     </View>
   );
