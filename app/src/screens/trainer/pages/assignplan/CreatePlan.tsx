@@ -105,19 +105,24 @@ const CreatePlan = ({ navigation, route }: any) => {
       });
 
       if (result.success) {
-        await fetchData();
-        
-        if (clientId && selectedDate) {
-          navigation.replace('Edit Plan', {
-            plan: result.workoutPlan,
-            clientId,
-            selectedDate
-          });
-        } else {
-          Alert.alert('Success', result.message, [
-            { text: 'OK', onPress: () => navigation.goBack() }
-          ]);
-        }
+        Alert.alert('Success', 'Workout Plan created successfully!', [
+          {
+            text: 'OK',
+            onPress: async () => {
+              await fetchData();
+              
+              if (clientId && selectedDate) {
+                navigation.replace('Edit Plan', {
+                  plan: result.workoutPlan,
+                  clientId,
+                  selectedDate
+                });
+              } else {
+                navigation.goBack();
+              }
+            }
+          }
+        ]);
       } else {
         throw new Error(result.message);
       }
