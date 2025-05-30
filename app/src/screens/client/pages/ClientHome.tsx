@@ -84,29 +84,34 @@ export default function ClientHome({ navigation }: any) {
 
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
-      const clientId = await AsyncStorage.getItem('userId');
-      const data = await fetchClientDetails(clientId);
-      setUser(data);
-      setClientData(data);
+      try {
+        setLoading(true);
+        const clientId = await AsyncStorage.getItem('userId');
+        const data = await fetchClientDetails(clientId);
+        setUser(data);
+        setClientData(data);
 
-      const today = getToday();
-      const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
+        const today = getToday();
+        const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
 
-      if (todayEntry) {
-        const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
-        setWorkoutPlan(fetchedPlan);
-      } else {
-        setWorkoutPlan(null);
+        if (todayEntry) {
+          const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+          setWorkoutPlan(fetchedPlan);
+        } else {
+          setWorkoutPlan(null);
+        }
+      } catch (error) {
+        console.error('Error fetching client data:', error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchData();
   }, []);
 
   if (loading) {
-    return <StartupScreen />
+    return <StartupScreen />;
   }
 
   return (
