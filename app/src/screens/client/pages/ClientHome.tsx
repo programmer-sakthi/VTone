@@ -17,7 +17,8 @@ import ClientProgress from '~/components/ClientProgress';
 import StartupScreen from '~/components/StartUpScreen';
 import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
-import WeightLossTracker from '../components/WeightLossTracker';
+import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
+// import WeightLossTracker from '../components/WeightLossTracke';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
