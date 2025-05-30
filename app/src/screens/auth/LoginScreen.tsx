@@ -1,18 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import React, { useContext, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import React, { useContext, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, Text, TextInput } from 'react-native';
 import { LoginStackParamList } from '~/navigation/auth/LoginStack';
-import { AuthContext } from '../../context/AuthContext';
 import CustomModal from '../../components/CustomModal';
+import { AuthContext } from '../../context/AuthContext';
 
 const LoginScreen: React.FC = () => {
   const { login, resetPassword } = useContext(AuthContext);
@@ -28,7 +21,7 @@ const LoginScreen: React.FC = () => {
   const handleLogin = async () => {
     setLoading(true);
     try {
-      if(id.toLowerCase() === 'admin'){
+      if (id.toLowerCase() === 'admin') {
         await adminLogin(password);
       } else {
         await login(id, password);
@@ -64,8 +57,7 @@ const LoginScreen: React.FC = () => {
       colors={['#4a4345', '#000000']}
       start={{ x: 0.6, y: 0 }}
       end={{ x: 0, y: 0.3 }}
-      className="flex-1 justify-center items-center px-5">
-
+      className="flex-1 items-center justify-center px-5">
       <Image
         source={require('~/constants/images/logo.png')}
         style={{
@@ -77,7 +69,7 @@ const LoginScreen: React.FC = () => {
       />
 
       <TextInput
-        className="mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white text-semibold"
+        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white"
         placeholder="Phone"
         placeholderTextColor="#aaa"
         value={id}
@@ -85,7 +77,7 @@ const LoginScreen: React.FC = () => {
       />
 
       <TextInput
-        className="mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white text-semibold"
+        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white"
         placeholder="Password"
         placeholderTextColor="#aaa"
         value={password}
@@ -114,7 +106,7 @@ const LoginScreen: React.FC = () => {
       </Pressable> */}
 
       <Pressable onPress={handlePasswordReset}>
-        <Text className="text-btn_red font-semibold">Forgot Password?</Text>
+        <Text className="font-semibold text-btn_red">Forgot Password?</Text>
       </Pressable>
 
       <CustomModal

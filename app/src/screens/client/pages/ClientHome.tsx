@@ -11,16 +11,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { getAttendance } from '~/api/client/attendence';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
-import ClientProgress from '~/components/ClientProgress';
-import ProgressChart from '~/components/weightProgressChart';
-import Colors from '~/constants/colors';
-import { AuthContext } from '~/context/AuthContext';
-import WeightLossTracker from '../components/WeightLossTracker';
-import { UserContext } from '~/context/ClientContext';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
+import ClientProgress from '~/components/ClientProgress';
 import StartupScreen from '~/components/StartUpScreen';
+import { AuthContext } from '~/context/AuthContext';
+import { UserContext } from '~/context/ClientContext';
+import WeightLossTracker from '../components/WeightLossTracker';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -84,29 +81,32 @@ export default function ClientHome({ navigation }: any) {
 
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
-      const clientId = await AsyncStorage.getItem('userId');
-      const data = await fetchClientDetails(clientId);
-      setUser(data);
-      setClientData(data);
+      try {
+        setLoading(true);
+        const clientId = await AsyncStorage.getItem('userId');
+        const data = await fetchClientDetails(clientId);
+        setUser(data);
+        setClientData(data);
 
-      const today = getToday();
-      const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
+        const today = getToday();
+        const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
 
-      if (todayEntry) {
-        const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
-        setWorkoutPlan(fetchedPlan);
-      } else {
-        setWorkoutPlan(null);
+        if (todayEntry) {
+          const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+          setWorkoutPlan(fetchedPlan);
+        } else {
+          setWorkoutPlan(null);
+        }
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchData();
   }, []);
 
   if (loading) {
-    return <StartupScreen />
+    return <StartupScreen />;
   }
 
   return (

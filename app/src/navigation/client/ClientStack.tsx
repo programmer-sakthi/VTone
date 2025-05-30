@@ -15,7 +15,7 @@ const Stack = createStackNavigator();
 const ClientStack = () => {
   return (
     <Stack.Navigator
-      initialRouteName="ClientHome"
+      initialRouteName="ClientOnboarding"
       screenOptions={{
         headerShown: false,
       }}>
