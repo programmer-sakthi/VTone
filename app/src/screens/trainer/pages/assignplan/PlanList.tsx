@@ -28,11 +28,14 @@ const PlanList = () => {
   );
 
   const handlePlanPress = (plan: any) => {
+    const isCurrentPlan = currentWorkoutPlan?.workoutPlanId === plan.workoutPlanId;
     navigation.navigate('Edit Plan', {
       plan,
       clientId,
       selectedDate,
-      existingExercises: currentWorkoutPlan?.exercises || []
+      // Only pass existing exercises if this is the currently assigned plan
+      existingExercises: isCurrentPlan ? currentWorkoutPlan?.exercises || [] : [],
+      isCurrentPlan
     });
   };
 

@@ -27,20 +27,23 @@ interface RouteParams {
       weight: string;
     }[];
   }[];
+  isCurrentPlan: boolean;
 }
 
 const EditPlan = ({ navigation, route }: { navigation: any; route: { params: RouteParams } }) => {
-  const { plan, clientId, selectedDate, existingExercises = [] } = route.params;
+  const { plan, clientId, selectedDate, existingExercises = [], isCurrentPlan } = route.params;
   const { workoutData, fetchData } = useContext(TrainerContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
   const [exerciseSets, setExerciseSets] = useState<{ [key: string]: ExerciseSet[] }>(() => {
-    // Initialize with existing exercises if available
+    // Initialize with existing exercises only if this is the currently assigned plan
     const initialSets: { [key: string]: ExerciseSet[] } = {};
-    existingExercises.forEach((exercise) => {
-      initialSets[exercise.workoutName] = exercise.sets;
-    });
+    if (isCurrentPlan && existingExercises && plan?.workoutPlanId) {
+      existingExercises.forEach((exercise) => {
+        initialSets[exercise.workoutName] = exercise.sets;
+      });
+    }
     return initialSets;
   });
   const [currentSets, setCurrentSets] = useState<ExerciseSet[]>([{ reps: '', weight: '' }]);
@@ -50,7 +53,9 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   }>({ workoutPicture: '', targetMuscles: [] });
   const [searchQuery, setSearchQuery] = useState('');
   const [emergencyExercises, setEmergencyExercises] = useState<string[]>(() => {
-    // Initialize with existing emergency exercises
+    // Initialize emergency exercises only if this is the currently assigned plan
+    if (!isCurrentPlan || !existingExercises || !plan?.workoutPlanId) return [];
+    
     return existingExercises
       .filter((ex) => !plan.exercises.some((planEx: any) => planEx.workoutName === ex.workoutName))
       .map((ex) => ex.workoutName);
@@ -74,7 +79,9 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
       clientId, 
       selectedDate, 
       planId: plan?.workoutPlanId,
-      existingExercisesCount: existingExercises?.length 
+      isCurrentPlan,
+      existingExercisesCount: existingExercises?.length,
+      mappedExercisesCount: Object.keys(exerciseSets).length
     });
   }, [clientId, selectedDate]);
 
