@@ -1,18 +1,19 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Image, Alert, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
+import { View, Text, TextInput, ScrollView, TouchableOpacity, Image, Alert, KeyboardAvoidingView, Platform, SafeAreaView, ActivityIndicator } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { addWorkoutPlan } from '~/api/trainer/AddWorkoutPlan';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
+import { WorkoutPlanContext } from '~/navigation/trainer/ClientWorkoutPlanTabNavigation';
 
 interface Exercise {
   workoutName: string;
 }
 
 const CreatePlan = ({ navigation, route }: any) => {
-  const { clientId, selectedDate } = route.params || {};
+  const { clientId, selectedDate } = useContext(WorkoutPlanContext);
   const { fetchData } = useContext(TrainerContext);
   const [workoutPlanName, setWorkoutPlanName] = useState('');
   const [hours, setHours] = useState('0');
@@ -20,6 +21,7 @@ const CreatePlan = ({ navigation, route }: any) => {
   const [workoutPlanPicture, setWorkoutPlanPicture] = useState('');
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [isCreating, setIsCreating] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
 
   // Generate arrays for hours (0-12) and minutes (0-55 in steps of 5)
   const hoursArray = Array.from({ length: 13 }, (_, i) => i.toString());
@@ -109,16 +111,19 @@ const CreatePlan = ({ navigation, route }: any) => {
           {
             text: 'OK',
             onPress: async () => {
-              await fetchData();
-              
-              if (clientId && selectedDate) {
+              try {
+                setIsFetching(true);
+                await fetchData();
+              } catch (error) {
+                console.error('Error fetching data:', error);
+                Alert.alert('Error', 'Failed to refresh data. Please try again.');
+              } finally {
+                setIsFetching(false);
                 navigation.replace('Edit Plan', {
                   plan: result.workoutPlan,
-                  clientId,
-                  selectedDate
+                  clientId: clientId || '',
+                  selectedDate: selectedDate || new Date().toISOString().split('T')[0]
                 });
-              } else {
-                navigation.goBack();
               }
             }
           }
@@ -135,6 +140,14 @@ const CreatePlan = ({ navigation, route }: any) => {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
+      {isFetching && (
+        <View className="absolute inset-0 z-50 flex items-center justify-center bg-black/70">
+          <View className="rounded-2xl bg-gray-800 p-6">
+            <ActivityIndicator size="large" color="#ef4444" />
+            <Text className="mt-2 text-center text-white">Updating data...</Text>
+          </View>
+        </View>
+      )}
       <View className="mb-4 h-4 rounded-b-4xl bg-header_bg px-4" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
