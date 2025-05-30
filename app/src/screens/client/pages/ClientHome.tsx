@@ -17,7 +17,8 @@ import ClientProgress from '~/components/ClientProgress';
 import StartupScreen from '~/components/StartUpScreen';
 import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
-import WeightLossTracker from '../components/WeightLossTracker';
+import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
+// import WeightLossTracker from '../components/WeightLossTracke';
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -159,9 +160,10 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
-      {/* Replace the existing chart section with the WeightLossTracker component */}
-      <Pressable className="mx-6 mt-6" onPress={() => navigation.navigate('ClientProgress')}>
-        <WeightLossTracker navigation={navigation} />
+      <Pressable
+        className="mx-6 mt-6"
+        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData.id })}>
+        <WeightLossTracker clientId={clientData.id} />
       </Pressable>
     </ScrollView>
   );

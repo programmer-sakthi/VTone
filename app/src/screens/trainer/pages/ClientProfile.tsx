@@ -1,16 +1,24 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput } from 'react-native';
-import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import textStyle from '~/components/textStyle';
-import ProgressChart from '~/components/weightProgressChart';
-import Colors from '~/constants/colors';
-import AttendanceCalendar from '~/components/AttendanceCalendar';
+import { useContext, useEffect, useState } from 'react';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import tw from 'twrnc';
-import { useState, useContext, useEffect } from 'react';
-import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
+import AttendanceCalendar from '~/components/AttendanceCalendar';
+import textStyle from '~/components/textStyle';
+import Colors from '~/constants/colors';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
+import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
 import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
@@ -114,9 +122,7 @@ const ClientProfile = ({ navigation, route }: any) => {
       setWorkoutPlan({});
     }
     if (clientData?.dietPlanId) {
-      const foundDietPlan = dietPlans.find(
-        (plan) => plan.dietPlanId === clientData.dietPlanId
-      );
+      const foundDietPlan = dietPlans.find((plan) => plan.dietPlanId === clientData.dietPlanId);
       setDietPlan(foundDietPlan || {});
     } else {
       setDietPlan({});
@@ -197,10 +203,10 @@ const ClientProfile = ({ navigation, route }: any) => {
 
     if (action === 'edit') {
       const planToEdit = isWorkout ? workoutPlan : dietPlan;
-      navigation.navigate(
-        isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan',
-        { plan: planToEdit, edit: true }
-      );
+      navigation.navigate(isWorkout ? 'Edit Workout Plan' : 'Edit Diet Plan', {
+        plan: planToEdit,
+        edit: true,
+      });
       setShowSheet(false);
     }
   };
@@ -229,7 +235,7 @@ const ClientProfile = ({ navigation, route }: any) => {
 
         <View style={tw`flex-1 p-4 pb-2`}>
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View className={`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
+          <View className={`mt-2 gap-2 rounded-4xl bg-gray-90 p-4`}>
             {[
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
@@ -237,11 +243,11 @@ const ClientProfile = ({ navigation, route }: any) => {
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
               <View key={index} style={tw` mb pb-1 gap-5`}>
-                <View className='flex-1 flex-row'>
-                <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
-                <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
+                <View className="flex-1 flex-row">
+                  <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
+                  <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
                 </View>
-                {label !== 'Height'  && <View className='w-full h-px bg-gray-400'/> }
+                {label !== 'Height' && <View className="h-px w-full bg-gray-400" />}
               </View>
             ))}
           </View>
@@ -292,9 +298,9 @@ const ClientProfile = ({ navigation, route }: any) => {
               workoutPlans={workoutPlans}
             />
           </TouchableOpacity>
-        
+
           <TouchableOpacity
-            onPress={() =>{
+            onPress={() => {
               navigation.navigate('Assign Plan', {
                 plan: dietPlan,
                 planType: 'diet',
@@ -310,17 +316,14 @@ const ClientProfile = ({ navigation, route }: any) => {
               clientId={clientId}
             />
           </TouchableOpacity>
-          
+
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
-          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
-            <ProgressChart />
-          </View>
+          <WeightLossTracker clientId={clientId} />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
           <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
             <AttendanceCalendar clientId={clientId}/>
           </View>
-          
         </View>
       </ScrollView>
 

@@ -1,15 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Dimensions, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { getMeals } from '../../../api/client/meals';
+import { getMeals } from '../../../../api/client/meals';
 
 const screenWidth = Dimensions.get('window').width;
 
 interface WeekcalenderProps {
   onDateSelect: (date: string) => void;
+  isModalVisible?: boolean; // Add this prop to control calendar visibility/behavior
 }
 
-const Weekcalender: React.FC<WeekcalenderProps> = ({ onDateSelect }) => {
+const Weekcalender: React.FC<WeekcalenderProps> = ({
+  onDateSelect,
+  isModalVisible = false, // Default to false
+}) => {
   const [weekDays, setWeekDays] = useState<
     {
       label: string;
@@ -127,50 +131,67 @@ const Weekcalender: React.FC<WeekcalenderProps> = ({ onDateSelect }) => {
   };
 
   const handleDatePress = (fullDate: string) => {
+    // Prevent interaction when modal is visible
+    if (isModalVisible) return;
+
     setSelectedDate(fullDate);
     onDateSelect(fullDate);
   };
 
+  // If modal is visible and we want to hide the calendar completely
+  // if (isModalVisible) {
+  //   return null;
+  // }
+
   return (
-    <ScrollView
-      ref={scrollViewRef}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      className="flex-row"
-      contentContainerStyle={{ paddingHorizontal: 4 }}>
-      {weekDays.map((day, index) => (
-        <TouchableOpacity
-          key={index}
-          onPress={() => handleDatePress(day.fullDate)}
-          className={`mx-1 h-16 w-12 items-center justify-center rounded-xl ${
-            day.fullDate === selectedDate
-              ? 'bg-white'
-              : day.isToday
-                ? 'border-2 border-white bg-black'
-                : 'border border-gray-700 bg-black'
-          }`}>
-          <Text
-            className={`text-xs ${day.fullDate === selectedDate ? 'text-black' : 'text-white'}`}>
-            {day.label}
-          </Text>
-          <Text
-            className={`text-base font-bold ${
-              day.fullDate === selectedDate ? 'text-black' : 'text-white'
-            }`}>
-            {day.date}
-          </Text>
-          <View
-            className={`mt-1 h-2 w-2 rounded-full ${
+    <View
+      style={{
+        zIndex: isModalVisible ? 1 : 10,
+        position: 'relative',
+        pointerEvents: isModalVisible ? 'none' : 'auto',
+      }}>
+      <ScrollView
+        ref={scrollViewRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="flex-row"
+        scrollEnabled={!isModalVisible} // Disable scrolling when modal is visible
+        contentContainerStyle={{ paddingHorizontal: 4 }}>
+        {weekDays.map((day, index) => (
+          <TouchableOpacity
+            key={index}
+            onPress={() => handleDatePress(day.fullDate)}
+            disabled={isModalVisible} // Disable touch when modal is visible
+            className={`mx-1 h-16 w-12 items-center justify-center rounded-xl ${
               day.fullDate === selectedDate
-                ? 'bg-black'
+                ? 'bg-white'
                 : day.isToday
-                  ? 'bg-white'
-                  : getDotColor(day.status)
-            }`}
-          />
-        </TouchableOpacity>
-      ))}
-    </ScrollView>
+                  ? 'border-2 border-white bg-black'
+                  : 'border border-gray-700 bg-black'
+            }`}>
+            <Text
+              className={`text-xs ${day.fullDate === selectedDate ? 'text-black' : 'text-white'}`}>
+              {day.label}
+            </Text>
+            <Text
+              className={`text-base font-bold ${
+                day.fullDate === selectedDate ? 'text-black' : 'text-white'
+              }`}>
+              {day.date}
+            </Text>
+            <View
+              className={`mt-1 h-2 w-2 rounded-full ${
+                day.fullDate === selectedDate
+                  ? 'bg-black'
+                  : day.isToday
+                    ? 'bg-white'
+                    : getDotColor(day.status)
+              }`}
+            />
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
   );
 };
 
