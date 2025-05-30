@@ -131,6 +131,14 @@ type TrainerStackParamList = {
     plan: any;
     clientId: string;
     selectedDate: string;
+    existingExercises?: {
+      workoutName: string;
+      sets: {
+        reps: string;
+        weight: string;
+      }[];
+    }[];
+    isCurrentPlan: boolean;
   };
   'DietPlan Details': { plan: any };
   'Edit Diet Plan': { plan: any };
@@ -271,6 +279,7 @@ const TrainerStack = () => {
         <Stack.Screen
           name="Edit Plan"
           component={EditPlan}
+          initialParams={{ plan: null }}
           options={{
             title: 'Edit Workout Plan',
             headerShown: true
