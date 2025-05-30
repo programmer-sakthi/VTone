@@ -15,12 +15,44 @@ type HomeScreenProps = {
   navigation: NavigationProp<any>;
 };
 
+interface FeeStats {
+  totalClients: number;
+  paidClients: number;
+  overdueClients: number;
+  upcomingDueClients: number;
+}
+
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   const { logout } = useContext(AuthContext);
   const [currentDate, setCurrentDate] = useState<string>('');
   const [totalTrainers, setTotalTrainers] = useState<number>(0);
   const [totalClients, setTotalClients] = useState<number>(0);
+  const [feeStats, setFeeStats] = useState<FeeStats>({
+    totalClients: 0,
+    paidClients: 0,
+    overdueClients: 0,
+    upcomingDueClients: 0
+  });
   const [loading, setLoading] = useState<boolean>(true);
+
+  const calculateFeeStatus = (lastFeeDate: string, plan: string) => {
+    const planDurations: { [key: string]: number } = {
+      monthly: 30,
+      quarterly: 90,
+      'half-yearly': 180,
+      yearly: 365,
+    };
+
+    const lastDate = new Date(lastFeeDate);
+    const durationInDays = planDurations[plan];
+    const dueDate = new Date(lastDate.getTime() + durationInDays * 24 * 60 * 60 * 1000);
+    const today = new Date();
+    const remainingDays = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (remainingDays < 0) return 'overdue';
+    if (remainingDays <= 10) return 'upcoming';
+    return 'active';
+  };
 
   useEffect(() => {
     // Set the current date
@@ -37,9 +69,31 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
       try {
         const trainersSnapshot = await getDocs(collection(db, 'Trainers'));
         const clientsSnapshot = await getDocs(collection(db, 'Clients'));
+        
+        const stats: FeeStats = {
+          totalClients: clientsSnapshot.size,
+          paidClients: 0,
+          overdueClients: 0,
+          upcomingDueClients: 0
+        };
+
+        clientsSnapshot.docs.forEach(doc => {
+          const clientData = doc.data();
+          if (clientData.feeDetails) {
+            const status = calculateFeeStatus(
+              clientData.feeDetails.lastFeeDate,
+              clientData.feeDetails.plan
+            );
+            
+            if (status === 'active') stats.paidClients++;
+            else if (status === 'overdue') stats.overdueClients++;
+            else if (status === 'upcoming') stats.upcomingDueClients++;
+          }
+        });
 
         setTotalTrainers(trainersSnapshot.size);
         setTotalClients(clientsSnapshot.size);
+        setFeeStats(stats);
       } catch (error) {
         console.error('Error fetching counts:', error);
       } finally {
@@ -50,10 +104,12 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
     fetchCounts();
   }, []);
 
+  const paidPercentage = feeStats.totalClients > 0 
+    ? (feeStats.paidClients / feeStats.totalClients) 
+    : 0;
+
   if (loading) {
-    return (
-      <StartupScreen />
-    );
+    return <StartupScreen />;
   }
 
   return (
@@ -112,9 +168,15 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
         {/* Fees Management */}
         <View className="mt-4 rounded-xl  p-4" style={{ backgroundColor: Colors.darkbackground }}>
-          <Text style={textStyle(13, '400', Colors.whiteShade)}>Fees Management</Text>
+          <View className="flex-row justify-between items-center">
+            <Text style={textStyle(13, '400', Colors.whiteShade)}>Fees Management</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Fees Management')}>
+              <Text style={textStyle(13, '400', '#FD5555')}>View Details</Text>
+            </TouchableOpacity>
+          </View>
+          
           <ProgressBar
-            progress={0.75} // 75% progress
+            progress={paidPercentage}
             width={null}
             height={8}
             color="#FD5555"
@@ -122,9 +184,26 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             borderRadius={5}
             style={{ marginTop: 10, width: '100%' }}
           />
-          <Text style={[textStyle(14, '600', Colors.whiteShade), { marginTop: 5 }]}>
-            75% Clients Paid
-          </Text>
+          
+          <View className="mt-2 flex-row justify-between items-center">
+            <Text style={textStyle(14, '600', Colors.whiteShade)}>
+              {Math.round(paidPercentage * 100)}% Clients Paid
+            </Text>
+            <View className="flex-row items-center">
+              <View className="flex-row items-center mr-4">
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FD5555', marginRight: 4 }} />
+                <Text style={textStyle(12, '400', Colors.whiteShade)}>
+                  {feeStats.overdueClients} Overdue
+                </Text>
+              </View>
+              <View className="flex-row items-center">
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFB84C', marginRight: 4 }} />
+                <Text style={textStyle(12, '400', Colors.whiteShade)}>
+                  {feeStats.upcomingDueClients} Due Soon
+                </Text>
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* Quick Actions */}

@@ -1,16 +1,17 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput, Modal, Platform } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput, Modal, Platform, ActivityIndicator } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import textStyle from '~/components/textStyle';
-import ProgressChart from '~/components/weightProgressChart';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
 import { useState, useEffect } from 'react';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
+import { handleDeleteClient } from '~/api/admin/deleteClient';
+import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 
@@ -26,10 +27,12 @@ interface ClientData {
   gender: string;
   weight: number;
   height: number;
-  profilePicture?: string;
+  profileImage?: string;
   trainerName?: string;
   feeDetails?: FeeDetails;
 }
+
+const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png';
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId, clientData: initialClientData, fetchClients } = route.params;
@@ -43,6 +46,8 @@ const ClientProfile = ({ navigation, route }: any) => {
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [updating, setUpdating] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteStatus, setDeleteStatus] = useState('');
 
   // Function to refresh client data
   const refreshClientData = async () => {
@@ -98,6 +103,50 @@ const ClientProfile = ({ navigation, route }: any) => {
     return plan.charAt(0).toUpperCase() + plan.slice(1);
   };
 
+  const confirmDeleteClient = () => {
+    Alert.alert(
+      'Delete Client',
+      'Are you sure you want to delete this client? This action cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setIsDeleting(true);
+              setDeleteStatus('Deleting profile picture...');
+              
+              const result = await handleDeleteClient(clientId, clientData.profileImage);
+              
+              if (result.success) {
+                setDeleteStatus('Updating data...');
+                // Update parent screen if fetchClients exists
+                if (fetchClients) {
+                  await fetchClients();
+                }
+                Alert.alert('Success', result.message);
+                navigation.goBack();
+              } else {
+                Alert.alert('Error', result.message);
+              }
+            } catch (error) {
+              console.error('Error in delete process:', error);
+              Alert.alert('Error', 'An unexpected error occurred. Please try again.');
+            } finally {
+              setIsDeleting(false);
+              setDeleteStatus('');
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   return (
     <View style={tw`flex-1 bg-black`}>
       <ScrollView>
@@ -110,9 +159,24 @@ const ClientProfile = ({ navigation, route }: any) => {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
+            <TouchableOpacity 
+              onPress={confirmDeleteClient}
+              disabled={isDeleting}
+              style={tw`bg-red-500/20 p-2 rounded-full`}>
+              <Ionicons 
+                name="trash-outline" 
+                size={20} 
+                color={isDeleting ? Colors.gray : "#FD5555"} 
+              />
+            </TouchableOpacity>
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
-            <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
+            <Image 
+              source={{ 
+                uri: clientData?.profileImage || DEFAULT_PROFILE_IMAGE 
+              }} 
+              style={tw`w-40 h-40 rounded-3xl`} 
+            />
             <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             <Text style={textStyle(12, '400', Colors.whiteShade)}>
               Trainer {clientData?.trainerName}
@@ -168,7 +232,7 @@ const ClientProfile = ({ navigation, route }: any) => {
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
           <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
-            <ProgressChart />
+          <WeightLossTracker clientId={clientId} />
           </View>
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
@@ -177,6 +241,22 @@ const ClientProfile = ({ navigation, route }: any) => {
           </View>
         </View>
       </ScrollView>
+
+      {/* Delete Loading Modal */}
+      <Modal
+        transparent={true}
+        visible={isDeleting}
+        animationType="fade"
+        onRequestClose={() => {}}>
+        <View style={tw`flex-1 bg-black/50 justify-center items-center`}>
+          <View style={tw`bg-[#1D1E24] p-6 rounded-3xl min-w-[200px] items-center`}>
+            <ActivityIndicator size="large" color="#FD5555" />
+            <Text style={tw`text-white font-medium mt-4 text-center`}>
+              {deleteStatus}
+            </Text>
+          </View>
+        </View>
+      </Modal>
 
       {/* Fee Details Edit Modal */}
       <Modal
