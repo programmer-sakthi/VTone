@@ -11,9 +11,8 @@ export interface WorkoutPlan {
   trainerId: string;
   exercises: {
     workoutName: string;
-    sets: { reps: string; weight: string }[];
   }[];
-  lastEditor?: string;
+  lastEditor: string;
 }
 
 /**
@@ -28,14 +27,16 @@ const fetchAllWorkoutPlans = async (): Promise<{ success: boolean; data?: Workou
     const workoutPlans: WorkoutPlan[] = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
-        workoutPlanId: doc.id, // Use Firestore document ID as workoutPlanId
-        workoutPlanName: data.workoutPlanName,
-        workoutPlanPicture: data.workoutPlanPicture,
-        workoutPlanTime: data.workoutPlanTime,
-        date: data.date,
-        trainerId: data.trainerId,
-        exercises: data.exercises,
-        lastEditor: data.lastEditor,
+        workoutPlanId: doc.id,
+        workoutPlanName: data.workoutPlanName || '',
+        workoutPlanPicture: data.workoutPlanPicture || '',
+        workoutPlanTime: data.workoutPlanTime || '',
+        date: data.date || '',
+        trainerId: data.trainerId || '',
+        exercises: Array.isArray(data.exercises) ? data.exercises.map((exercise: any) => ({
+          workoutName: exercise.workoutName || ''
+        })) : [],
+        lastEditor: data.lastEditor || data.trainerId || ''
       };
     });
 

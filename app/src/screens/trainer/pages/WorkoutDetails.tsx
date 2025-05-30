@@ -6,7 +6,7 @@ import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const WorkoutDetails = ({ navigation, route }: any) => {
   const { plan } = route.params;
-  const { fetchData } = useContext(TrainerContext);
+  const { fetchData, workoutData } = useContext(TrainerContext);
 
   const handleDelete = () => {
     Alert.alert(
@@ -50,22 +50,33 @@ const WorkoutDetails = ({ navigation, route }: any) => {
 
         <Text className="mb-4 text-xl font-semibold text-white">Exercises:</Text>
 
-        {plan.exercises.map((exercise: any, index: number) => (
-          <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
-            <Text className="mb-2 text-lg font-bold text-white">{exercise.workoutName}</Text>
-            {exercise.sets && exercise.sets.length > 0 ? (
-              exercise.sets.map((set: any, setIndex: number) => (
-                <View key={setIndex} className="mb-2 ml-2">
-                  <Text className="text-gray-300">
-                    Set {setIndex + 1}: {set.reps} reps ----- {set.weight} kg
-                  </Text>
+        {plan.exercises.map((exercise: any, index: number) => {
+          const exerciseDetails = workoutData.find(
+            (workout) => workout.workoutName === exercise.workoutName
+          );
+
+          return (
+            <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
+              <View className="flex-row items-center">
+                {exerciseDetails?.workoutPicture && (
+                  <Image
+                    source={{ uri: exerciseDetails.workoutPicture }}
+                    className="mr-4 h-16 w-16 rounded-lg"
+                    resizeMode="cover"
+                  />
+                )}
+                <View className="flex-1">
+                  <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
+                  {exerciseDetails?.targetMuscles && (
+                    <Text className="mt-1 text-sm text-gray-400">
+                      Target: {exerciseDetails.targetMuscles.join(', ')}
+                    </Text>
+                  )}
                 </View>
-              ))
-            ) : (
-              <Text className="text-gray-400">No sets available</Text>
-            )}
-          </View>
-        ))}
+              </View>
+            </View>
+          );
+        })}
 
         <TouchableOpacity
           onPress={() => navigation.navigate('Edit Workout Plan', { plan })}

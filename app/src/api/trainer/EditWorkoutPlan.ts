@@ -17,7 +17,7 @@ export const editWorkoutPlan = async (
     workoutPlanName: string;
     trainerId: string;
     workoutPlanPicture: string; // Local image URI or existing Cloudinary URL
-    exercises: { exerciseRef: string; sets: number; reps: number }[];
+    exercises: { workoutName: string }[];
     workoutPlanTime: string;
     date: string;
   }

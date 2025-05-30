@@ -1,12 +1,66 @@
-import React, { useContext } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import React, { useContext, useState, useEffect } from 'react';
+import { View, Text, Image, TouchableOpacity, ScrollView, Alert, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { handleDeleteWorkoutPlan } from '~/api/trainer/DeleteWorkoutPlan';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { X } from 'lucide-react-native';
+import { assignWorkoutPlanToClient } from '~/api/trainer/AssignWorkoutPlanToClient';
 
-const EditPlan = ({ navigation, route }: any) => {
-  const { plan } = route.params;
-  const { fetchData } = useContext(TrainerContext);
+interface ExerciseSet {
+  reps: string;
+  weight: string;
+}
+
+interface ExerciseWithSets {
+  workoutName: string;
+  sets: ExerciseSet[];
+}
+
+interface RouteParams {
+  plan: any;
+  clientId: string;
+  selectedDate: string;
+}
+
+const EditPlan = ({ navigation, route }: { navigation: any; route: { params: RouteParams } }) => {
+  const { plan, clientId, selectedDate } = route.params;
+  const { workoutData, fetchData } = useContext(TrainerContext);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [isAssigning, setIsAssigning] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
+  const [exerciseSets, setExerciseSets] = useState<{ [key: string]: ExerciseSet[] }>({});
+  const [currentSets, setCurrentSets] = useState<ExerciseSet[]>([{ reps: '', weight: '' }]);
+  const [workoutDetails, setWorkoutDetails] = useState<{
+    workoutPicture: string;
+    targetMuscles: string[];
+  }>({ workoutPicture: '', targetMuscles: [] });
+  const [searchQuery, setSearchQuery] = useState('');
+  const [emergencyExercises, setEmergencyExercises] = useState<string[]>([]);
+
+  useEffect(() => {
+    // Validate required data when component mounts
+    if (!clientId || !selectedDate) {
+      Alert.alert(
+        'Error',
+        'Missing client or date information. Please try again.',
+        [
+          {
+            text: 'Go Back',
+            onPress: () => navigation.goBack()
+          }
+        ]
+      );
+    }
+    console.log('Context values:', { clientId, selectedDate, planId: plan?.workoutPlanId });
+  }, [clientId, selectedDate]);
+
+  // Filter exercises that aren't in the plan
+  const filteredExercises = workoutData
+    .filter(workout => 
+      workout.workoutName.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !plan.exercises.some((ex: any) => ex.workoutName === workout.workoutName) &&
+      !emergencyExercises.includes(workout.workoutName)
+    );
 
   const handleDelete = () => {
     Alert.alert(
@@ -21,7 +75,6 @@ const EditPlan = ({ navigation, route }: any) => {
             const res = await handleDeleteWorkoutPlan(plan.workoutPlanId, plan.workoutPlanPicture);
             if (res.success) {
               Alert.alert('Deleted', res.message);
-              fetchData();
               navigation.goBack();
             } else {
               Alert.alert('Error', res.message);
@@ -32,57 +85,440 @@ const EditPlan = ({ navigation, route }: any) => {
     );
   };
 
+  const handleAddSet = () => {
+    setCurrentSets([...currentSets, { reps: '', weight: '' }]);
+  };
+
+  const handleRemoveSet = (index: number) => {
+    const updatedSets = [...currentSets];
+    updatedSets.splice(index, 1);
+    setCurrentSets(updatedSets);
+  };
+
+  const handleSave = () => {
+    if (selectedExercise) {
+      setExerciseSets(prev => ({
+        ...prev,
+        [selectedExercise]: currentSets.filter(set => set.reps && set.weight)
+      }));
+    }
+    setModalVisible(false);
+  };
+
+  const handleOpenModal = (exercise: any) => {
+    setSelectedExercise(exercise.workoutName);
+    setCurrentSets(exerciseSets[exercise.workoutName] || [{ reps: '', weight: '' }]);
+    const workout = workoutData.find(w => w.workoutName === exercise.workoutName);
+    if (workout) {
+      setWorkoutDetails({
+        workoutPicture: workout.workoutPicture,
+        targetMuscles: workout.targetMuscles,
+      });
+    }
+    setModalVisible(true);
+  };
+
+  const handleAddEmergencyExercise = (workoutName: string) => {
+    setEmergencyExercises(prev => [...prev, workoutName]);
+    setExerciseSets(prev => ({
+      ...prev,
+      [workoutName]: []
+    }));
+  };
+
+  const handleRemoveEmergencyExercise = (workoutName: string) => {
+    setEmergencyExercises(prev => prev.filter(name => name !== workoutName));
+    const { [workoutName]: removed, ...rest } = exerciseSets;
+    setExerciseSets(rest);
+  };
+
+  const handleAssignPlan = async () => {
+    // Check if required data exists
+    if (!clientId || !selectedDate || !plan?.workoutPlanId) {
+      Alert.alert(
+        'Error', 
+        'Missing required information. Please ensure client and date are selected.',
+        [
+          {
+            text: 'Go Back',
+            onPress: () => navigation.goBack()
+          }
+        ]
+      );
+      console.error('Missing route params:', { 
+        clientId, 
+        selectedDate, 
+        planId: plan?.workoutPlanId
+      });
+      return;
+    }
+
+    // Ensure exercises have valid data
+    const allExercises: ExerciseWithSets[] = [
+      ...(plan.exercises || []).map((exercise: any) => ({
+        workoutName: exercise.workoutName || '',
+        sets: (exerciseSets[exercise.workoutName] || []).map(set => ({
+          reps: set.reps || '',
+          weight: set.weight || ''
+        }))
+      })),
+      ...(emergencyExercises || []).map(workoutName => ({
+        workoutName: workoutName || '',
+        sets: (exerciseSets[workoutName] || []).map(set => ({
+          reps: set.reps || '',
+          weight: set.weight || ''
+        }))
+      }))
+    ];
+
+    console.log('Prepared exercises:', JSON.stringify(allExercises, null, 2));
+
+    // Check if any exercise has no sets
+    const exercisesWithoutSets = allExercises.filter(
+      exercise => !exercise.sets || exercise.sets.length === 0
+    );
+
+    // Check if any sets are missing reps or weight
+    const incompleteSets = allExercises.filter(exercise =>
+      exercise.sets.some(set => !set.reps || !set.weight)
+    );
+
+    if (exercisesWithoutSets.length > 0) {
+      Alert.alert(
+        'Missing Sets',
+        `Please add at least one set for:\n${exercisesWithoutSets
+          .map(ex => `• ${ex.workoutName}`)
+          .join('\n')}`
+      );
+      return;
+    }
+
+    if (incompleteSets.length > 0) {
+      Alert.alert(
+        'Incomplete Sets',
+        `Please complete reps and weight for all sets in:\n${incompleteSets
+          .map(ex => `• ${ex.workoutName}`)
+          .join('\n')}`
+      );
+      return;
+    }
+
+    try {
+      setIsAssigning(true);
+      console.log('Sending data:', {
+        clientId,
+        selectedDate,
+        workoutPlanId: plan.workoutPlanId,
+        exercisesCount: allExercises.length
+      });
+
+      const result = await assignWorkoutPlanToClient(
+        clientId,
+        selectedDate,
+        plan.workoutPlanId,
+        allExercises
+      );
+
+      if (result.success) {
+        await fetchData(); // Refresh the data
+        Alert.alert('Success', 'Workout plan assigned successfully');
+        navigation.goBack();
+      } else {
+        throw new Error(result.message || 'Failed to assign workout plan');
+      }
+    } catch (error) {
+      console.error('Error details:', error);
+      Alert.alert(
+        'Error',
+        'Failed to assign workout plan. Please check all exercise information is complete.'
+      );
+    } finally {
+      setIsAssigning(false);
+    }
+  };
+
+  const handleDeleteSet = (exerciseName: string, setIndex: number) => {
+    setExerciseSets(prev => ({
+      ...prev,
+      [exerciseName]: prev[exerciseName].filter((_, i) => i !== setIndex)
+    }));
+  };
+
   return (
-    <View className="flex-1 bg-black">
-      <View className="h-4 rounded-b-3xl bg-header_bg" />
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      className="flex-1"
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    >
+      <View className="flex-1 bg-black">
+        <View className="h-4 rounded-b-3xl bg-header_bg" />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} className="px-4 pt-4">
-        <View className="mb-6 items-center">
-          <Image
-            source={{ uri: plan.workoutPlanPicture }}
-            className="mb-4 h-40 w-40 rounded-2xl"
-            resizeMode="cover"
-          />
-          <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
-          <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
-          <Text className="text-base text-gray-400">{plan.date}</Text>
-        </View>
+        <ScrollView 
+          contentContainerStyle={{ paddingBottom: 100 }}
+          className="px-4 pt-4"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="mb-6 items-center">
+            <Image
+              source={{ uri: plan.workoutPlanPicture }}
+              className="mb-4 h-40 w-40 rounded-2xl"
+              resizeMode="cover"
+            />
+            <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
+            <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
+          </View>
 
-        <Text className="mb-4 text-xl font-semibold text-white">Exercises:</Text>
+          <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises:</Text>
 
-        {plan.exercises.map((exercise: any, index: number) => (
-          <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
-            <Text className="mb-2 text-lg font-bold text-white">{exercise.workoutName}</Text>
-            {exercise.sets && exercise.sets.length > 0 ? (
-              exercise.sets.map((set: any, setIndex: number) => (
-                <View key={setIndex} className="mb-2 ml-2">
-                  <Text className="text-gray-300">
-                    Set {setIndex + 1}: {set.reps} reps ----- {set.weight} kg
-                  </Text>
+          {plan.exercises.map((exercise: any, index: number) => {
+            const workout = workoutData.find(w => w.workoutName === exercise.workoutName);
+            const exerciseSetsArray = exerciseSets[exercise.workoutName] || [];
+            
+            return (
+              <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
+                <View className="flex-row gap-4">
+                  <Image 
+                    source={{ uri: workout?.workoutPicture }} 
+                    className="h-20 w-20 rounded-lg"
+                  />
+                  <View className="flex-1">
+                    <View className="flex-row justify-between items-center">
+                      <View className="flex-1">
+                        <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
+                        {workout?.targetMuscles && (
+                          <Text className="text-sm text-gray-400">{workout.targetMuscles.join(', ')}</Text>
+                        )}
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => handleOpenModal(exercise)}
+                        className="bg-blue-500 px-4 py-2 rounded-lg"
+                      >
+                        <Text className="text-white font-semibold">
+                          {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {exerciseSetsArray.length > 0 && (
+                      <View className="mt-4">
+                        {exerciseSetsArray.map((set, setIndex) => (
+                          <View key={setIndex} className="flex-row justify-between items-center mb-2">
+                            <View className="flex-row items-center gap-2">
+                              <Text className="text-gray-400">Set {setIndex + 1}:</Text>
+                              <Text className="text-white">{set.weight} kg</Text>
+                              <Text className="text-gray-400">×</Text>
+                              <Text className="text-white">{set.reps} reps</Text>
+                            </View>
+                            <TouchableOpacity
+                              onPress={() => handleDeleteSet(exercise.workoutName, setIndex)}
+                              className="p-2"
+                            >
+                              <X color="#ef4444" size={16} />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                  </View>
                 </View>
-              ))
-            ) : (
-              <Text className="text-gray-400">No sets available</Text>
+              </View>
+            );
+          })}
+
+          <View className="mt-6">
+            <Text className="mb-4 text-xl font-semibold text-white">Emergency Exercises:</Text>
+            
+            {emergencyExercises.length > 0 && (
+              <View className="mb-6">
+                <Text className="mb-2 text-base font-semibold text-gray-400">Added Emergency Exercises:</Text>
+                {emergencyExercises.map((workoutName) => {
+                  const workout = workoutData.find(w => w.workoutName === workoutName);
+                  const exerciseSetsArray = exerciseSets[workoutName] || [];
+                  
+                  return (
+                    <View key={workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
+                      <View className="flex-row gap-4">
+                        <Image 
+                          source={{ uri: workout?.workoutPicture }} 
+                          className="h-20 w-20 rounded-lg"
+                        />
+                        <View className="flex-1">
+                          <View className="flex-row justify-between items-center">
+                            <View className="flex-1">
+                              <Text className="text-lg font-bold text-white">{workoutName}</Text>
+                              {workout?.targetMuscles && (
+                                <Text className="text-sm text-gray-400">{workout.targetMuscles.join(', ')}</Text>
+                              )}
+                            </View>
+                            <View className="flex-row gap-2">
+                              <TouchableOpacity
+                                onPress={() => handleOpenModal({ workoutName })}
+                                className="bg-blue-500 px-4 py-2 rounded-lg"
+                              >
+                                <Text className="text-white font-semibold">
+                                  {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() => handleRemoveEmergencyExercise(workoutName)}
+                                className="bg-red-500 px-4 py-2 rounded-lg"
+                              >
+                                <Text className="text-white font-semibold">Remove</Text>
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+
+                          {exerciseSetsArray.length > 0 && (
+                            <View className="mt-4">
+                              {exerciseSetsArray.map((set, setIndex) => (
+                                <View key={setIndex} className="flex-row justify-between items-center mb-2">
+                                  <View className="flex-row items-center gap-2">
+                                    <Text className="text-gray-400">Set {setIndex + 1}:</Text>
+                                    <Text className="text-white">{set.weight} kg</Text>
+                                    <Text className="text-gray-400">×</Text>
+                                    <Text className="text-white">{set.reps} reps</Text>
+                                  </View>
+                                  <TouchableOpacity
+                                    onPress={() => handleDeleteSet(workoutName, setIndex)}
+                                    className="p-2"
+                                  >
+                                    <X color="#ef4444" size={16} />
+                                  </TouchableOpacity>
+                                </View>
+                              ))}
+                            </View>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            <Text className="mb-2 text-base font-semibold text-gray-400">Add More Exercises:</Text>
+            <View className="mb-4 flex-row items-center rounded-4xl bg-[#393C43] px-4 py-3">
+              <TextInput
+                placeholder="Search Exercises..."
+                placeholderTextColor="#999"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                className="flex-1 text-xl font-semibold text-white"
+              />
+              <Ionicons name="search" size={24} color="white" />
+            </View>
+
+            {searchQuery && (
+              <View className="mb-6">
+                <Text className="mb-2 text-base font-semibold text-gray-400">Available Exercises:</Text>
+                {filteredExercises.map((workout) => (
+                  <View key={workout.workoutName} className="mb-4 rounded-2xl bg-gray-90 p-4">
+                    <View className="flex-row gap-4">
+                      <Image 
+                        source={{ uri: workout.workoutPicture }} 
+                        className="h-20 w-20 rounded-lg"
+                      />
+                      <View className="flex-1">
+                        <View className="flex-row justify-between items-center">
+                          <View className="flex-1">
+                            <Text className="text-lg font-bold text-white">{workout.workoutName}</Text>
+                            <Text className="text-sm text-gray-400">{workout.targetMuscles.join(', ')}</Text>
+                          </View>
+                          <TouchableOpacity
+                            onPress={() => handleAddEmergencyExercise(workout.workoutName)}
+                            className="bg-green-500 px-4 py-2 rounded-lg"
+                          >
+                            <Text className="text-white font-semibold">Add</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
             )}
           </View>
-        ))}
 
-        <TouchableOpacity
-          onPress={() => navigation.navigate('Edit Workout', { plan })}
-          className="mt-6 h-14 items-center justify-center rounded-xl bg-red-500"
-        >
-          <Text className="text-xl font-bold text-white">Edit Plan</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleAssignPlan}
+            disabled={isAssigning}
+            className={`mt-6 h-14 items-center justify-center rounded-xl ${isAssigning ? 'bg-gray-500' : 'bg-red-500'}`}
+          >
+            <Text className="text-xl font-bold text-white">
+              {isAssigning ? 'Assigning Plan...' : 'Assign Plan'}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
 
-        <TouchableOpacity
-          onPress={handleDelete}
-          className="mt-4 h-14 flex-row items-center justify-center rounded-xl bg-gray-800"
-        >
-          <Ionicons name="trash-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
-          <Text className="text-lg font-bold text-red-500">Delete Plan</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+        <Modal visible={modalVisible} animationType="slide" transparent={true}>
+          <KeyboardAvoidingView 
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            className="flex-1"
+          >
+            <View className="flex-1 justify-center rounded-3xl bg-black/90 p-4">
+              <View className="rounded-3xl bg-gray-90 p-4">
+                <View className="mb-4 flex-row items-center gap-4 space-x-4">
+                  <Image 
+                    source={{ uri: workoutDetails.workoutPicture }} 
+                    className="h-36 w-36 rounded-xl" 
+                  />
+                  <View className="flex-1">
+                    <Text className="mb-2 text-xl font-semibold text-white">{selectedExercise}</Text>
+
+                    {currentSets.map((set, index) => (
+                      <View key={index} className="mb-2 flex-row gap-2">
+                        <Text className="mt-3 text-white">{index + 1}</Text>
+                        <TextInput
+                          placeholder="0 Kg"
+                          placeholderTextColor="#71717A"
+                          value={set.weight}
+                          onChangeText={(text) =>
+                            setCurrentSets((prev) =>
+                              prev.map((s, i) => (i === index ? { ...s, weight: text } : s))
+                            )
+                          }
+                          className="flex-1 rounded-lg bg-black py-3 text-center font-semibold text-white"
+                          keyboardType="numeric"
+                        />
+                        <TextInput
+                          placeholder="0 reps"
+                          placeholderTextColor="#71717A"
+                          value={set.reps}
+                          onChangeText={(text) =>
+                            setCurrentSets((prev) =>
+                              prev.map((s, i) => (i === index ? { ...s, reps: text } : s))
+                            )
+                          }
+                          className="flex-1 rounded-lg bg-black py-3 text-center font-semibold text-white"
+                          keyboardType="numeric"
+                        />
+                        <TouchableOpacity
+                          className="rounded-2xl bg-black/40 p-2"
+                          onPress={() => handleRemoveSet(index)}>
+                          <X color={'#ffffff'} size={20} />
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                <TouchableOpacity onPress={handleAddSet}>
+                  <Text className="mb-4 mt-2 text-center text-red-500">ADD SET</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  className="mt-6 rounded-xl bg-red-500 py-3" 
+                  onPress={handleSave}
+                >
+                  <Text className="text-center font-semibold text-white">Close</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 

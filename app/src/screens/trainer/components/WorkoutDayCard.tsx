@@ -28,12 +28,9 @@ const WorkoutDayCard = ({
     : 0;
 
   const handleNavigate = () => {
-    navigation.navigate('Assign Plan', {
-      plan: workout || null,
-      planType: 'workout',
+    navigation.navigate('Client Workout Plan', {
       clientId,
       selectedDate: date.format('YYYY-MM-DD'),
-      isEdit: !!workout,
     });
   };
 

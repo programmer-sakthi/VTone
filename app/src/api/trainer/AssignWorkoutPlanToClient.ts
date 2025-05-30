@@ -1,6 +1,22 @@
 import { doc, updateDoc, getDoc } from "firebase/firestore";
 import { db } from "~/firebase/firebaseConfig";
 
+interface ExerciseSet {
+  reps: string;
+  weight: string;
+}
+
+interface Exercise {
+  workoutName: string;
+  sets: ExerciseSet[];
+}
+
+interface WorkoutPlanEntry {
+  date: string;
+  workoutPlanId: string;
+  exercises?: Exercise[];
+}
+
 /**
  * Assigns or updates a workout plan for a client on a specific date,
  * maintaining a rolling 3-month history (max 90 entries).
@@ -9,11 +25,12 @@ import { db } from "~/firebase/firebaseConfig";
 export const assignWorkoutPlanToClient = async (
   clientId: string,
   date: string,
-  workoutPlanId: string
+  workoutPlanId: string,
+  exercises?: Exercise[]
 ) => {
   const clientRef = doc(db, "Clients", clientId);
   const clientSnap = await getDoc(clientRef);
-  const prevList: { date: string; workoutPlanId: string }[] = clientSnap.exists()
+  const prevList: WorkoutPlanEntry[] = clientSnap.exists()
     ? clientSnap.data().workoutPlanIdList ?? []
     : [];
 
@@ -22,12 +39,22 @@ export const assignWorkoutPlanToClient = async (
   let newList = prevList.map((entry) => {
     if (entry.date === date) {
       found = true;
-      return { date, workoutPlanId };
+      // Keep existing exercises if no new exercises provided
+      return { 
+        date, 
+        workoutPlanId,
+        exercises: exercises || entry.exercises 
+      };
     }
     return entry;
   });
+
   if (!found) {
-    newList = [...newList, { date, workoutPlanId }];
+    newList = [...newList, { 
+      date, 
+      workoutPlanId,
+      exercises 
+    }];
   }
 
   // Sort by date and keep only the latest 90 entries
@@ -36,4 +63,6 @@ export const assignWorkoutPlanToClient = async (
     .slice(-90);
 
   await updateDoc(clientRef, { workoutPlanIdList: newList });
+
+  return { success: true, message: "Workout plan assigned successfully" };
 };

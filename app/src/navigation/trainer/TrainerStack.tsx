@@ -88,8 +88,8 @@ interface WorkoutPlan {
   trainerId: string;
   exercises: {
     workoutName: string;
-    sets: { reps: string; weight: string }[];
   }[];
+  lastEditor: string;
 }
 
 // Define the DietPlan interface
@@ -101,6 +101,34 @@ interface DietPlan {
   trainerId: string;
   lastEditor: string;
 }
+
+// Define the navigation param list type
+type TrainerStackParamList = {
+  TrainerHome: undefined;
+  'WorkoutPlan': undefined;
+  'Diet Plan': undefined;
+  EditPlanScreen: undefined;
+  Exercise: { exerciseData: any };
+  'Add Exercise': { exerciseData: any };
+  CreateWorkout: undefined;
+  'Workout Details': { plan: any };
+  'Edit Workout Plan': { plan: any };
+  'Edit Workout': { plan: any };
+  'All Exercise': undefined;
+  ExerciseDetails: undefined;
+  'Edit Plan': {
+    plan: any;
+    clientId: string;
+    selectedDate: string;
+  };
+  'DietPlan Details': { plan: any };
+  'Edit Diet Plan': { plan: any };
+  'Assign Plan': { plan: any };
+  'My Profile': { trainerId: string | null };
+  ClientProfile: { trainerId: string | null };
+  'Workout Plan': { clientId: string | null };
+  'Client Workout Plan': { clientId: string | null };
+};
 
 export const TrainerContext = createContext<{
   clients: Client[];
@@ -128,7 +156,7 @@ export const TrainerContext = createContext<{
   fetchData: async () => {},
 });
 
-const Stack = createStackNavigator();
+const Stack = createStackNavigator<TrainerStackParamList>();
 
 const TrainerStack = () => {
   const [clients, setClients] = useState<Client[]>([]); // Explicitly define the type of clients
@@ -232,7 +260,10 @@ const TrainerStack = () => {
         <Stack.Screen
           name="Edit Plan"
           component={EditPlan}
-          initialParams={{ plan: null }}
+          options={{
+            title: 'Edit Workout Plan',
+            headerShown: true
+          }}
         />
         <Stack.Screen
           name="DietPlan Details"
@@ -256,7 +287,8 @@ const TrainerStack = () => {
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />
-        <Stack.Screen name='Workout Plan' component={ClientWorkoutTabNavigation} initialParams={{clienId:null}}/>
+        <Stack.Screen name='Workout Plan' component={WorkoutPlans} initialParams={{clientId: null}}/>
+        <Stack.Screen name='Client Workout Plan' component={ClientWorkoutTabNavigation} initialParams={{clientId: null}}/>
       </Stack.Navigator>
     </TrainerContext.Provider>
   );
