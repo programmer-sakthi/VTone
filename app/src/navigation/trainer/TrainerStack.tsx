@@ -25,6 +25,10 @@ import ExerciseDetails from '~/screens/trainer/pages/ExerciseDetails';
 import WorkoutPlans from '~/screens/trainer/pages/WorkoutPlans';
 import ExercisesTabNavigation from './ExercisesTabNavigation';
 import StartupScreen from '~/components/StartUpScreen';
+import ClientWorkoutTabNavigation from './ClientWorkoutPlanTabNavigation';
+import AddNewExercises from '~/screens/trainer/pages/assignplan/AddNewExercise';
+import EditPlan from '~/screens/trainer/pages/assignplan/EditPlan';
+import CreatePlan from '~/screens/trainer/pages/assignplan/CreatePlan';
 
 // Define the Client interface
 interface WeightProgressEntry {
@@ -217,13 +221,19 @@ const TrainerStack = () => {
         <Stack.Screen name="Diet Plan" component={TrainerDietTabNavigation} />
         <Stack.Screen name="EditPlanScreen" component={WorkoutScreen} />
         <Stack.Screen name="Exercise" component={AddExerceses} initialParams={{ exerciseData: null }} />
+        <Stack.Screen name="Add Exercise" component={AddNewExercises} initialParams={{ exerciseData: null }} />
         <Stack.Screen name="CreateWorkout" component={CreateWorkout} />
         {/* <Stack.Screen name="Notification" component={NotificationScreen} /> */}
         <Stack.Screen name="Workout Details" component={WorkoutDetails} initialParams={{plan : null}} />
         <Stack.Screen name="Edit Workout Plan" component={AddWorkoutPlan} initialParams={{ plan: null }} />
+        <Stack.Screen name="Edit Workout" component={CreatePlan} initialParams={{ plan: null }} />
         <Stack.Screen name="All Exercise" component={ExercisesTabNavigation} />
         <Stack.Screen name="ExerciseDetails" component={ExerciseDetails} />
-        
+        <Stack.Screen
+          name="Edit Plan"
+          component={EditPlan}
+          initialParams={{ plan: null }}
+        />
         <Stack.Screen
           name="DietPlan Details"
           component={DietPlanDetails}
@@ -246,7 +256,7 @@ const TrainerStack = () => {
           initialParams={{ trainerId: null }}
           options={{ headerShown: false }}
         />
-        <Stack.Screen name='Workout Plan' component={WorkoutPlans} initialParams={{clienId:null}}/>
+        <Stack.Screen name='Workout Plan' component={ClientWorkoutTabNavigation} initialParams={{clienId:null}}/>
       </Stack.Navigator>
     </TrainerContext.Provider>
   );
