@@ -27,6 +27,8 @@ import ExercisesTabNavigation from './ExercisesTabNavigation';
 import StartupScreen from '~/components/StartUpScreen';
 import ClientWorkoutTabNavigation from './ClientWorkoutPlanTabNavigation';
 import AddNewExercises from '~/screens/trainer/pages/assignplan/AddNewExercise';
+import EditPlan from '~/screens/trainer/pages/assignplan/EditPlan';
+import CreatePlan from '~/screens/trainer/pages/assignplan/CreatePlan';
 
 // Define the Client interface
 interface WeightProgressEntry {
@@ -224,9 +226,14 @@ const TrainerStack = () => {
         {/* <Stack.Screen name="Notification" component={NotificationScreen} /> */}
         <Stack.Screen name="Workout Details" component={WorkoutDetails} initialParams={{plan : null}} />
         <Stack.Screen name="Edit Workout Plan" component={AddWorkoutPlan} initialParams={{ plan: null }} />
+        <Stack.Screen name="Edit Workout" component={CreatePlan} initialParams={{ plan: null }} />
         <Stack.Screen name="All Exercise" component={ExercisesTabNavigation} />
         <Stack.Screen name="ExerciseDetails" component={ExerciseDetails} />
-        
+        <Stack.Screen
+          name="Edit Plan"
+          component={EditPlan}
+          initialParams={{ plan: null }}
+        />
         <Stack.Screen
           name="DietPlan Details"
           component={DietPlanDetails}

@@ -130,7 +130,7 @@ const CreatePlan = ({ navigation }: any) => {
   };
 
   const handleAddExercise = () => {
-    navigation.navigate('Exercise', { exercises, setExercises });
+    navigation.navigate('Add Exercise', { exercises, setExercises });
   };
 
   return (
