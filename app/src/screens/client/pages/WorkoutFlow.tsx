@@ -1,54 +1,80 @@
-import React, { useRef, useState, useEffect, useContext } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
+  Animated,
   Dimensions,
-  TouchableOpacity,
   GestureResponderEvent,
   StyleSheet,
-  Animated,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { addWorkoutProgress } from '~/api/client/addWorkoutProgress';
 import MediaDisplay, { MediaDisplayHandle } from '~/components/MediaDisplay';
-import WorkoutDetails from '../components/WorkoutDetails';
-import LogWorkoutPopup from '../components/LogWorkoutPopup';
 import { UserContext } from '~/context/ClientContext';
-import { addWorkoutEntry } from '../../../api/client/AddWorkoutLog'; // adjust path
+import LogWorkoutPopup from '../components/LogWorkoutPopup';
+import WorkoutDetails from '../components/WorkoutDetails';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
 
+const getToday = () => {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+};
+
 const WorkoutFlow = ({ navigation }: any) => {
-  const { workoutPlan, user } = useContext(UserContext);
-  const clientId = user?.id;
+  const { user } = useContext(UserContext);
   const [currentWorkoutIndex, setCurrentWorkoutIndex] = useState(0);
   const [currentSetIndex, setCurrentSetIndex] = useState(0);
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
   const translateY = useRef(new Animated.Value(HALF_SCREEN)).current;
   const touchStartY = useRef(0);
   const [isCompleted, setIsCompleted] = useState(false);
-
-  // Timer state
+  const [todayWorkout, setTodayWorkout] = useState<any>(null);
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-
-  // Modal state
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const onClose = () => setIsModalVisible(false);
-  const onAdd = (data: { weight: string; reps: string }) => {
-    console.log('Logged data:', data);
-    onClose();
-  };
-
-  // MediaDisplay ref
-  const mediaRef = useRef<MediaDisplayHandle>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const mediaRef = useRef<MediaDisplayHandle>(null);
 
-  // Derived workout data
-  const workout = workoutPlan.excercies[currentWorkoutIndex];
-  const setReps = workout.sets[currentSetIndex]?.reps || 0;
-  const workoutImage = workout.workoutPicture;
-  const workoutVideo = workout.workoutVideo;
+  useEffect(() => {
+    if (user?.workoutPlanIdList) {
+      const today = getToday();
+      const todayEntry = user.workoutPlanIdList.find((entry: any) => entry.date === today);
+      setTodayWorkout(todayEntry || null);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isRunning) {
+      interval = setInterval(() => setSeconds((prev) => prev + 1), 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
+  useEffect(() => {
+    if (todayWorkout?.exercises?.[currentWorkoutIndex]) {
+      setSeconds(0);
+      setIsVideoPlaying(false);
+    }
+  }, [currentWorkoutIndex, currentSetIndex, todayWorkout]);
+
+  if (!todayWorkout?.exercises?.length) {
+    return (
+      <View className="flex-1 items-center justify-center bg-[#111214]">
+        <Text className="text-xl text-white">No workout plan available for today</Text>
+      </View>
+    );
+  }
+
+  const workout = todayWorkout.exercises[currentWorkoutIndex] || {};
+  const setReps = workout.sets?.[currentSetIndex]?.reps || '0';
+  const workoutImage = workout.workoutPicture || '';
+  const workoutVideo = workout.workoutVideo || '';
 
   const formatTime = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -56,42 +82,30 @@ const WorkoutFlow = ({ navigation }: any) => {
     return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  // Timer effect
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isRunning) {
-      interval = setInterval(() => setSeconds((prev) => prev + 1), 1000);
-    } else clearInterval(interval);
-    return () => clearInterval(interval);
-  }, [isRunning]);
-
-  // Reload media on index change
-  useEffect(() => {
-    mediaRef.current?.reload(workoutVideo);
-    setSeconds(0);
-    setIsVideoPlaying(false);
-  }, [currentWorkoutIndex, currentSetIndex, workoutVideo]);
-
-  // Gesture handlers
   const handleTouchStart = (e: GestureResponderEvent) => {
     touchStartY.current = e.nativeEvent.pageY;
   };
+
   const handleTouchEnd = (e: GestureResponderEvent) => {
     const deltaY = e.nativeEvent.pageY - touchStartY.current;
     if (deltaY < -80) showDetails();
   };
+
   const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
     await mediaRef.current?.pause();
     const weightNum = Number(data.weight);
     const repsNum = Number(data.reps);
 
-    // 1) Log to Firestore
-    await addWorkoutEntry(clientId ? clientId : '', workout.workoutName, weightNum, repsNum);
+    await addWorkoutProgress({
+      clientId: user?.id || '',
+      workoutName: workout.workoutName,
+      date: getToday(),
+      setNumber: currentSetIndex + 1,
+      weight: weightNum,
+      reps: repsNum,
+    });
 
-    // 2) Close the modal
     setIsModalVisible(false);
-
-    // 3) Advance to next set/workout
     nextSetOrWorkout();
   };
 
@@ -99,6 +113,7 @@ const WorkoutFlow = ({ navigation }: any) => {
     setShowWorkoutDetails(true);
     Animated.timing(translateY, { toValue: 0, duration: 300, useNativeDriver: true }).start();
   };
+
   const hideDetails = () => {
     Animated.timing(translateY, {
       toValue: HALF_SCREEN,
@@ -112,7 +127,6 @@ const WorkoutFlow = ({ navigation }: any) => {
     toggleVideo();
   };
 
-  // Navigation between workouts and sets
   const prevSetOrWorkout = async () => {
     toggleTimer();
     await mediaRef.current?.pause();
@@ -120,16 +134,17 @@ const WorkoutFlow = ({ navigation }: any) => {
       setCurrentSetIndex(currentSetIndex - 1);
     } else {
       const prevWorkout =
-        (currentWorkoutIndex - 1 + workoutPlan.excercies.length) % workoutPlan.excercies.length;
+        (currentWorkoutIndex - 1 + todayWorkout.exercises.length) % todayWorkout.exercises.length;
       setCurrentWorkoutIndex(prevWorkout);
-      setCurrentSetIndex(workoutPlan.excercies[prevWorkout].sets.length - 1);
+      setCurrentSetIndex(todayWorkout.exercises[prevWorkout].sets.length - 1);
       setSeconds(0);
     }
     setIsVideoPlaying(false);
   };
+
   const nextSetOrWorkout = async () => {
     const isLastSet = currentSetIndex === workout.sets.length - 1;
-    const isLastWorkout = currentWorkoutIndex === workoutPlan.excercies.length - 1;
+    const isLastWorkout = currentWorkoutIndex === todayWorkout.exercises.length - 1;
 
     if (isLastSet && isLastWorkout) {
       await mediaRef.current?.pause();
@@ -159,7 +174,11 @@ const WorkoutFlow = ({ navigation }: any) => {
       </TouchableOpacity>
 
       <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <MediaDisplay ref={mediaRef} uri={workoutVideo} fallbackImage={workoutImage} />
+        <MediaDisplay
+          ref={mediaRef}
+          uri={workoutVideo || workoutImage}
+          fallbackImage={workoutImage}
+        />
         <View style={styles.overlay} />
         <View style={styles.infoPanel}>
           <Text style={styles.title}>{workout.workoutName}</Text>
@@ -343,7 +362,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   congratsButton: {
-    backgroundColor: 'red', // use your theme color
+    backgroundColor: 'red',
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,

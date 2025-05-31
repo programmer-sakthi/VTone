@@ -1,8 +1,8 @@
-import { View, Text, Animated, Image, TouchableOpacity, ScrollView, Linking } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { Animated, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 import SetsProgressChart from '~/components/SetsProgress';
 import { UserContext } from '~/context/ClientContext';
-import { useContext, useEffect, useState } from 'react';
-import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 
 const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
   const { workoutName, workoutPicture, workoutVideo, description, sets, targetMuscles } =
@@ -65,7 +65,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
             Details
           </Text>
-          {sets.map((set, idx) => (
+          {sets?.map((set, idx) => (
             <View
               key={idx}
               style={{
@@ -85,7 +85,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           Target Muscles
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 }}>
-          {targetMuscles.map((muscle, i) => (
+          {targetMuscles?.map((muscle, i) => (
             <View
               key={i}
               style={{
