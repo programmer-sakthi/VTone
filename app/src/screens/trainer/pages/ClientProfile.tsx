@@ -321,7 +321,7 @@ const ClientProfile = ({ navigation, route }: any) => {
           <WeightLossTracker clientId={clientId} />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
-          <View style={tw`bg-neutral-900 rounded-xl mt-2`}>
+          <View style={tw`bg-transparent rounded-xl mt-2 mb-4`}>
             <AttendanceCalendar clientId={clientId}/>
           </View>
         </View>
