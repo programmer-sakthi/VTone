@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, Image, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 import { Ionicons } from '@expo/vector-icons';
 import tw from 'twrnc';
+import { sendFeeReminder } from '~/services/whatsappService';
+import CustomModal from '~/components/CustomModal';
 
 interface ClientFeeDetails {
   id: string;
@@ -26,6 +28,9 @@ const PLAN_DURATIONS = {
 const FeeManagement = () => {
   const [clients, setClients] = useState<ClientFeeDetails[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sendingReminder, setSendingReminder] = useState<string | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMessage, setModalMessage] = useState('');
 
   const fetchClients = async () => {
     try {
@@ -90,6 +95,37 @@ const FeeManagement = () => {
     });
   };
 
+  const handleSendReminder = async (client: ClientFeeDetails) => {
+    try {
+      setSendingReminder(client.id);
+      const { remainingDays, dueDate } = calculateDaysRemaining(
+        client.feeDetails.lastFeeDate,
+        client.feeDetails.plan
+      );
+
+      const response = await sendFeeReminder({
+        phone: client.phone,
+        name: client.name,
+        dueDate: formatDate(dueDate),
+        planType: client.feeDetails.plan,
+        daysOverdue: remainingDays < 0 ? Math.abs(remainingDays) : undefined
+      });
+
+      if (response.success) {
+        setModalMessage('Reminder sent successfully!');
+      } else {
+        setModalMessage(`Failed to send reminder: ${response.error}`);
+      }
+      setModalVisible(true);
+    } catch (error: any) {
+      console.error('Error sending reminder:', error);
+      setModalMessage(`Error: ${error.message}`);
+      setModalVisible(true);
+    } finally {
+      setSendingReminder(null);
+    }
+  };
+
   const renderItem = ({ item }: { item: ClientFeeDetails }) => {
     const { remainingDays, dueDate } = calculateDaysRemaining(
       item.feeDetails.lastFeeDate,
@@ -140,8 +176,18 @@ const FeeManagement = () => {
           </View>
 
           {(remainingDays <= 10 || remainingDays < 0) && (
-            <TouchableOpacity onPress={() => {}} style={tw`bg-[#FD5555] p-2 rounded-full`}>
-              <Ionicons name="notifications" size={18} color="white" />
+            <TouchableOpacity
+              onPress={() => handleSendReminder(item)}
+              disabled={sendingReminder === item.id}
+              style={[
+                tw`bg-[#FD5555] p-2 rounded-full`,
+                sendingReminder === item.id && tw`opacity-50`
+              ]}>
+              <Ionicons 
+                name={sendingReminder === item.id ? "hourglass" : "notifications"} 
+                size={18} 
+                color="white" 
+              />
             </TouchableOpacity>
           )}
         </View>
@@ -164,6 +210,11 @@ const FeeManagement = () => {
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={tw`pb-4`}
+      />
+      <CustomModal
+        visible={modalVisible}
+        message={modalMessage}
+        onClose={() => setModalVisible(false)}
       />
     </View>
   );
