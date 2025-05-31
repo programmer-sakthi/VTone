@@ -43,7 +43,7 @@ const DietMacroProgress: React.FC<DietMacroProgressProps> = ({
           <Text className="text-lg font-bold text-white">{caloriesEaten} Kcal</Text>
         </View>
         <View className="flex-1 items-center">
-          <View className="h-20 w-20 flex-row items-center justify-center rounded-full bg-red-400">
+          <View className="h-24 w-24 flex-row items-center justify-center rounded-full bg-red-600">
             <Text className="text-2xl font-bold text-white">{caloriesLeft}</Text>
           </View>
           <Text className="mt-1 text-xs text-gray-300">left {caloriesGoal} kcal</Text>
@@ -60,7 +60,7 @@ const DietMacroProgress: React.FC<DietMacroProgressProps> = ({
           const strokeDash = progress * CIRCLE_CIRCUMFERENCE;
 
           return (
-            <View key={macro.label} className="flex-1 items-center rounded-2xl bg-gray-80 py-10">
+            <View key={macro.label} className="flex-1 items-center rounded-2xl bg-gray-80 py-4">
               <Svg height="60" width="60" viewBox="0 0 100 100">
                 <Circle
                   cx="50"

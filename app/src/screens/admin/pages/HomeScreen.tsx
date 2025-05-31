@@ -117,7 +117,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
       {/* Header Section */}
       <View style={{ height: '20%', backgroundColor: Colors.background }}>
         <View
-          className="flex-1 flex-col p-4 pt-12"
+          className="flex-1 flex-col p-4 pt-6"
           style={{
             backgroundColor: Colors.gray,
             borderBottomLeftRadius: 24,
@@ -125,7 +125,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           }}>
           <View className="flex-row items-center justify-between">
             {/* Display the current date */}
-            <Text style={textStyle(14, '400', Colors.whiteShade)}>{currentDate}</Text>
+            <Text style={textStyle(20, '400', Colors.whiteShade)}>{currentDate}</Text>
             <TouchableOpacity style={{ padding: 8 }} onPress={logout}>
               <Ionicons name="log-out-outline" size={26} color={Colors.whiteShade} />
             </TouchableOpacity>
@@ -134,13 +134,13 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           <View className="mt-4 flex-row items-center">
             <Image
               source={{ uri: 'https://api.samplefaces.com/face?width=150&n=1' }}
-              style={{ width: 40, height: 40, borderRadius: 10, marginRight: 8 }}
+              style={{ width: 80, height: 80, borderRadius: 10, marginRight: 8 }}
             />
             <View>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Hello, Admin</Text>
+              <Text style={textStyle(38, '600', Colors.whiteShade)}>Hello, Admin</Text>
               {/* Display the total trainers and clients */}
-              <Text style={textStyle(14, '200', Colors.whiteShade)}>
-                {totalClients} Clients {totalTrainers} Trainers
+              <Text style={textStyle(14, '300', Colors.whiteShade)}>
+                <Text className='font-bold'>{totalClients}</Text> Clients, <Text className='font-bold'>{totalTrainers} </Text>Trainers
               </Text>
             </View>
           </View>
@@ -152,18 +152,20 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         {/* Dashboard Section */}
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
         <View className="mt-3 flex-row justify-between">
-          <View
+          <TouchableOpacity
             className="w-1/2 items-start rounded-xl  p-3"
-            style={{ backgroundColor: Colors.darkbackground }}>
+            style={{ backgroundColor: Colors.darkbackground }}
+            onPress={() => navigation.navigate('Trainer')}>
             <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalTrainers}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Trainers</Text>
-          </View>
-          <View
+          </TouchableOpacity>
+          <TouchableOpacity
             className="ml-2 w-1/2 items-start rounded-xl p-3"
-            style={{ backgroundColor: Colors.darkbackground }}>
+            style={{ backgroundColor: Colors.darkbackground }}
+            onPress={() => navigation.navigate('Clients')}>
             <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalClients}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Clients</Text>
-          </View>
+          </TouchableOpacity>
         </View>
 
         {/* Fees Management */}
@@ -218,10 +220,10 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         ].map((item, index) => (
           <TouchableOpacity
             key={index}
-            className="mt-3 flex-row justify-between rounded-xl  px-3 py-6"
+            className="mt-3 flex-row justify-between rounded-xl  px-3 py-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate(item.nav)}>
-            <Text style={[textStyle(14, '500', Colors.whiteShade), { marginTop: 0 }]}>
+            <Text style={[textStyle(18, '600', Colors.whiteShade), { marginTop: 0 }]}>
               {item.title}
             </Text>
             <View style={{ padding: 4, backgroundColor: Colors.background, borderRadius: 7 }}>

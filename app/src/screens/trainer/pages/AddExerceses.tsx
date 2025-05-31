@@ -61,7 +61,7 @@ const AddExercises = ({ navigation, route }: any) => {
             const workoutDetails = workoutData.find(w => w.workoutName === exercise.workoutName);
             return (
               <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-                <View className="flex-row gap-4">
+                <View className="flex-row gap-4 items-center">
                   <Image 
                     source={{ uri: workoutDetails?.workoutPicture }} 
                     className="h-20 w-20 rounded-lg"
@@ -76,7 +76,7 @@ const AddExercises = ({ navigation, route }: any) => {
                       </View>
                       <TouchableOpacity
                         onPress={() => handleToggleSelect(false, exercise)}
-                        className="bg-red-500 px-4 py-2 rounded-lg"
+                        className="bg-red-600 px-4 py-2 rounded-lg"
                       >
                         <Text className="text-white font-semibold">Remove</Text>
                       </TouchableOpacity>
@@ -100,12 +100,12 @@ const AddExercises = ({ navigation, route }: any) => {
           )
           .map((exercise) => (
             <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-              <View className="flex-row gap-4">
+              <View className="flex-row gap-4 items-center">
                 <Image 
                   source={{ uri: exercise.workoutPicture }} 
                   className="h-20 w-20 rounded-lg"
                 />
-                <View className="flex-1">
+                <View className="flex-1 items-center">
                   <View className="flex-row justify-between items-center">
                     <View className="flex-1">
                       <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
@@ -113,7 +113,7 @@ const AddExercises = ({ navigation, route }: any) => {
                     </View>
                     <TouchableOpacity
                       onPress={() => handleToggleSelect(true, exercise)}
-                      className="bg-green-500 px-4 py-2 rounded-lg"
+                      className="bg-red-500 px-4 py-2 rounded-lg"
                     >
                       <Text className="text-white font-semibold">Add</Text>
                     </TouchableOpacity>

@@ -6,6 +6,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { fetchHydration } from '~/api/client/hydration';
 import { db } from '~/firebase/firebaseConfig';
+import BottleProgressBar from './BottleProgressBar';
 
 export default function ClientProgress({ navigation }: any) {
   return (
@@ -89,10 +90,9 @@ function HydrationCard({ navigation }: any) {
           <Text className="mb-2 text-xs text-white/70">
             {hydrationData.glassCount}/{hydrationData.targetGlassCount} glasses ({targetLiters}L)
           </Text>
-          <View className="h-3 w-full overflow-hidden rounded-full bg-white/20">
-            <View
-              className="h-full bg-white"
-              style={{ width: `${Math.min(hydrationProgress, 100)}%` }}
+          <View className="flex-1 w-full overflow-hidden ">
+            <BottleProgressBar
+              progress={hydrationProgress}
             />
           </View>
         </View>
