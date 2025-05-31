@@ -4,7 +4,25 @@ import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 import SetsProgressChart from '~/components/SetsProgress';
 import { UserContext } from '~/context/ClientContext';
 
-const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
+interface WorkoutSet {
+  reps: string;
+  weight: string;
+}
+
+interface WorkoutDetailsProps {
+  translateY: Animated.Value;
+  hideModelPanel: () => void;
+  workoutData: {
+    workoutName: string;
+    workoutPicture: string;
+    workoutVideo: string;
+    description: string;
+    sets: WorkoutSet[];
+    targetMuscles: string[];
+  };
+}
+
+const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDetailsProps) => {
   const { workoutName, workoutPicture, workoutVideo, description, sets, targetMuscles } =
     workoutData;
   const [loggedSets, setLoggedSets] = useState<SetReps[]>([]);
@@ -14,7 +32,6 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
   useEffect(() => {
     (async () => {
       const entries = await getWorkoutEntries(clientId, workoutName);
-      console.log(entries);
       setLoggedSets(entries);
     })();
   }, [clientId, workoutName]);
@@ -65,7 +82,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
             Details
           </Text>
-          {sets?.map((set, idx) => (
+          {sets?.map((set: WorkoutSet, idx: number) => (
             <View
               key={idx}
               style={{
@@ -85,7 +102,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           Target Muscles
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 }}>
-          {targetMuscles?.map((muscle, i) => (
+          {targetMuscles?.map((muscle: string, i: number) => (
             <View
               key={i}
               style={{
@@ -116,7 +133,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }) => {
           </Text>
         </TouchableOpacity>
 
-        {loggedSets.length && <SetsProgressChart sets={loggedSets} />}
+        {loggedSets.length > 0 && <SetsProgressChart sets={loggedSets} />}
       </ScrollView>
 
       <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>

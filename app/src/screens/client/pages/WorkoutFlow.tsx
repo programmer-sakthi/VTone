@@ -84,7 +84,9 @@ const WorkoutFlow = ({ navigation }: any) => {
 
   const handleTouchEnd = (e: GestureResponderEvent) => {
     const deltaY = e.nativeEvent.pageY - touchStartY.current;
-    if (deltaY < -80) showDetails();
+    if (deltaY < -80) {
+      showDetails();
+    }
   };
 
   const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
@@ -107,7 +109,11 @@ const WorkoutFlow = ({ navigation }: any) => {
 
   const showDetails = () => {
     setShowWorkoutDetails(true);
-    Animated.timing(translateY, { toValue: 0, duration: 300, useNativeDriver: true }).start();
+    Animated.timing(translateY, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
   };
 
   const hideDetails = () => {
@@ -167,13 +173,15 @@ const WorkoutFlow = ({ navigation }: any) => {
     <View style={styles.container}>
       <WorkoutImage imageUrl={workoutImage} fallbackImage={workoutImage} />
 
-      <WorkoutInfoPanel
-        workoutName={workout.workoutName}
-        timer={formatTime(seconds)}
-        currentSet={currentSetIndex + 1}
-        restTime="5-10 min"
-        reps={setReps}
-      />
+      <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+        <WorkoutInfoPanel
+          workoutName={workout.workoutName}
+          timer={formatTime(seconds)}
+          currentSet={currentSetIndex + 1}
+          restTime="5-10 min"
+          reps={setReps}
+        />
+      </View>
 
       <WorkoutFlowControls
         isRunning={isRunning}
@@ -199,13 +207,23 @@ const WorkoutFlow = ({ navigation }: any) => {
           onAdd={handleLogAndAdvance}
         />
       )}
+
       {showWorkoutDetails && (
-        <WorkoutDetails
-          translateY={translateY}
-          hideModelPanel={hideDetails}
-          workoutData={workout}
-        />
+        <Animated.View
+          style={[
+            styles.detailsContainer,
+            {
+              transform: [{ translateY }],
+            },
+          ]}>
+          <WorkoutDetails
+            translateY={translateY}
+            hideModelPanel={hideDetails}
+            workoutData={workout}
+          />
+        </Animated.View>
       )}
+
       {isCompleted && (
         <WorkoutCompletionOverlay onContinue={() => navigation.navigate('ClientHome')} />
       )}
@@ -215,6 +233,16 @@ const WorkoutFlow = ({ navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#111214' },
+  content: { flex: 1 },
+  detailsContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#111214',
+    zIndex: 10,
+  },
   backBtn: {
     position: 'absolute',
     left: 20,
@@ -224,7 +252,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(100,100,100,0.6)',
     borderRadius: 10,
   },
-  content: { flex: 1 },
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
   infoPanel: {
     position: 'absolute',
