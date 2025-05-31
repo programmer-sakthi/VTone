@@ -1,10 +1,12 @@
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-
 import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import StartupScreen from '~/components/StartUpScreen';
 import { UserContext } from '~/context/ClientContext';
 import ProgressiveOverloadGraph from '../components/Progress/ProgressiveOverloadGraph';
+import WorkoutExerciseItem from '../components/Workouts/WorkoutExerciseItem';
+import WorkoutHeader from '../components/Workouts/WorkoutHeader';
+import WorkoutStats from '../components/Workouts/WorkoutStats';
 
 const getToday = () => {
   const d = new Date();
@@ -58,57 +60,30 @@ const WorkoutPlan = ({ navigation }: any) => {
 
       <ScrollView className="sticky">
         <View className="pb-20 pt-96">
-          <View className="mb-4 rounded-2xl bg-black/0 p-4">
-            <Text className="mb-2 self-center rounded-lg border border-white px-3 py-1 text-center text-sm text-white">
-              {todayWorkout.exercises?.length || 0} WORKOUTS
-            </Text>
-            <Text className="text-center text-5xl font-bold text-white">Today's Workout</Text>
-            <Text className="mt-1 text-center text-lg text-gray-300">{todayWorkout.date}</Text>
-          </View>
+          <WorkoutHeader
+            exerciseCount={todayWorkout.exercises?.length || 0}
+            date={todayWorkout.date}
+          />
           <View className="rounded-t-3xl bg-[#111214] px-4 pt-12">
             <View className="mb-4 flex-row items-center justify-center">
               <Text className="text-2xl font-semibold text-white">Today</Text>
             </View>
             <View className="mb-4 h-px w-full bg-gray-400" />
-            <View className="mb-6 h-fit flex-row justify-around py-4">
-              <View className="items-center">
-                <Text className="text-2xl font-semibold text-white">45</Text>
-                <Text className="text-sm text-gray-400">Minutes</Text>
-              </View>
-              <View className="h-full w-px bg-gray-400" />
-              <View className="items-center">
-                <Text className="text-2xl font-semibold text-white">190</Text>
-                <Text className="text-sm text-gray-400">Calories</Text>
-              </View>
-              <View className="h-full w-px bg-gray-400" />
-              <View className="items-center">
-                <Text className="text-2xl font-semibold text-white">3 - 4</Text>
-                <Text className="text-sm text-gray-400">Sets</Text>
-              </View>
-            </View>
+            <WorkoutStats minutes={45} calories={190} sets="3 - 4" />
 
             {todayWorkout.exercises?.map(
               (item: { workoutName: string; sets: any[] }, index: number) => (
-                <TouchableOpacity
+                <WorkoutExerciseItem
                   key={index}
-                  className="mb-4 flex-row items-center rounded-xl bg-[#24262B] p-3"
+                  workoutName={item.workoutName}
+                  sets={item.sets}
+                  isSelected={selectedWorkout === item.workoutName}
                   onPress={() =>
                     setSelectedWorkout(
                       selectedWorkout === item.workoutName ? null : item.workoutName
                     )
-                  }>
-                  <Image
-                    source={{
-                      uri: 'https://www.gymshark.com/_next/image?url=https%3A%2F%2Fimages.ctfassets.net%2F8urtyqugdt2l%2F7DjCv2aBaPIABZ9wosGvJk%2F0d693d9d04fae848feac8779289e2d3c%2Fmobile-leg-exercises.jpg&w=3840&q=85',
-                    }}
-                    className="h-28 w-28 rounded-lg"
-                  />
-                  <View className="ml-4">
-                    <Text className="text-2xl font-semibold text-white">{item?.workoutName}</Text>
-                    <Text className="text-gray-300">{item?.sets.length} sets</Text>
-                    <Text className="text-gray-300">10-15 reps each</Text>
-                  </View>
-                </TouchableOpacity>
+                  }
+                />
               )
             )}
 

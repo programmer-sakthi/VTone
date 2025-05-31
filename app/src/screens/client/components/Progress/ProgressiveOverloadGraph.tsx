@@ -38,6 +38,18 @@ const ProgressiveOverloadGraph = ({
     return <Text className="text-white">Loading...</Text>;
   }
 
+  // Return early if there's not enough data to render a meaningful graph
+  if (!progressData || progressData.length < 2) {
+    return (
+      <View className="my-4">
+        <Text className="mb-2 text-xl font-bold text-white">
+          {type === 'weight' ? 'Weight Progress' : 'Reps Progress'}
+        </Text>
+        <Text className="text-gray-400">Not enough data to display progress graph</Text>
+      </View>
+    );
+  }
+
   // Chart dimensions
   const chartWidth = screenWidth - 48;
   const chartHeight = 220;

@@ -1,19 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  Dimensions,
-  GestureResponderEvent,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 import { addWorkoutProgress } from '~/api/client/addWorkoutProgress';
-import MediaDisplay, { MediaDisplayHandle } from '~/components/MediaDisplay';
+import { MediaDisplayHandle } from '~/components/MediaDisplay';
 import { UserContext } from '~/context/ClientContext';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
 import WorkoutDetails from '../components/WorkoutDetails';
+import WorkoutCompletionOverlay from '../components/Workouts/WorkoutCompletionOverlay';
+import WorkoutFlowControls from '../components/Workouts/WorkoutFlowControls';
+import WorkoutImage from '../components/Workouts/WorkoutImage';
+import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
+import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
@@ -169,63 +165,30 @@ const WorkoutFlow = ({ navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={24} color="white" />
-      </TouchableOpacity>
+      <WorkoutImage imageUrl={workoutImage} fallbackImage={workoutImage} />
 
-      <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <MediaDisplay
-          ref={mediaRef}
-          uri={workoutVideo || workoutImage}
-          fallbackImage={workoutImage}
-        />
-        <View style={styles.overlay} />
-        <View style={styles.infoPanel}>
-          <Text style={styles.title}>{workout.workoutName}</Text>
-          <Text style={styles.timer}>{formatTime(seconds)}</Text>
-          <View style={styles.statsBox}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{currentSetIndex + 1}</Text>
-              <Text style={styles.statLabel}>Set</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>5-10 min</Text>
-              <Text style={styles.statLabel}>Rest</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{setReps}</Text>
-              <Text style={styles.statLabel}>Reps</Text>
-            </View>
-          </View>
-        </View>
-      </View>
+      <WorkoutInfoPanel
+        workoutName={workout.workoutName}
+        timer={formatTime(seconds)}
+        currentSet={currentSetIndex + 1}
+        restTime="5-10 min"
+        reps={setReps}
+      />
 
-      <View style={styles.controls}>
-        <TouchableOpacity style={styles.arrowBtn} onPress={prevSetOrWorkout}>
-          <Ionicons name="chevron-back" size={24} color="white" />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.playBtn} onPress={toggleTimer}>
-          <Ionicons name={isRunning ? 'pause' : 'play'} size={30} color="white" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.arrowBtn}
-          onPress={async () => {
-            if (isVideoPlaying) {
-              toggleTimer();
-            }
-            await mediaRef.current?.pause();
-            setIsModalVisible(true);
-          }}>
-          <Ionicons name="chevron-forward" size={24} color="white" />
-        </TouchableOpacity>
-      </View>
+      <WorkoutFlowControls
+        isRunning={isRunning}
+        onPlayPause={toggleTimer}
+        onPrevious={prevSetOrWorkout}
+        onNext={async () => {
+          if (isVideoPlaying) {
+            toggleTimer();
+          }
+          await mediaRef.current?.pause();
+          setIsModalVisible(true);
+        }}
+      />
 
-      <View style={styles.swipeHint}>
-        <Text style={styles.hintText}>SWIPE UP TO VIEW DETAILS</Text>
-        <Ionicons name="chevron-up" size={20} color="white" />
-      </View>
+      <WorkoutSwipeHint />
 
       {isModalVisible && (
         <LogWorkoutPopup
@@ -244,21 +207,7 @@ const WorkoutFlow = ({ navigation }: any) => {
         />
       )}
       {isCompleted && (
-        <View style={styles.congratsOverlay}>
-          <View style={styles.congratsBox}>
-            <Text style={styles.congratsTitle}>🎉 Congratulations!</Text>
-            <Text style={styles.congratsMessage}>
-              You've completed your entire workout session.
-            </Text>
-            <TouchableOpacity
-              style={styles.congratsButton}
-              onPress={() => {
-                navigation.navigate('ClientHome');
-              }}>
-              <Text style={styles.congratsButtonText}>Continue</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <WorkoutCompletionOverlay onContinue={() => navigation.navigate('ClientHome')} />
       )}
     </View>
   );
@@ -302,30 +251,6 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 20, fontWeight: 'bold', color: 'white' },
   statLabel: { marginTop: 4, fontSize: 12, color: 'gray' },
   divider: { width: 1, height: '100%', backgroundColor: 'white' },
-  controls: {
-    position: 'absolute',
-    bottom: 80,
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingHorizontal: 32,
-  },
-  arrowBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: 'rgba(100,100,100,0.6)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playBtn: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'red',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   swipeHint: {
     position: 'absolute',
     bottom: 20,

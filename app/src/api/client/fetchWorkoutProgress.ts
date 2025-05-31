@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 interface WorkoutProgress {
@@ -18,8 +18,7 @@ export const fetchWorkoutProgress = async (clientId: string, workoutName: string
     
     const q = query(
       progressRef,
-      where('workoutName', '==', workoutName),
-      orderBy('timestamp', 'asc')
+      where('workoutName', '==', workoutName)
     );
     
     const querySnapshot = await getDocs(q);
@@ -29,7 +28,12 @@ export const fetchWorkoutProgress = async (clientId: string, workoutName: string
       progress.push(doc.data() as WorkoutProgress);
     });
     
-    return progress;
+    // Sort the progress array by timestamp in memory
+    return progress.sort((a, b) => {
+      const timeA = a.timestamp?.toDate?.() || new Date(0);
+      const timeB = b.timestamp?.toDate?.() || new Date(0);
+      return timeA.getTime() - timeB.getTime();
+    });
   } catch (error) {
     console.error('Error fetching workout progress:', error);
     throw error;
