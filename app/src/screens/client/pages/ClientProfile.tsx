@@ -281,7 +281,7 @@ const ProfileScreen = ({ navigation }: any) => {
                   <Text className="text-lg font-bold text-white">{label}:</Text>
                   <Text className="text-lg font-semibold text-white">{value}</Text>
                 </View>
-                {index < arr.length - 1 && <View className="h-px bg-gray-400" />}
+                {index < arr.length - 1 && <View className="h-px bg-gray-400/40" />}
               </View>
             ))}
             <TouchableOpacity
@@ -393,14 +393,14 @@ const ProfileScreen = ({ navigation }: any) => {
                       <Text className="text-2xl font-semibold text-white">{trainer.name}</Text>
                       <View className="flex-row items-center">
                         <View className="mr-2 flex-row items-center">
-                          <AntDesign name="star" size={16} color="#71FD55" />
+                          <AntDesign name="star" size={16} color="yellow" />
                           <Text className="ml-2 text-lg font-bold text-gray-400">
                             {' '}
                             {trainer.rating.toFixed(1)}{' '}
                           </Text>
                         </View>
                         <View className="flex-row items-center">
-                          <Entypo name="user" size={14} color="blue" />
+                          <Entypo name="user" size={14} color="#dd5639" />
                           <Text className="ml-2 text-lg font-bold text-gray-400">
                             {trainer.activeClients} Active Clients
                           </Text>
@@ -420,7 +420,7 @@ const ProfileScreen = ({ navigation }: any) => {
                     <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    className="ml-2 flex-1 items-center rounded-2xl border border-white py-3"
+                    className="ml-2 flex-1 items-center rounded-2xl py-3 bg-red-500/60"
                     onPress={() => setIsRatingModalVisible(true)}>
                     <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
                   </TouchableOpacity>
