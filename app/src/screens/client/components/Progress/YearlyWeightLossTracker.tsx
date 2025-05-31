@@ -23,7 +23,7 @@ const YearlyWeightLossTracker = () => {
   // Chart dimensions
   const chartWidth = screenWidth - 48;
   const chartHeight = 220;
-  const paddingHorizontal = 10;
+  const paddingHorizontal = 20;
   const paddingBottom = 30;
   const paddingTop = 20;
 

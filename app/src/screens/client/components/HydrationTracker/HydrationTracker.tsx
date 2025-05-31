@@ -121,11 +121,11 @@ export const HydrationTracker = () => {
         glassCount={glassCount}
         totalGlasses={totalGlasses}
         fillPercentage={fillPercentage}
+        glassSize={glassSize}
         onDecrease={handleDecrease}
         onIncrease={handleIncrease}
       />
 
-      <Text style={styles.glassInfo}>1 Glass ({glassSize} ml)</Text>
 
       <EditModal
         isVisible={isModalOpen}

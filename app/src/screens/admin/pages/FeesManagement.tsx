@@ -36,12 +36,12 @@ const FeeManagement = () => {
     try {
       const clientsCollection = collection(db, 'Clients');
       const clientSnapshot = await getDocs(clientsCollection);
-      const clientList = clientSnapshot.docs.map(doc => ({
+      const clientList = clientSnapshot.docs.map((doc) => ({
         ...doc.data(),
         id: doc.id,
       })) as ClientFeeDetails[];
 
-      setClients(clientList.filter(client => client.feeDetails));
+      setClients(clientList.filter((client) => client.feeDetails));
     } catch (error) {
       console.error('Error fetching clients:', error);
     } finally {
@@ -68,21 +68,21 @@ const FeeManagement = () => {
         text: 'OVERDUE',
         style: tw`bg-red-500/20`,
         textStyle: tw`text-red-500 font-medium text-sm`,
-        containerStyle: tw`border border-red-500/30`
+        containerStyle: tw`border border-red-500/30`,
       };
     } else if (daysRemaining <= 10) {
       return {
         text: `${daysRemaining} DAYS LEFT`,
         style: tw`bg-yellow-500/20`,
         textStyle: tw`text-yellow-500 font-medium text-sm`,
-        containerStyle: tw`border border-yellow-500/30`
+        containerStyle: tw`border border-yellow-500/30`,
       };
     } else {
       return {
         text: 'ACTIVE',
         style: tw`bg-emerald-500/20`,
         textStyle: tw`text-emerald-500 font-medium text-sm`,
-        containerStyle: tw`border border-emerald-500/30`
+        containerStyle: tw`border border-emerald-500/30`,
       };
     }
   };
@@ -91,7 +91,7 @@ const FeeManagement = () => {
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   };
 
@@ -127,7 +127,10 @@ const FeeManagement = () => {
   };
 
   const renderItem = ({ item }: { item: ClientFeeDetails }) => {
-    const { remainingDays, dueDate } = calculateDaysRemaining(item.feeDetails.lastFeeDate, item.feeDetails.plan);
+    const { remainingDays, dueDate } = calculateDaysRemaining(
+      item.feeDetails.lastFeeDate,
+      item.feeDetails.plan
+    );
     const status = getFeeStatus(remainingDays);
     const lastFeeDate = new Date(item.feeDetails.lastFeeDate);
 
@@ -135,35 +138,33 @@ const FeeManagement = () => {
       <View style={[tw`bg-[#1D1E24] rounded-xl p-4 mb-4 mx-4`, status.containerStyle]}>
         <View style={tw`flex-row items-center`}>
           <Image
-            source={{ 
-              uri: item.profileImage
+            source={{
+              uri: item.profileImage,
             }}
             style={tw`w-16 h-16 rounded-xl bg-gray-800`}
           />
-          <View style={tw`flex-1 ml-4`}>
-            <Text style={tw`text-white font-semibold text-lg`}>{item.name}</Text>
-            <Text style={tw`text-gray-400 text-sm mb-1`}>📞 {item.phone}</Text>
-            
-            <View style={tw`flex-row items-center justify-between`}>
+          <View style={tw`flex-1 ml-4 flex-row justify-between`}>
+            <View className='flex justify-between gap-2'>
+              <Text style={tw`text-white font-semibold text-lg`}>{item.name}</Text>
+              <Text style={tw`text-gray-400 text-sm mb-1`}>📞 {item.phone}</Text>
+            </View>
+
+            <View style={tw`flex gap-2`}>
               <View>
-                <Text style={tw`text-gray-400 text-xs`}>Plan Type</Text>
+                {/* <Text style={tw`text-gray-400 text-xs`}>Plan Type</Text> */}
                 <Text style={tw`text-white text-sm font-medium`}>
                   {item.feeDetails.plan.charAt(0).toUpperCase() + item.feeDetails.plan.slice(1)}
                 </Text>
               </View>
-              
-              <View>
+
+              {/* <View>
                 <Text style={tw`text-gray-400 text-xs`}>Last Payment</Text>
-                <Text style={tw`text-white text-sm font-medium`}>
-                  {formatDate(lastFeeDate)}
-                </Text>
-              </View>
+                <Text style={tw`text-white text-sm font-medium`}>{formatDate(lastFeeDate)}</Text>
+              </View> */}
 
               <View>
-                <Text style={tw`text-gray-400 text-xs`}>Next Due</Text>
-                <Text style={tw`text-white text-sm font-medium`}>
-                  {formatDate(dueDate)}
-                </Text>
+                {/* <Text style={tw`text-gray-400 text-xs`}>Next Due</Text> */}
+                <Text style={tw`text-white text-sm font-medium`}>{formatDate(dueDate)}</Text>
               </View>
             </View>
           </View>
@@ -171,9 +172,7 @@ const FeeManagement = () => {
 
         <View style={tw`flex-row justify-between items-center mt-3 pt-3 border-t border-gray-800`}>
           <View style={[tw`px-3 py-1.5 rounded-full`, status.style]}>
-            <Text style={status.textStyle}>
-              {status.text}
-            </Text>
+            <Text style={status.textStyle}>{status.text}</Text>
           </View>
 
           {(remainingDays <= 10 || remainingDays < 0) && (

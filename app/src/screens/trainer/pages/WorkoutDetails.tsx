@@ -45,7 +45,7 @@ const WorkoutDetails = ({ navigation, route }: any) => {
           />
           <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
           <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
-          <Text className="text-base text-gray-400">{plan.date}</Text>
+          {/* <Text className="text-base text-gray-400">{plan.date}</Text> */}
         </View>
 
         <Text className="mb-4 text-xl font-semibold text-white">Exercises:</Text>
