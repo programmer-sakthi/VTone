@@ -261,7 +261,7 @@ export default function DietPlan({ navigation, route }: any) {
 
         <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
 
-        <View className="rounded-2xl bg-gray-90 p-4">
+        <View className="rounded-4xl bg-gray-90 p-4">
           <TouchableOpacity
             onPress={() => setShowDatePicker(true)}
             className="mb-10 flex h-16 flex-row items-center justify-between rounded-xl bg-gray-700 px-4  ">
@@ -282,6 +282,7 @@ export default function DietPlan({ navigation, route }: any) {
             currentCalories={totals.calories}
             targetCalories={goals.dailyCalories}
           />
+
         </View>
 
         <Text className="mb-2 mt-6 text-xl font-bold text-white">Add Food</Text>

@@ -33,12 +33,13 @@ const TrainerDietPlan = ({ navigation }: any) => {
           filteredDietPlans.map((plan) => (
             <Pressable
               key={plan.dietPlanName}
-              className="relative mt-6 px-6"
+              className="relative mt-6"
               onPress={() => navigation.navigate('DietPlan Details', { plan })} // Navigate to details screen
             >
               <Image
                 source={{ uri: plan.dietPlanPicture }}
-                className="h-80 w-full rounded-3xl"
+                className="h-64 w-full rounded-3xl"
+                resizeMode='cover'
               />
               <LinearGradient
                 colors={['transparent', 'rgba(0,0,0,0.8)']}

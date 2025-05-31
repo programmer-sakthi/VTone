@@ -62,7 +62,6 @@ const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
   if (!clientId) {
     return (
       <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
-        <Text className="text-lg font-bold text-white">Progress</Text>
         <Text className="mt-2 text-gray-300">Client ID not available</Text>
       </View>
     );
@@ -70,8 +69,7 @@ const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
 
   return (
     <WeightProgressContext.Provider value={{ monthData, updateMonthData, fetchMonthData }}>
-      <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
-        <Text className="text-lg font-bold text-white">Progress</Text>
+      <View className="mb-10 rounded-3xl bg-[#24262B] p-4 overflow-hidden">
 
         <View className="mt-2 flex-row items-center justify-between">
           <Text className="text-gray-300">Weight Loss</Text>

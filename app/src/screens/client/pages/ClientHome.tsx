@@ -1,4 +1,4 @@
-import { Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { Entypo, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useContext, useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import StartupScreen from '~/components/StartUpScreen';
 import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
 import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
+import Colors from '~/constants/colors';
 // import WeightLossTracker from '../components/WeightLossTracke';
 const screenWidth = Dimensions.get('window').width;
 
@@ -35,7 +36,7 @@ const Header = ({ navigation, clientData }: any) => {
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="flex flex-row items-center justify-between px-6">
         <Text className="text-2xl font-bold text-white">Fitness</Text>
-        <View className="flex flex-row items-center gap-4 space-x-4">
+        {/* <View className="flex flex-row items-center gap-4 space-x-4">
           <MaterialCommunityIcons
             name="bell-ring-outline"
             size={24}
@@ -49,7 +50,13 @@ const Header = ({ navigation, clientData }: any) => {
             className="rounded-xl bg-gray-500 p-3"
             onPress={logout}
           />
-        </View>
+        </View> */}
+        <TouchableOpacity
+          style={{ padding: 8 }}
+          onPress={logout}
+          className="rounded-xl bg-gray-500 p-3">
+          <Ionicons name="log-out-outline" size={26} color={Colors.whiteShade} />
+        </TouchableOpacity>
       </View>
 
       <TouchableOpacity
@@ -60,11 +67,11 @@ const Header = ({ navigation, clientData }: any) => {
             source={{
               uri: clientData?.profileImage || 'https://via.placeholder.com/150', // Fallback image if profileImage is missing
             }}
-            className="h-20 w-20 rounded-3xl"
+            className="h-28 w-28 rounded-3xl"
           />
           <View>
-            <Text className="text-lg font-semibold text-white">Hello, {clientData?.name}</Text>
-            <Text className="text-gray-300">Your daily check-in</Text>
+            <Text className="text-4xl font-semibold text-white">Hello, {clientData?.name}</Text>
+            <Text className="text-xl text-gray-300">Your daily check-in</Text>
           </View>
         </View>
         <Text className="text-2xl text-white">
@@ -111,7 +118,7 @@ export default function ClientHome({ navigation }: any) {
   }
 
   return (
-    <ScrollView className="h-full bg-black pt-6">
+    <ScrollView className="h-full bg-black">
       <Header navigation={navigation} clientData={clientData} />
 
       <View className="mt-4 px-6">
@@ -119,35 +126,41 @@ export default function ClientHome({ navigation }: any) {
       </View>
 
       {workoutPlan && (
-        <Pressable
-          className="relative mt-6 px-6"
-          onPress={() => navigation.navigate('WorkoutPlan')}>
-          <Image
-            source={{
-              uri:
-                workoutPlan?.workoutPlanPicture ||
-                'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
-            }}
-            className="h-80 w-full rounded-3xl"
-          />
-          <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.8)']}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
-          />
-          <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-            {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
-          </Text>
-        </Pressable>
+        <>
+          <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+          <Pressable
+            className="relative mt-3 px-6"
+            onPress={() => navigation.navigate('WorkoutPlan')}>
+            <Image
+              source={{
+                uri:
+                  workoutPlan?.workoutPlanPicture ||
+                  'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
+              }}
+              className="h-64 w-full rounded-3xl"
+              resizeMode="cover"
+            />
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.8)']}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-lg"
+            />
+            <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+              {workoutPlan?.workoutPlanName || 'Chest & Triceps'}
+            </Text>
+          </Pressable>
+        </>
       )}
 
-      <Pressable className="relative mt-6 px-6" onPress={() => navigation.navigate('DietPlan')}>
+      <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+      <Pressable className="relative mt-3 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
             uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
           }}
-          className="h-80 w-full rounded-3xl"
+          className="h-64 w-full rounded-3xl"
+          resizeMode="cover"
         />
         <LinearGradient
           colors={['transparent', 'rgba(0,0,0,0.8)']}
@@ -160,6 +173,7 @@ export default function ClientHome({ navigation }: any) {
         </Text>
       </Pressable>
 
+      <Text className="mt-2 pl-6 text-xl font-bold text-white">Progress</Text>
       <Pressable
         className="mx-6 mt-6"
         onPress={() => navigation.navigate('ClientProgress', { clientId: clientData.id })}>
