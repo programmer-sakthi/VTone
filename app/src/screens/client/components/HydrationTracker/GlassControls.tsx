@@ -26,7 +26,7 @@ export const GlassControls = ({
 
       <View className="items-center z-10">
         <Text className="text-[48px] text-[#0077e6] font-semibold">
-          {glassCount * 200}
+          {glassCount * glassSize}
         </Text>
         <Text className="-mt-2 text-[#0077e6]">ml</Text>
       </View>
