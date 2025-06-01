@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 import StartupScreen from '~/components/StartUpScreen';
 import { UserContext } from '~/context/ClientContext';
 import ProgressiveOverloadGraph from '../components/Progress/ProgressiveOverloadGraph';
@@ -15,32 +16,55 @@ const getToday = () => {
   return `${d.getFullYear()}-${mm}-${dd}`;
 };
 
+const formatDate = (date: string) => {
+  const d = new Date(date);
+  return d.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+};
+
 const WorkoutPlan = ({ navigation }: any) => {
   const { user } = useContext(UserContext);
   const [selectedWorkout, setSelectedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [todayWorkout, setTodayWorkout] = useState<any>(null);
+  const [workoutPlanDetails, setWorkoutPlanDetails] = useState<any>(null);
 
   useEffect(() => {
-    if (user) {
-      const today = getToday();
-      const todayEntry = user.workoutPlanIdList?.find((entry: any) => entry.date === today);
-      setTodayWorkout(todayEntry);
-      setLoading(false);
-    }
+    const fetchWorkoutData = async () => {
+      if (user) {
+        const today = getToday();
+        const todayEntry = user.workoutPlanIdList?.find((entry: any) => entry.date === today);
+        setTodayWorkout(todayEntry);
+
+        if (todayEntry?.workoutPlanId) {
+          const details = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+          setWorkoutPlanDetails(details);
+        }
+
+        setLoading(false);
+      }
+    };
+
+    fetchWorkoutData();
   }, [user]);
 
   if (loading) {
     return <StartupScreen />;
   }
 
-  if (!todayWorkout) {
+  if (!todayWorkout || !workoutPlanDetails) {
     return (
       <View className="flex-1 items-center justify-center bg-[#111214]">
         <Text className="text-xl text-white">No workout plan available for today</Text>
       </View>
     );
   }
+
+  const today = getToday();
 
   return (
     <View className="relative flex-1 bg-[#111214]">
@@ -51,7 +75,7 @@ const WorkoutPlan = ({ navigation }: any) => {
       </TouchableOpacity>
       <View className="absolute left-0 right-0 top-0 z-0 h-[700px]">
         <Image
-          source={require('~/constants/images/workout-bg.jpeg')}
+          source={{ uri: workoutPlanDetails.workoutPlanPicture }}
           resizeMode="cover"
           className="absolute left-0 right-0 top-0 h-full w-full"
         />
@@ -61,31 +85,39 @@ const WorkoutPlan = ({ navigation }: any) => {
       <ScrollView className="sticky">
         <View className="pb-20 pt-96">
           <WorkoutHeader
-            exerciseCount={todayWorkout.exercises?.length || 0}
-            date={todayWorkout.date}
+            exerciseCount={workoutPlanDetails.excercies?.length || 0}
+            date={formatDate(today)}
           />
           <View className="rounded-t-3xl bg-[#111214] px-4 pt-12">
             <View className="mb-4 flex-row items-center justify-center">
               <Text className="text-2xl font-semibold text-white">Today</Text>
             </View>
             <View className="mb-4 h-px w-full bg-gray-400" />
-            <WorkoutStats minutes={45} calories={190} sets="3 - 4" />
+            <WorkoutStats
+              minutes={parseInt(workoutPlanDetails.workoutPlanTime) || 45}
+              calories={190}
+              sets="3 - 4"
+            />
 
-            {todayWorkout.exercises?.map(
-              (item: { workoutName: string; sets: any[] }, index: number) => (
+            {workoutPlanDetails.excercies?.map((item: any, index: number) => {
+              const exerciseData = todayWorkout.exercises?.find(
+                (e: any) => e.workoutName === item.workoutName
+              );
+              return (
                 <WorkoutExerciseItem
                   key={index}
                   workoutName={item.workoutName}
-                  sets={item.sets}
+                  sets={exerciseData?.sets || []}
                   isSelected={selectedWorkout === item.workoutName}
                   onPress={() =>
                     setSelectedWorkout(
                       selectedWorkout === item.workoutName ? null : item.workoutName
                     )
                   }
+                  imageUrl={item.workoutPicture}
                 />
-              )
-            )}
+              );
+            })}
 
             {selectedWorkout && user?.id && (
               <View className="mt-4">

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 
 interface WorkoutExerciseItemProps {
@@ -5,6 +6,7 @@ interface WorkoutExerciseItemProps {
   sets: any[];
   isSelected: boolean;
   onPress: () => void;
+  imageUrl?: string;
 }
 
 const WorkoutExerciseItem = ({
@@ -12,22 +14,40 @@ const WorkoutExerciseItem = ({
   sets,
   isSelected,
   onPress,
+  imageUrl,
 }: WorkoutExerciseItemProps) => {
   return (
     <TouchableOpacity
-      className="mb-4 flex-row items-center rounded-xl bg-[#24262B] p-3"
+      className={`mb-4 overflow-hidden rounded-2xl bg-[#1C1D21] ${isSelected ? 'border-2 border-red-500' : ''}`}
       onPress={onPress}>
-      <Image
-        source={{
-          uri: 'https://www.gymshark.com/_next/image?url=https%3A%2F%2Fimages.ctfassets.net%2F8urtyqugdt2l%2F7DjCv2aBaPIABZ9wosGvJk%2F0d693d9d04fae848feac8779289e2d3c%2Fmobile-leg-exercises.jpg&w=3840&q=85',
-        }}
-        className="h-28 w-28 rounded-lg"
-      />
-      <View className="ml-4">
-        <Text className="text-2xl font-semibold text-white">{workoutName}</Text>
-        <Text className="text-gray-300">{sets.length} sets</Text>
-        <Text className="text-gray-300">10-15 reps each</Text>
+      <View className="flex-row items-center p-4">
+        {imageUrl ? (
+          <Image source={{ uri: imageUrl }} className="h-16 w-16 rounded-xl" resizeMode="cover" />
+        ) : (
+          <View className="h-16 w-16 items-center justify-center rounded-xl bg-gray-700">
+            <Ionicons name="barbell-outline" size={24} color="white" />
+          </View>
+        )}
+        <View className="ml-4 flex-1">
+          <Text className="text-lg font-semibold text-white">{workoutName}</Text>
+          <Text className="text-sm text-gray-400">
+            {sets.length} {sets.length === 1 ? 'set' : 'sets'}
+          </Text>
+        </View>
+        <Ionicons name={isSelected ? 'chevron-up' : 'chevron-down'} size={24} color="white" />
       </View>
+      {isSelected && (
+        <View className="border-t border-gray-700 p-4">
+          {sets.map((set, index) => (
+            <View key={index} className="mb-2 flex-row items-center justify-between">
+              <Text className="text-white">Set {index + 1}</Text>
+              <Text className="text-white">
+                {set.weight}kg × {set.reps} reps
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
