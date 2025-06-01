@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cloudinaryRoutes from "./routes/cloudinaryRoutes.js";
+import whatsappRoutes from "./routes/whatsappRoutes.js";
 import os from "os";
 
 const app = express();
@@ -13,6 +14,7 @@ app.get('/', (req, res) => {
 });
 
 app.use("/api/cloudinary", cloudinaryRoutes);
+app.use("/api/whatsapp", whatsappRoutes);
 
 const PORT = process.env.PORT || 5000;
 

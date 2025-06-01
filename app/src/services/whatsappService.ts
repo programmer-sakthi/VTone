@@ -8,43 +8,73 @@ interface WhatsAppMessage {
   daysOverdue?: number;
 }
 
-// Update these with your actual values from Meta Developer Dashboard
-const PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || '665399519990951';
-const API_VERSION = 'v22.0';
-const WHATSAPP_API_URL = `https://graph.facebook.com/${API_VERSION}/${PHONE_NUMBER_ID}/messages`;
-const WHATSAPP_API_TOKEN = process.env.WHATSAPP_API_TOKEN;
+// WhatsApp API Configuration
+const whatsappConfig = {
+  phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+  apiVersion: 'v17.0',
+  apiToken: process.env.WHATSAPP_API_TOKEN
+};
+
+console.log(whatsappConfig);
+
+const WHATSAPP_API_URL = `https://graph.facebook.com/${whatsappConfig.apiVersion}/${whatsappConfig.phoneNumberId}/messages`;
 
 // Error codes from WhatsApp API
 const ERROR_CODES = {
   PHONE_NOT_IN_ALLOWED_LIST: 131030,
   TEMPLATE_NOT_FOUND: 132001,
-  // Add more error codes as needed
+  TOKEN_EXPIRED: 190,
 };
 
 export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
   try {
-    const { phone } = messageData;
+    const { phone, name, dueDate, planType, daysOverdue } = messageData;
     
     // Format phone number to ensure it includes country code
     const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
     
-    // Using hello_world template until custom templates are approved
+    // Determine which template to use based on fee status
+    const templateName = daysOverdue && daysOverdue > 0 ? 'fee_payment_overdue' : 'fee_payment_due';
+    
+    // Debug log
+    console.log('Preparing to send WhatsApp message:', {
+      to: formattedPhone,
+      template: templateName,
+      parameters: {
+        name,
+        planType: planType.toLowerCase(),
+        dueDate,
+        daysOverdue: daysOverdue || 'N/A'
+      }
+    });
+
     const payload = {
       messaging_product: 'whatsapp',
       to: formattedPhone,
       type: 'template',
       template: {
-        name: 'hello_world',
+        name: templateName,
         language: {
-          code: 'en_US'
-        }
+          code: 'en'
+        },
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              { type: 'text', text: name },
+              { type: 'text', text: planType.toLowerCase() },
+              { type: 'text', text: dueDate },
+              ...(daysOverdue && daysOverdue > 0 ? [{ type: 'text', text: `${daysOverdue}` }] : [])
+            ]
+          }
+        ]
       }
     };
 
-    // Log the request details for debugging
-    console.log('WhatsApp API Request:', {
+    // Debug log
+    console.log('Sending request to WhatsApp API:', {
       url: WHATSAPP_API_URL,
-      token: WHATSAPP_API_TOKEN ? 'Present' : 'Missing',
+      hasToken: !!whatsappConfig.apiToken,
       payload
     });
 
@@ -53,7 +83,7 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
       payload,
       {
         headers: {
-          'Authorization': `Bearer ${WHATSAPP_API_TOKEN}`,
+          'Authorization': `Bearer ${whatsappConfig.apiToken}`,
           'Content-Type': 'application/json'
         }
       }
@@ -64,30 +94,35 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
     return {
       success: true,
       data: response.data,
-      message: 'Test message sent successfully using hello_world template. Custom templates will be used once approved.'
+      message: `Message sent successfully using ${templateName} template.`
     };
   } catch (error: any) {
-    // Enhanced error logging
-    console.error('WhatsApp API Error Details:', {
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      data: error.response?.data,
-      headers: error.response?.headers,
-      config: {
-        url: error.config?.url,
-        method: error.config?.method,
-        data: error.config?.data,
+    // Detailed error logging
+    console.error('WhatsApp API Error:', {
+      message: error.message,
+      response: error.response ? {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        error: error.response.data?.error
+      } : 'No response data',
+      request: {
+        url: WHATSAPP_API_URL,
+        hasToken: !!whatsappConfig.apiToken
       }
     });
 
     // Check for specific error codes
     const errorCode = error.response?.data?.error?.code;
     let errorMessage = error.response?.data?.error?.message || error.message;
+    const currentTemplate = messageData.daysOverdue && messageData.daysOverdue > 0 ? 'fee_payment_overdue' : 'fee_payment_due';
 
-    if (errorCode === ERROR_CODES.PHONE_NOT_IN_ALLOWED_LIST) {
-      errorMessage = `Phone number ${messageData.phone} needs to be added to the test numbers list in WhatsApp Business API. Please add this number in your Meta Developer Console.`;
+    if (errorCode === ERROR_CODES.TOKEN_EXPIRED) {
+      errorMessage = 'WhatsApp API token has expired. Please update the token.';
+    } else if (errorCode === ERROR_CODES.PHONE_NOT_IN_ALLOWED_LIST) {
+      errorMessage = `Phone number ${messageData.phone} needs to be added to the test numbers list in WhatsApp Business API.`;
     } else if (errorCode === ERROR_CODES.TEMPLATE_NOT_FOUND) {
-      errorMessage = `The hello_world template is not available. Please make sure you have access to the default templates in WhatsApp Business Manager.`;
+      errorMessage = `The template "${currentTemplate}" is not available. Please check template name in WhatsApp Business Manager.`;
     }
 
     return {
@@ -97,4 +132,4 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
       errorCode
     };
   }
-}; 
+};
