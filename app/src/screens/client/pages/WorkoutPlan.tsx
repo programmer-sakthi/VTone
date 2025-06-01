@@ -119,7 +119,7 @@ const WorkoutPlan = ({ navigation }: any) => {
               );
             })}
 
-            {selectedWorkout && user?.id && (
+            {/* {selectedWorkout && user?.id && (
               <View className="mt-4">
                 <ProgressiveOverloadGraph
                   clientId={user.id}
@@ -132,7 +132,7 @@ const WorkoutPlan = ({ navigation }: any) => {
                   type="reps"
                 />
               </View>
-            )}
+            )} */}
           </View>
         </View>
       </ScrollView>

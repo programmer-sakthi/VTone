@@ -1,6 +1,7 @@
 import { Video } from 'expo-av';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { addWorkoutProgress } from '~/api/client/addWorkoutProgress';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 import { UserContext } from '~/context/ClientContext';
@@ -36,6 +37,7 @@ const WorkoutFlow = ({ navigation }: any) => {
   const [isRunning, setIsRunning] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [isVideoLoading, setIsVideoLoading] = useState(false);
   const videoRef = useRef<Video>(null);
 
   useEffect(() => {
@@ -67,6 +69,7 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (workoutPlanDetails?.excercies?.[currentWorkoutIndex]) {
       setSeconds(0);
       setIsVideoPlaying(false);
+      setIsRunning(false);
     }
   }, [currentWorkoutIndex, currentSetIndex, workoutPlanDetails]);
 
@@ -104,7 +107,9 @@ const WorkoutFlow = ({ navigation }: any) => {
   };
 
   const handleLogAndAdvance = async (data: { weight: string; reps: string }) => {
-    await videoRef.current?.pauseAsync();
+    if (isVideoPlaying && videoRef.current) {
+      await videoRef.current.pauseAsync();
+    }
     const weightNum = Number(data.weight);
     const repsNum = Number(data.reps);
 
@@ -137,14 +142,24 @@ const WorkoutFlow = ({ navigation }: any) => {
     }).start(() => setShowWorkoutDetails(false));
   };
 
-  const toggleTimer = () => {
-    setIsRunning((prev) => !prev);
-    toggleVideo();
+  const toggleTimer = async () => {
+    const newRunningState = !isRunning;
+    setIsRunning(newRunningState);
+
+    // Only try to play video if it's a valid video URL
+    if (workoutVideo && workoutVideo.trim() !== '' && isValidVideoUrl(workoutVideo)) {
+      await toggleVideo(newRunningState);
+    }
   };
 
   const prevSetOrWorkout = async () => {
-    toggleTimer();
-    await videoRef.current?.pauseAsync();
+    // Stop timer and video
+    setIsRunning(false);
+    if (isVideoPlaying && videoRef.current) {
+      await videoRef.current.pauseAsync();
+      setIsVideoPlaying(false);
+    }
+
     if (currentSetIndex > 0) {
       setCurrentSetIndex(currentSetIndex - 1);
     } else {
@@ -157,9 +172,8 @@ const WorkoutFlow = ({ navigation }: any) => {
           (e: any) => e.workoutName === workoutPlanDetails.excercies[prevWorkout].workoutName
         )?.sets || [];
       setCurrentSetIndex(prevWorkoutSets.length - 1);
-      setSeconds(0);
     }
-    setIsVideoPlaying(false);
+    setSeconds(0);
   };
 
   const nextSetOrWorkout = async () => {
@@ -168,46 +182,170 @@ const WorkoutFlow = ({ navigation }: any) => {
     const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
     const isLastWorkout = currentWorkoutIndex === workoutPlanDetails.excercies.length - 1;
 
+    // Stop timer and video
+    setIsRunning(false);
+    if (isVideoPlaying && videoRef.current) {
+      await videoRef.current.pauseAsync();
+      setIsVideoPlaying(false);
+    }
+
     if (isLastSet && isLastWorkout) {
-      await videoRef.current?.pauseAsync();
       setIsCompleted(true);
     } else if (isLastSet) {
       const nextWorkout = currentWorkoutIndex + 1;
       setCurrentWorkoutIndex(nextWorkout);
       setCurrentSetIndex(0);
       setSeconds(0);
-      setIsVideoPlaying(false);
     } else {
       setCurrentSetIndex(currentSetIndex + 1);
-      setIsVideoPlaying(false);
     }
   };
 
-  const toggleVideo = async () => {
-    if (isVideoPlaying) {
-      await videoRef.current?.pauseAsync();
-    } else {
-      await videoRef.current?.playAsync();
+  const toggleVideo = async (shouldPlay?: boolean) => {
+    if (!workoutVideo || workoutVideo.trim() === '') {
+      return;
     }
-    setIsVideoPlaying((v) => !v);
+
+    try {
+      setIsVideoLoading(true);
+      const playVideo = shouldPlay !== undefined ? shouldPlay : !isVideoPlaying;
+
+      if (isYouTubeUrl(workoutVideo)) {
+        // For YouTube videos, we just control opacity since WebView handles playback
+        setIsVideoPlaying(playVideo);
+      } else if (videoRef.current) {
+        // For direct video files
+        if (playVideo) {
+          // Load the video first if not already loaded
+          await videoRef.current.loadAsync(
+            { uri: workoutVideo },
+            {
+              isLooping: true,
+              shouldPlay: false,
+            },
+            false
+          );
+          await videoRef.current.setIsLoopingAsync(true);
+          await videoRef.current.playAsync();
+          setIsVideoPlaying(true);
+        } else {
+          await videoRef.current.pauseAsync();
+          setIsVideoPlaying(false);
+        }
+      }
+    } catch (error) {
+      console.error('Error toggling video:', error);
+      setIsVideoPlaying(false);
+    } finally {
+      setIsVideoLoading(false);
+    }
+  };
+
+  const handleVideoLoad = () => {
+    setIsVideoLoading(false);
+  };
+
+  const handleVideoError = (error: any) => {
+    console.error('Video error:', error);
+    console.log('Failed video URL:', workoutVideo);
+    setIsVideoPlaying(false);
+    setIsVideoLoading(false);
+    // Optionally show a fallback message or disable video for this workout
+  };
+
+  const isValidVideoUrl = (url: string) => {
+    if (!url || url.trim() === '') return false;
+
+    // Check for common video formats
+    const videoExtensions = ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.m4v'];
+    const hasValidExtension = videoExtensions.some((ext) => url.toLowerCase().includes(ext));
+
+    // Check for common video hosting platforms
+    const videoHosts = ['youtube.com', 'vimeo.com', 'amazonaws.com', 'googleapis.com'];
+    const hasValidHost = videoHosts.some((host) => url.toLowerCase().includes(host));
+
+    // Basic URL validation
+    const urlPattern = /^https?:\/\/.+/;
+
+    return urlPattern.test(url) && (hasValidExtension || hasValidHost);
+  };
+
+  const isYouTubeUrl = (url: string) => {
+    return url.includes('youtube.com') || url.includes('youtu.be');
+  };
+
+  const getYouTubeEmbedUrl = (url: string) => {
+    let videoId = '';
+
+    if (url.includes('youtube.com/watch?v=')) {
+      videoId = url.split('v=')[1]?.split('&')[0];
+    } else if (url.includes('youtu.be/')) {
+      videoId = url.split('youtu.be/')[1]?.split('?')[0];
+    } else if (url.includes('youtube.com/embed/')) {
+      videoId = url.split('embed/')[1]?.split('?')[0];
+    }
+
+    if (videoId) {
+      return `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}&controls=0&showinfo=0&rel=0&modestbranding=1`;
+    }
+
+    return url;
   };
 
   return (
     <View style={styles.container}>
-      {isVideoPlaying ? (
-        <View style={StyleSheet.absoluteFill}>
-          <Video
-            ref={videoRef}
-            source={{ uri: workoutVideo }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="cover"
-            isLooping
-            shouldPlay={isVideoPlaying}
-            useNativeControls={false}
-          />
-        </View>
-      ) : (
+      {/* Background container for image and video - only upper half */}
+      <View style={styles.mediaContainer}>
+        {/* Always render the image as background */}
         <WorkoutImage imageUrl={workoutImage} fallbackImage={workoutImage} />
+
+        {/* Video overlay - only show when video should be playing */}
+        {workoutVideo && workoutVideo.trim() !== '' && isValidVideoUrl(workoutVideo) && (
+          <View style={[styles.videoOverlay, { opacity: isVideoPlaying ? 1 : 0 }]}>
+            {isYouTubeUrl(workoutVideo) ? (
+              <WebView
+                source={{ uri: getYouTubeEmbedUrl(workoutVideo) }}
+                style={StyleSheet.absoluteFill}
+                javaScriptEnabled={true}
+                domStorageEnabled={true}
+                startInLoadingState={true}
+                scalesPageToFit={true}
+                scrollEnabled={false}
+                onLoadStart={() => setIsVideoLoading(true)}
+                onLoadEnd={() => setIsVideoLoading(false)}
+                onError={(error) => handleVideoError(error)}
+                allowsInlineMediaPlayback={true}
+                mediaPlaybackRequiresUserAction={false}
+              />
+            ) : (
+              <Video
+                ref={videoRef}
+                source={{
+                  uri: workoutVideo,
+                  headers: {
+                    'User-Agent': 'Mozilla/5.0 (compatible; ExpoApp)',
+                  },
+                }}
+                style={StyleSheet.absoluteFill}
+                resizeMode="cover"
+                isLooping={true}
+                shouldPlay={false} // Control playback manually
+                useNativeControls={false}
+                onLoad={handleVideoLoad}
+                onError={handleVideoError}
+                onLoadStart={() => setIsVideoLoading(true)}
+                onReadyForDisplay={() => setIsVideoLoading(false)}
+              />
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* Loading indicator for video - only in media area */}
+      {isVideoLoading && (
+        <View style={[styles.mediaContainer, styles.loadingContainer]}>
+          <Text style={styles.loadingText}>Loading video...</Text>
+        </View>
       )}
 
       <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
@@ -225,10 +363,13 @@ const WorkoutFlow = ({ navigation }: any) => {
         onPlayPause={toggleTimer}
         onPrevious={prevSetOrWorkout}
         onNext={async () => {
-          if (isVideoPlaying) {
-            toggleTimer();
+          if (isRunning) {
+            setIsRunning(false);
           }
-          await videoRef.current?.pauseAsync();
+          if (isVideoPlaying && videoRef.current) {
+            await videoRef.current.pauseAsync();
+            setIsVideoPlaying(false);
+          }
           setIsModalVisible(true);
         }}
       />
@@ -239,7 +380,6 @@ const WorkoutFlow = ({ navigation }: any) => {
         <LogWorkoutPopup
           onClose={() => {
             setIsModalVisible(false);
-            setIsVideoPlaying(false);
           }}
           onAdd={handleLogAndAdvance}
         />
@@ -270,6 +410,21 @@ const WorkoutFlow = ({ navigation }: any) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#111214' },
+  mediaContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '60%', // Upper 60% of screen - above controls
+    overflow: 'hidden',
+  },
+  videoOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   content: { flex: 1 },
   detailsContainer: {
     position: 'absolute',
@@ -279,6 +434,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#111214',
     zIndex: 10,
+  },
+  loadingContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    zIndex: 5,
+  },
+  loadingText: {
+    color: 'white',
+    fontSize: 16,
   },
   backBtn: {
     position: 'absolute',
