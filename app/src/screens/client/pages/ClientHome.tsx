@@ -34,8 +34,8 @@ const Header = ({ navigation, clientData }: any) => {
 
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
-      <View className="flex flex-row items-center justify-between px-6">
-        <Text className="text-2xl font-bold text-white">Fitness</Text>
+      <View className="flex flex-row items-center justify-between px-6 mt-4">
+        <Text className="text-3xl font-bold text-white">Fitness</Text>
         {/* <View className="flex flex-row items-center gap-4 space-x-4">
           <MaterialCommunityIcons
             name="bell-ring-outline"
@@ -51,12 +51,12 @@ const Header = ({ navigation, clientData }: any) => {
             onPress={logout}
           />
         </View> */}
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={{ padding: 8 }}
           onPress={logout}
           className="rounded-xl bg-gray-500 p-3">
           <Ionicons name="log-out-outline" size={26} color={Colors.whiteShade} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       <TouchableOpacity
@@ -70,8 +70,8 @@ const Header = ({ navigation, clientData }: any) => {
             className="h-28 w-28 rounded-3xl"
           />
           <View>
-            <Text className="text-4xl font-semibold text-white">Hello, {clientData?.name}</Text>
-            <Text className="text-xl text-gray-300">Your daily check-in</Text>
+            <Text className="text-3xl font-semibold text-white">Hello, {clientData?.name}</Text>
+            <Text className="text-lg text-gray-300">Your daily check-in</Text>
           </View>
         </View>
         <Text className="text-2xl text-white">

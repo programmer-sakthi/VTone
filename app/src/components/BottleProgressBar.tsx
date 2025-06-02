@@ -36,7 +36,7 @@ const BottleProgressBar = ({ progress } : {progress : number}) => {
           y={200 - fillHeight}
           width="100"
           height={fillHeight}
-          fill="#3b82f6"
+          fill="#73A6EE"
           clipPath="url(#bottleClip)"
         />
 
