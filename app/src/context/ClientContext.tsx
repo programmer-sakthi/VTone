@@ -1,6 +1,6 @@
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import React, { createContext, ReactNode, useState } from 'react';
 import { db } from '../firebase/firebaseConfig';
 
 export interface ClientDetails {
@@ -19,6 +19,17 @@ export interface ClientDetails {
   };
   accessories: string[];
   workoutPlanId: string;
+  workoutPlanIdList: Array<{
+    date: string;
+    workoutPlanId: string;
+    exercises: Array<{
+      workoutName: string;
+      sets: Array<{
+        reps: string;
+        weight: string;
+      }>;
+    }>;
+  }>;
 }
 
 interface WorkoutPlan {
