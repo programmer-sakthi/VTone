@@ -146,7 +146,7 @@ export const HydrationTracker = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#fff',
     padding: 20,
   },
   header: {

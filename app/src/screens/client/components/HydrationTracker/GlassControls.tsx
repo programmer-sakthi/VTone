@@ -26,7 +26,7 @@ export const GlassControls = ({
 
       <View className="items-center z-10">
         <Text className="text-[48px] text-[#0077e6] font-semibold">
-          {glassCount * 200}
+          {glassCount * glassSize}
         </Text>
         <Text className="-mt-2 text-[#0077e6]">ml</Text>
       </View>
@@ -58,7 +58,7 @@ export const GlassControls = ({
           <AntDesign name="minus" size={24} color={glassCount === 0 ? '#ccc' : '#fff'} />
         </TouchableOpacity>
 
-        <View className="w-[120px] h-[120px] rounded-full bg-[#e6f7ff] justify-center items-center overflow-hidden relative">
+        <View className="w-[120px] h-[120px] rounded-full bg-[#e6f7ff] justify-center items-center overflow-hidden relative border border-[#000dce]">
           <View
             className="absolute bottom-0 left-0 right-0 bg-[#0099ff]"
             style={{ height: `${fillPercentage}%` }}
@@ -79,7 +79,7 @@ export const GlassControls = ({
         </TouchableOpacity>
       </View>
 
-            <Text className='absolute bottom-0'>1 Glass ({glassSize} ml)</Text>
+            <Text className='absolute bottom-0 font-bold text-xl' >1 Glass ({glassSize} ml)</Text>
     </View>
   );
 };

@@ -13,9 +13,9 @@ type Props = {
 
 const WeeklyTasks = ({ tasks }: Props) => (
   <View className="mt-2 overflow-hidden rounded-3xl">
-    <LinearGradient colors={['#FD555599', '#11121400']} className="mb-4 rounded-xl p-4">
-      <Text className="text-5xl font-bold text-white">+100 Points</Text>
-      <Text className="mb-4 mt-1 text-xl text-gray-300">upon completing this tasks</Text>
+    <LinearGradient colors={['#FD555599', '#24262BB2']} className="mb-4 rounded-xl p-4">
+      <Text className="text-4xl font-bold text-white">+100 Points</Text>
+      <Text className="mb-4 mt-1 text-lg text-gray-300">upon completing this tasks</Text>
       {tasks.map((task, index) => (
         <View key={index} className="mb-3 flex-row items-center rounded-2xl bg-gray-90 p-3">
           <Image

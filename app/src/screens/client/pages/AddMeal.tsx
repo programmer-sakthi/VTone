@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import AddMealPopup from '../components/AddMealPopup';
 
-const categories = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
 interface FoodItem {
   food_description: string;
@@ -30,9 +29,8 @@ interface SearchResponse {
   };
 }
 
-export default function AddMealScreen({ navigation, route }: any) {
+export default function AddMealScreen({ searchQuery , navigation, route }: any) {
   const { name, date }: any = useRoute().params;
-  const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -60,6 +58,10 @@ export default function AddMealScreen({ navigation, route }: any) {
   };
 
   useEffect(() => {
+    console.log(name, date);
+  }, [name, date]);
+
+  useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       searchFoods(searchQuery);
     }, 500);
@@ -82,41 +84,6 @@ export default function AddMealScreen({ navigation, route }: any) {
 
   return (
     <View className="flex-1 bg-black">
-      <View className="rounded-b-3xl bg-header_bg p-4 pt-12">
-        <TouchableOpacity
-          className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
-          onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color="white" />
-        </TouchableOpacity>
-
-        <Text className="mb-4 text-3xl font-bold text-white">Add Meal</Text>
-
-        <View className="mb-4 flex-row items-center rounded-xl bg-[#111214] px-4 py-3">
-          <TextInput
-            placeholder="Search food..."
-            placeholderTextColor="#999"
-            className="flex-1 text-lg text-white"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          <Ionicons name="search" size={24} color="white" />
-        </View>
-
-        <View className="mb-4 flex-row justify-between">
-          {categories.map((cat, index) => (
-            <TouchableOpacity
-              key={index}
-              className={`rounded-xl px-4 py-2 ${cat === name ? 'bg-red-500' : 'bg-[#3a3a40]'}`}>
-              <Text
-                className={`text-base font-medium text-white ${
-                  cat === 'Lunch' ? 'text-white' : 'text-gray-300'
-                }`}>
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
 
       <ScrollView className="flex-1 px-4 pt-2">
         {isLoading ? (

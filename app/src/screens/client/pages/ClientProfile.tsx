@@ -2,7 +2,7 @@ import { AntDesign, Entypo, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect } from 'react';
+import React, { useContext, useEffect } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +22,7 @@ import ClientDetailsModal from '../components/ClientDetailsModal';
 import EditClientDetailsModal from '../components/EditClientDetailsModal';
 import EditGoalsModal from '../components/EditGoalsModal';
 import RateTrainerModal from '../components/RateTrainerModal';
+import { AuthContext } from '~/context/AuthContext';
 
 interface Trainer {
   id: string;
@@ -69,6 +70,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const [profileImage, setProfileImage] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
 
+  const {logout} = useContext(AuthContext);
   const fetchData = async () => {
     try {
       setTrainerLoading(true);
@@ -358,7 +360,7 @@ const ProfileScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        <View className="mt-8 px-4">
+        {/* <View className="mt-8 px-4">
           <Text className="mb-2 text-2xl font-bold text-white">Accessories</Text>
           <View className="rounded-2xl bg-gray-90/70 px-4 py-6">
             {clientDetails?.accessories.map((accessory, index) => (
@@ -367,7 +369,7 @@ const ProfileScreen = ({ navigation }: any) => {
               </Text>
             ))}
           </View>
-        </View>
+        </View> */}
 
         <View className="mb-6 mt-8 px-4">
           <Text className="mb-2 text-2xl font-bold text-white">Trainer Info</Text>
@@ -436,6 +438,14 @@ const ProfileScreen = ({ navigation }: any) => {
             )}
           </View>
         </View>
+
+        <TouchableOpacity
+          className="mb-6 items-center rounded-xl bg-red-500 py-3 mx-4"
+          onPress={logout}>
+            <Text className="text-xl font-semibold text-white">
+              Logout
+            </Text>
+          </TouchableOpacity>
       </ScrollView>
 
       {trainer && (
