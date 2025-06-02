@@ -13,10 +13,7 @@ const firebaseConfig = {
     appId: process.env.APP_ID,
     mesurementId: process.env.MEASUREMENT_ID
   };
-// Initialize Firebase
-// export const test = () => {
-//   console.log(process.env.API_KEY);
-// }
+
 const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app, {
   persistence: getReactNativePersistence(ReactNativeAsyncStorage)
