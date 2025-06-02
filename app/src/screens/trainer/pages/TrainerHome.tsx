@@ -17,14 +17,13 @@ import moment from 'moment';
 
 export default function TrainerHome({ navigation }: any) {
   const { clients, trainerDetails, workoutPlans, dietPlans, workoutData } =
-    useContext(TrainerContext); // use workoutData
+    useContext(TrainerContext);
   const todayDate = useMemo(() => moment().format('MMM DD, YYYY'), []);
 
   return (
     <SafeAreaView className="flex-1 bg-black">
       <View className="flex h-52 flex-col">
-        <View
- className="flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12 pb6">
+        <View className="flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12 pb6">
           <View className="flex-row items-center justify-between">
             <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
