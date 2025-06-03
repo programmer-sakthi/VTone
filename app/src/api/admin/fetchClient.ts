@@ -1,7 +1,7 @@
 import { collection, getDocs, getDoc, DocumentReference } from "firebase/firestore";
 import { db } from "~/firebase/firebaseConfig";
 
-interface Client {
+export interface Client {
   id: string;
   name: string;
   phone: string;
@@ -10,6 +10,8 @@ interface Client {
   height: number;
   profilePicture?: string;
   trainerName?: string; // Just the trainer's name as a string
+  feeDetails?: any;     // Add feeDetails
+  attendance?: any;     // Add attendance
 }
 
 const handleFetchClient = async (): Promise<Client[]> => {
@@ -48,6 +50,8 @@ const handleFetchClient = async (): Promise<Client[]> => {
           height: data.height || 0,
           profilePicture: data.profileImage || '',
           trainerName: trainerName,
+          feeDetails: data.feeDetails || {},    // Fetch feeDetails
+          attendance: data.attendance || {},    // Fetch attendance
         };
       })
     );

@@ -11,10 +11,11 @@ interface WhatsAppMessage {
 // WhatsApp API Configuration
 const whatsappConfig = {
   phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
-  apiVersion: 'v17.0',
+  apiVersion: 'v22.0',
   apiToken: process.env.WHATSAPP_API_TOKEN
 };
 
+console.log("whatsappConfig");
 console.log(whatsappConfig);
 
 const WHATSAPP_API_URL = `https://graph.facebook.com/${whatsappConfig.apiVersion}/${whatsappConfig.phoneNumberId}/messages`;

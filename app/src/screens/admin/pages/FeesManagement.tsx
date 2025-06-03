@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity, Alert } from 'react-native';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '~/firebase/firebaseConfig';
+import React, { useEffect, useState, useContext } from 'react';
+import { View, Text, Image, FlatList, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import tw from 'twrnc';
 import { sendFeeReminder } from '~/services/whatsappService';
 import CustomModal from '~/components/CustomModal';
+import { AdminContext } from '~/navigation/admin/AdminStack';
 
 interface ClientFeeDetails {
   id: string;
@@ -25,33 +24,28 @@ const PLAN_DURATIONS = {
   yearly: 365,
 };
 
-const FeeManagement = () => {
-  const [clients, setClients] = useState<ClientFeeDetails[]>([]);
-  const [loading, setLoading] = useState(true);
+const FeesManagement = () => {
+  const { clients } = useContext(AdminContext);
+  const [filteredClients, setFilteredClients] = useState<ClientFeeDetails[]>([]);
+  const [filter, setFilter] = useState<'all' | 'active' | 'upcoming' | 'overdue'>('all');
   const [sendingReminder, setSendingReminder] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState('');
 
-  const fetchClients = async () => {
-    try {
-      const clientsCollection = collection(db, 'Clients');
-      const clientSnapshot = await getDocs(clientsCollection);
-      const clientList = clientSnapshot.docs.map((doc) => ({
-        ...doc.data(),
-        id: doc.id,
-      })) as ClientFeeDetails[];
-
-      setClients(clientList.filter((client) => client.feeDetails));
-    } catch (error) {
-      console.error('Error fetching clients:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchClients();
-  }, []);
+    if (clients && Array.isArray(clients)) {
+      const mappedClients = clients
+        .filter((client) => client.feeDetails)
+        .map((client) => ({
+          id: client.id,
+          name: client.name,
+          phone: client.phone,
+          profileImage: client.profilePicture || '',
+          feeDetails: client.feeDetails,
+        }));
+      setFilteredClients(mappedClients);
+    }
+  }, [clients]);
 
   const calculateDaysRemaining = (lastFeeDate: string, planType: keyof typeof PLAN_DURATIONS) => {
     const lastDate = new Date(lastFeeDate);
@@ -63,6 +57,16 @@ const FeeManagement = () => {
   };
 
   const getFeeStatus = (daysRemaining: number) => {
+    if (daysRemaining < 0) {
+      return 'overdue';
+    } else if (daysRemaining <= 10) {
+      return 'upcoming';
+    } else {
+      return 'active';
+    }
+  };
+
+  const getFeeStatusDisplay = (daysRemaining: number) => {
     if (daysRemaining < 0) {
       return {
         text: 'OVERDUE',
@@ -126,16 +130,27 @@ const FeeManagement = () => {
     }
   };
 
+  // Filter logic
+  const displayedClients = filteredClients.filter((client) => {
+    const { remainingDays } = calculateDaysRemaining(
+      client.feeDetails.lastFeeDate,
+      client.feeDetails.plan
+    );
+    const status = getFeeStatus(remainingDays);
+    if (filter === 'all') return true;
+    return status === filter;
+  });
+
   const renderItem = ({ item }: { item: ClientFeeDetails }) => {
     const { remainingDays, dueDate } = calculateDaysRemaining(
       item.feeDetails.lastFeeDate,
       item.feeDetails.plan
     );
-    const status = getFeeStatus(remainingDays);
+    const statusDisplay = getFeeStatusDisplay(remainingDays);
     const lastFeeDate = new Date(item.feeDetails.lastFeeDate);
 
     return (
-      <View style={[tw`bg-[#1D1E24] rounded-xl p-4 mb-4 mx-4`, status.containerStyle]}>
+      <View style={[tw`bg-[#1D1E24] rounded-xl p-4 mb-4 mx-4`, statusDisplay.containerStyle]}>
         <View style={tw`flex-row items-center`}>
           <Image
             source={{
@@ -151,19 +166,11 @@ const FeeManagement = () => {
 
             <View style={tw`flex gap-2`}>
               <View>
-                {/* <Text style={tw`text-gray-400 text-xs`}>Plan Type</Text> */}
                 <Text style={tw`text-white text-sm font-medium`}>
                   {item.feeDetails.plan.charAt(0).toUpperCase() + item.feeDetails.plan.slice(1)}
                 </Text>
               </View>
-
-              {/* <View>
-                <Text style={tw`text-gray-400 text-xs`}>Last Payment</Text>
-                <Text style={tw`text-white text-sm font-medium`}>{formatDate(lastFeeDate)}</Text>
-              </View> */}
-
               <View>
-                {/* <Text style={tw`text-gray-400 text-xs`}>Next Due</Text> */}
                 <Text style={tw`text-white text-sm font-medium`}>{formatDate(dueDate)}</Text>
               </View>
             </View>
@@ -171,8 +178,8 @@ const FeeManagement = () => {
         </View>
 
         <View style={tw`flex-row justify-between items-center mt-3 pt-3 border-t border-gray-800`}>
-          <View style={[tw`px-3 py-1.5 rounded-full`, status.style]}>
-            <Text style={status.textStyle}>{status.text}</Text>
+          <View style={[tw`px-3 py-1.5 rounded-full`, statusDisplay.style]}>
+            <Text style={statusDisplay.textStyle}>{statusDisplay.text}</Text>
           </View>
 
           {(remainingDays <= 10 || remainingDays < 0) && (
@@ -195,21 +202,39 @@ const FeeManagement = () => {
     );
   };
 
-  if (loading) {
-    return (
-      <View style={tw`flex-1 justify-center items-center bg-black`}>
-        <Text style={tw`text-white`}>Loading...</Text>
-      </View>
-    );
-  }
-
   return (
     <View style={tw`flex-1 bg-black pt-4`}>
+      {/* Filter Buttons */}
+      <View style={tw`flex-row justify-around mb-4`}>
+        {[
+          { label: 'All', value: 'all' },
+          { label: 'Active', value: 'active' },
+          { label: 'Due Soon', value: 'upcoming' },
+          { label: 'Overdue', value: 'overdue' },
+        ].map((btn) => (
+          <TouchableOpacity
+            key={btn.value}
+            style={[
+              tw`px-4 py-2 rounded-full`,
+              filter === btn.value
+                ? tw`bg-[#FD5555]`
+                : tw`bg-gray-800`
+            ]}
+            onPress={() => setFilter(btn.value as any)}
+          >
+            <Text style={tw`text-white font-semibold`}>{btn.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       <FlatList
-        data={clients}
+        data={displayedClients}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={tw`pb-4`}
+        ListEmptyComponent={
+          <Text style={tw`text-white text-center mt-8`}>No clients found for this filter.</Text>
+        }
       />
       <CustomModal
         visible={modalVisible}
@@ -220,4 +245,4 @@ const FeeManagement = () => {
   );
 };
 
-export default FeeManagement;
+export default FeesManagement;

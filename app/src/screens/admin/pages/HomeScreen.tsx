@@ -7,9 +7,8 @@ import textStyle from '~/components/textStyle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '~/context/AuthContext';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '~/firebase/firebaseConfig';
 import StartupScreen from '~/components/StartUpScreen';
+import { AdminContext } from '~/navigation/admin/AdminStack'; // <-- import AdminContext
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -24,9 +23,8 @@ interface FeeStats {
 
 const HomeScreen = ({ navigation }: HomeScreenProps) => {
   const { logout } = useContext(AuthContext);
+  const { clients, trainers } = useContext(AdminContext); // <-- get from context
   const [currentDate, setCurrentDate] = useState<string>('');
-  const [totalTrainers, setTotalTrainers] = useState<number>(0);
-  const [totalClients, setTotalClients] = useState<number>(0);
   const [feeStats, setFeeStats] = useState<FeeStats>({
     totalClients: 0,
     paidClients: 0,
@@ -64,45 +62,32 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
     });
     setCurrentDate(formattedDate);
 
-    // Fetch the number of trainers and clients
-    const fetchCounts = async () => {
-      try {
-        const trainersSnapshot = await getDocs(collection(db, 'Trainers'));
-        const clientsSnapshot = await getDocs(collection(db, 'Clients'));
-        
-        const stats: FeeStats = {
-          totalClients: clientsSnapshot.size,
-          paidClients: 0,
-          overdueClients: 0,
-          upcomingDueClients: 0
-        };
+    // Use context data for stats
+    if (clients && Array.isArray(clients)) {
+      const stats: FeeStats = {
+        totalClients: clients.length,
+        paidClients: 0,
+        overdueClients: 0,
+        upcomingDueClients: 0
+      };
 
-        clientsSnapshot.docs.forEach(doc => {
-          const clientData = doc.data();
-          if (clientData.feeDetails) {
-            const status = calculateFeeStatus(
-              clientData.feeDetails.lastFeeDate,
-              clientData.feeDetails.plan
-            );
-            
-            if (status === 'active') stats.paidClients++;
-            else if (status === 'overdue') stats.overdueClients++;
-            else if (status === 'upcoming') stats.upcomingDueClients++;
-          }
-        });
+      clients.forEach(client => {
+        if (client.feeDetails) {
+          const status = calculateFeeStatus(
+            client.feeDetails.lastFeeDate,
+            client.feeDetails.plan
+          );
+          if (status === 'active') stats.paidClients++;
+          else if (status === 'overdue') stats.overdueClients++;
+          else if (status === 'upcoming') stats.upcomingDueClients++;
+        }
+      });
 
-        setTotalTrainers(trainersSnapshot.size);
-        setTotalClients(clientsSnapshot.size);
-        setFeeStats(stats);
-      } catch (error) {
-        console.error('Error fetching counts:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      setFeeStats(stats);
+    }
 
-    fetchCounts();
-  }, []);
+    setLoading(false);
+  }, [clients]);
 
   const paidPercentage = feeStats.totalClients > 0 
     ? (feeStats.paidClients / feeStats.totalClients) 
@@ -140,7 +125,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
               <Text style={textStyle(38, '600', Colors.whiteShade)}>Hello, Admin</Text>
               {/* Display the total trainers and clients */}
               <Text style={textStyle(14, '300', Colors.whiteShade)}>
-                <Text className='font-bold'>{totalClients}</Text> Clients, <Text className='font-bold'>{totalTrainers} </Text>Trainers
+                <Text className='font-bold'>{feeStats.totalClients}</Text> Clients, <Text className='font-bold'>{trainers?.length || 0} </Text>Trainers
               </Text>
             </View>
           </View>
@@ -156,14 +141,14 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             className="w-1/2 items-start rounded-xl  p-3"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('Trainer')}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalTrainers}</Text>
+            <Text style={textStyle(20, '700', Colors.whiteShade)}>{trainers?.length || 0}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Trainers</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="ml-2 w-1/2 items-start rounded-xl p-3"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('Clients')}>
-            <Text style={textStyle(20, '700', Colors.whiteShade)}>{totalClients}</Text>
+            <Text style={textStyle(20, '700', Colors.whiteShade)}>{feeStats.totalClients}</Text>
             <Text style={textStyle(14, '300', Colors.whiteShade)}>Total Clients</Text>
           </TouchableOpacity>
         </View>
