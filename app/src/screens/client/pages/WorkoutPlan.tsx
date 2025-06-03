@@ -8,6 +8,7 @@ import ProgressiveOverloadGraph from '../components/Progress/ProgressiveOverload
 import WorkoutExerciseItem from '../components/Workouts/WorkoutExerciseItem';
 import WorkoutHeader from '../components/Workouts/WorkoutHeader';
 import WorkoutStats from '../components/Workouts/WorkoutStats';
+import LoaderSpinner from '~/components/LoaderSpinner';
 
 const getToday = () => {
   const d = new Date();
@@ -53,7 +54,7 @@ const WorkoutPlan = ({ navigation }: any) => {
   }, [user]);
 
   if (loading) {
-    return <StartupScreen />;
+    return <LoaderSpinner />;
   }
 
   if (!todayWorkout || !workoutPlanDetails) {

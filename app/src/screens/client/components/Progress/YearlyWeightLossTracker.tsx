@@ -129,7 +129,7 @@ const YearlyWeightLossTracker = () => {
         </TouchableOpacity>
       </View>
 
-      <View className="my-4" style={{ height: chartHeight }} {...panResponder.panHandlers}>
+      <View className="my-4 -ml-2" style={{ height: chartHeight }} {...panResponder.panHandlers}>
         <Svg width={chartWidth} height={chartHeight}>
           <Defs>
             <LinearGradient id="fillGradient" x1="0" y1="0" x2="0" y2="1">

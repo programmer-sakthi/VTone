@@ -67,7 +67,7 @@ const Header = ({ navigation, clientData }: any) => {
             source={{
               uri: clientData?.profileImage || 'https://via.placeholder.com/150', // Fallback image if profileImage is missing
             }}
-            className="h-28 w-28 rounded-3xl"
+            className="h-28 w-28 rounded-4xl"
           />
           <View>
             <Text className="text-3xl font-semibold text-white">Hello, {clientData?.name}</Text>
@@ -137,7 +137,7 @@ export default function ClientHome({ navigation }: any) {
                   workoutPlan?.workoutPlanPicture ||
                   'https://sm.askmen.com/askmen_me/article/h/how-to-bui/how-to-build-the-best-weekly-workout-routine_crcb.jpg',
               }}
-              className="h-64 w-full rounded-3xl"
+              className="h-64 w-full rounded-4xl"
               resizeMode="cover"
             />
             <LinearGradient
@@ -159,7 +159,7 @@ export default function ClientHome({ navigation }: any) {
           source={{
             uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
           }}
-          className="h-64 w-full rounded-3xl"
+          className="h-64 w-full rounded-4xl"
           resizeMode="cover"
         />
         <LinearGradient

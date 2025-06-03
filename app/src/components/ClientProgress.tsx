@@ -76,7 +76,7 @@ function HydrationCard({ navigation }: any) {
 
   return (
     <TouchableOpacity
-      className="w-[48%] rounded-2xl bg-[#4A90E2] p-4"
+      className="w-[48%] rounded-3xl bg-[#4A90E2] p-4"
       onPress={() => navigation.navigate('HydrationTracker')}>
       <Text className="mb-2 text-sm font-semibold text-white">Hydration</Text>
 

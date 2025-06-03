@@ -18,9 +18,9 @@ const AddExtraMeal = ({
   };
 
   return (
-    <Pressable className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black/50 px-4"
+    <Pressable className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black/50 px-6"
       onPress={onClose}>
-      <View className="w-full rounded-3xl bg-[#393C43] p-8 mt-[500px]">
+      <View className="w-full rounded-3xl bg-[#393C43] p-8 mt-[300px]">
         <Text className="text-white text-2xl font-semibold">Add Extra Meal</Text>
         <Text className="text-gray-300 text-lg mt-1">
           Not enough meal, just create more
