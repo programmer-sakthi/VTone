@@ -2,7 +2,7 @@ import { View, Text, TextInput, ScrollView, Pressable, Image } from 'react-nativ
 import React, { useContext, useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack'; 
 import { useNavigation } from '@react-navigation/native';
 import { WorkoutPlanContext } from '~/navigation/trainer/ClientWorkoutPlanTabNavigation';
 
@@ -61,28 +61,28 @@ const PlanList = () => {
             const isSelected = currentWorkoutPlan?.workoutPlanId === plan.workoutPlanId;
             
             return (
-              <View key={plan.workoutPlanId} className="relative mt-6 px-6 overflow-hidden rounded-3xl bg-gray-90/70">
+            <View key={plan.workoutPlanId} className="relative mt-6 px-6 overflow-hidden rounded-3xl bg-gray-90/70">
                 <Pressable onPress={() => handlePlanPress(plan)}>
-                  <Image
-                    source={{ uri: plan.workoutPlanPicture }}
+                <Image
+                  source={{ uri: plan.workoutPlanPicture }}
                     className="h-80 w-full rounded-3xl"
-                  />
-                  <LinearGradient
-                    colors={['transparent', 'rgba(0,0,0,0.8)']}
-                    start={{ x: 0.5, y: 0 }}
-                    end={{ x: 0.5, y: 1 }}
+                />
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.8)']}
+                  start={{ x: 0.5, y: 0 }}
+                  end={{ x: 0.5, y: 1 }}
                     className="absolute bottom-0 left-0 right-0 h-1/4 rounded-b-3xl"
-                  />
-                  <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
-                    {plan.workoutPlanName}
-                  </Text>
+                />
+                <Text className="absolute bottom-4 left-10 text-3xl font-bold text-white">
+                  {plan.workoutPlanName}
+                </Text>
                   {isSelected && (
                     <View className="absolute right-4 top-4 rounded-full bg-blue-500 px-4 py-2">
                       <Text className="font-semibold text-white">Currently Assigned</Text>
                     </View>
                   )}
-                </Pressable>
-              </View>
+              </Pressable>
+            </View>
             );
           })
         ) : (

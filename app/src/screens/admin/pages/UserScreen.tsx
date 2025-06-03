@@ -33,7 +33,9 @@ const handleAddClientWrapper = async (data: {
   await handleAddClient(clientData);
 };
 
-const AddUserScreen = () => <AddScreen type='client' onSubmit={handleAddClientWrapper} />;
+const AddUserScreen = ({ navigation }: { navigation: any }) => (
+  <AddScreen type='client' onSubmit={handleAddClientWrapper} navigation={navigation} />
+);
 
 const UserScreen = ({ navigation }: { navigation: any }) => {
   return (

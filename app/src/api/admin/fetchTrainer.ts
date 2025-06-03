@@ -1,12 +1,16 @@
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "~/firebase/firebaseConfig";
 
-interface Trainer {
+export interface Trainer {
   id: string;
+  trainerId?: string;
   name: string;
   rating: number;
   activeClients: number;
-  image?: string;
+  email?: string;
+  phone?: string;
+  profilePicture?: string;
+  password?: string;
 }
 
 const handleTrainerFetch = async (): Promise<Trainer[]> => {
@@ -18,10 +22,14 @@ const handleTrainerFetch = async (): Promise<Trainer[]> => {
       const data = doc.data();
       return {
         id: doc.id,
+        trainerId: data.trainerId || "",
         name: data.trainerName || "",
         rating: data.rating || 0,
         activeClients: data.activeClients || 0,
-        image: data.image || null,
+        email: data.email || "",
+        phone: data.phone || "",
+        profilePicture: data.profilePicture || "https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg",
+        password: data.password || "",
       };
     });
 

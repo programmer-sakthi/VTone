@@ -44,18 +44,18 @@ const WorkoutDayCard = ({
       <View style={tw`flex-1 bg-[#151619] rounded-2xl p-6 justify-center`}>
         {workout ? (
           <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={tw`items-center`}>
-              <Text style={tw`text-neutral-400 text-base mb-1`}>{date.format('dddd, MMM D')}</Text>
-              <Image
-                source={{
-                  uri:
-                    workout.workoutPlanPicture ||
-                    'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
-                }}
+          <View style={tw`items-center`}>
+            <Text style={tw`text-neutral-400 text-base mb-1`}>{date.format('dddd, MMM D')}</Text>
+            <Image
+              source={{
+                uri:
+                  workout.workoutPlanPicture ||
+                  'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
+              }}
                 style={tw`w-96 h-48 rounded-xl mb-4`}
-                resizeMode="cover"
-              />
-              <Text style={tw`text-white font-bold text-xl mb-2`}>{workout.workoutPlanName}</Text>
+              resizeMode="cover"
+            />
+            <Text style={tw`text-white font-bold text-xl mb-2`}>{workout.workoutPlanName}</Text>
               
               {/* Display exercises with sets and reps */}
               {workoutPlanEntry?.exercises && workoutPlanEntry.exercises.length > 0 ? (
@@ -90,13 +90,13 @@ const WorkoutDayCard = ({
                 <Text style={tw`text-neutral-400 text-base mb-6`}>No exercises defined</Text>
               )}
 
-              <TouchableOpacity
+            <TouchableOpacity
                 style={tw`bg-yellow-600 px-6 py-3 rounded-xl w-full`}
-                onPress={handleNavigate}
-              >
+              onPress={handleNavigate}
+            >
                 <Text style={tw`text-white font-semibold text-base text-center`}>Edit Plan</Text>
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
+          </View>
           </ScrollView>
         ) : isSunday ? (
           <View style={tw`flex-1 justify-center items-center`}>

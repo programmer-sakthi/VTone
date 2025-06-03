@@ -11,25 +11,26 @@ const TrainerScreen = ({ navigation }: { navigation: any }) => {
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainer" />}>
       <Tab.Screen name="Manage" component={ManageTrainer} />
       <Tab.Screen
-  name="Add"
-  component={() => (
-    <AddScreen
-      type="trainer"
-      onSubmit={(data) =>
-        handleAddTrainer({
-          trainerName: data.name,
-          trainerId: data.id,
-          password: data.password,
-          email: data.email,
-          phone: data.phone,
-        })
-      }
-    />
-  )}
-/>
+        name="Add"
+      >
+        {(props) => (
+          <AddScreen
+            type="trainer"
+            onSubmit={(data) =>
+              handleAddTrainer({
+                trainerName: data.name,
+                trainerId: data.id,
+                password: data.password,
+                email: data.email,
+                phone: data.phone,
+              })
+            }
+            navigation={props.navigation}
+          />
+        )}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 };
-
 
 export default TrainerScreen;
