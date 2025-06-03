@@ -1,4 +1,4 @@
-import { Video } from 'expo-av';
+import { Video, ResizeMode } from 'expo-av';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -334,7 +334,7 @@ const WorkoutFlow = ({ navigation }: any) => {
                   },
                 }}
                 style={StyleSheet.absoluteFill}
-                resizeMode="cover"
+                resizeMode={ResizeMode.COVER}
                 isLooping={true}
                 shouldPlay={false} // Control playback manually
                 useNativeControls={false}
