@@ -1,37 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { FlatList, Image, Pressable, Text, View, ActivityIndicator } from 'react-native';
 import BottomSheet from '../components/BottomSheet';
 import { AntDesign, Entypo } from '@expo/vector-icons';
-import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
+import { AdminContext } from '~/navigation/admin/AdminStack';
 
 interface Trainer {
   id: string;
   name: string;
   rating: number;
   activeClients: number;
-  image?: string;
+  profilePicture?: string;
 }
 
 const ManageTrainer = ({ navigation }: any) => {
-  const [trainers, setTrainers] = useState<Trainer[]>([]);
+  const { trainers, loading } = useContext(AdminContext);
   const [isSheetVisible, setSheetVisible] = useState<boolean>(false);
   const [trainerId, setTrainerId] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    const fetchTrainers = async () => {
-      try {
-        const fetchedTrainers = await handleTrainerFetch();
-        setTrainers(fetchedTrainers);
-      } catch (error) {
-        console.error('Error fetching trainers:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTrainers();
-  }, []);
 
   if (loading) {
     return (
@@ -59,7 +43,7 @@ const ManageTrainer = ({ navigation }: any) => {
               <View className="mr-3 h-24 w-24 rounded-xl bg-gray-300">
                 <Image
                   source={{
-                    uri: item.image || 'https://picsum.photos/200',
+                    uri: item.profilePicture,
                   }}
                   className="h-full w-full rounded-xl"
                 />

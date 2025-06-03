@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Alert, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { Alert, Pressable, Text, TouchableOpacity, View, Modal, ActivityIndicator } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -10,6 +10,7 @@ import Animated, {
 import { removeTrainer } from '~/api/admin/removeTrainer';
 import AllocateTrainerModal from './AllocateTrainerModal';
 import EditTrainerModal from './EditTrainerModal';
+import { AdminContext } from '~/navigation/admin/AdminStack'; // <-- import context
 
 const BottomSheet = ({
   navigation,
@@ -20,14 +21,16 @@ const BottomSheet = ({
   navigation: any;
   isVisible: boolean;
   onClose: () => void;
-  trainerId: number | null;
+  trainerId: string | null;
 }) => {
   const translateY = useSharedValue(300);
   const [allocateModalVisible, setAllocateModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const { fetchData, setTrainers } = useContext(AdminContext);
 
   useEffect(() => {
-    console.log('BottomSheet - isVisible:', isVisible, 'trainerId:', trainerId);
     translateY.value = withSpring(isVisible ? 0 : 300, { damping: 15 });
   }, [isVisible]);
 
@@ -54,7 +57,6 @@ const BottomSheet = ({
       Alert.alert('Error', 'No trainer selected');
       return;
     }
-    console.log('Opening AllocateTrainerModal with trainerId:', trainerId);
     setAllocateModalVisible(true);
   };
 
@@ -67,7 +69,6 @@ const BottomSheet = ({
   };
 
   const handleCloseAllocateModal = () => {
-    console.log('Closing AllocateTrainerModal');
     setAllocateModalVisible(false);
   };
 
@@ -93,20 +94,48 @@ const BottomSheet = ({
           text: 'Remove',
           style: 'destructive',
           onPress: async () => {
+            setRemoving(true);
             try {
-              await removeTrainer(trainerId.toString());
+              await removeTrainer(trainerId);
+              await fetchData && fetchData(undefined, setTrainers); // update trainers list
               Alert.alert('Success', 'Trainer removed successfully');
               onClose();
-              navigation.goBack();
+              navigation.navigate('Trainer'); // <-- Navigate to Trainer screen
             } catch (error) {
               console.error('Error removing trainer:', error);
               Alert.alert('Error', 'Failed to remove trainer');
+            } finally {
+              setRemoving(false);
             }
           },
         },
       ]
     );
   };
+
+  // Loader modal
+  if (removing) {
+    return (
+      <Modal transparent visible>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
+          <View style={{
+            backgroundColor: '#24262B',
+            padding: 32,
+            borderRadius: 16,
+            alignItems: 'center'
+          }}>
+            <ActivityIndicator size="large" color="#FD5555" />
+            <Text style={{ color: '#fff', marginTop: 16, fontSize: 16 }}>Removing trainer...</Text>
+          </View>
+        </View>
+      </Modal>
+    );
+  }
 
   // Hide BottomSheet when modals are open
   if (allocateModalVisible) {

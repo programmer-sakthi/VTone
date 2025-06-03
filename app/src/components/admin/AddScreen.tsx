@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState, useContext } from 'react';
+import { Alert, Pressable, ScrollView, Text, View, Modal, ActivityIndicator } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import InputField from '~/components/InputField';
+import { AdminContext } from '~/navigation/admin/AdminStack';
+import { handleFetchClient } from '~/api/admin/fetchClient';
+import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 type PlanType = typeof PLAN_TYPES[number];
@@ -20,9 +23,10 @@ interface AddScreenProps {
       lastFeeDate: string;
     };
   }) => Promise<void>;
+  navigation: any;
 }
 
-const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
+const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => {
   const [id, setId] = useState('');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
@@ -31,8 +35,12 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
   const [joiningDate, setJoiningDate] = useState<Date>(new Date());
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('monthly');
   const [lastFeeDate, setLastFeeDate] = useState<Date>(new Date());
-
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalMsg, setModalMsg] = useState('');
+
+  const { fetchData, setClients, setTrainers, clients, trainers } = useContext(AdminContext);
 
   const showDatePicker = () => setDatePickerVisibility(true);
   const hideDatePicker = () => setDatePickerVisibility(false);
@@ -64,7 +72,20 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
       return;
     }
 
+    // Check for duplicate ID
+    if (
+      (type === 'client' && clients?.some((c: any) => c.id === id)) ||
+      (type === 'trainer' && trainers?.some((t: any) => t.trainerId === id || t.id === id))
+    ) {
+      setModalMsg(
+        `A ${type} with this ID already exists.\nPlease try a different ID.`
+      );
+      setModalVisible(true);
+      return;
+    }
+
     try {
+      setLoading(true);
       const data = {
         name,
         id,
@@ -81,106 +102,180 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit }) => {
       };
 
       await onSubmit(data);
+
+      // Fetch updated data and navigate based on type
+      if (type === 'client') {
+        await fetchData(handleFetchClient, setClients);
+        navigation.navigate('Manage'); // Use correct tab name for clients
+      } else {
+        await fetchData(handleTrainerFetch, setTrainers);
+        navigation.navigate('Manage'); // Use correct tab name for trainers
+      }
+
       Alert.alert('Success', `${type === 'trainer' ? 'Trainer' : 'Client'} added successfully`);
     } catch (error) {
       console.error('Error adding document: ', error);
       Alert.alert('Error', `Failed to add ${type}`);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <View className="flex-1 items-center bg-[#111214] p-5">
-        <InputField
-          label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Email`}
-          placeholder="abc@gmail.com"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <InputField
-          label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} ID`}
-          placeholder={`e.g., ${type === 'trainer' ? 'T001' : 'C001'}`}
-          value={id}
-          onChangeText={setId}
-        />
-        <InputField
-          label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Name`}
-          placeholder={`e.g., ${type === 'trainer' ? 'Lucy' : 'John'}`}
-          value={name}
-          onChangeText={setName}
-        />
-        <InputField
-          label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Phone Number`}
-          placeholder="e.g., 1234567890"
-          value={phone}
-          onChangeText={setPhone}
-        />
-        <InputField
-          label="Enter Password"
-          placeholder="Can be same as ID"
-          value={password}
-          secureTextEntry
-          onChangeText={setPassword}
-        />
+    <>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <View className="flex-1 items-center bg-[#111214] p-5">
+          <InputField
+            label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Email`}
+            placeholder="abc@gmail.com"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <InputField
+            label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} ID`}
+            placeholder={`e.g., ${type === 'trainer' ? 'T001' : 'C001'}`}
+            value={id}
+            onChangeText={setId}
+          />
+          <InputField
+            label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Name`}
+            placeholder={`e.g., ${type === 'trainer' ? 'Lucy' : 'John'}`}
+            value={name}
+            onChangeText={setName}
+          />
+          <InputField
+            label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Phone Number`}
+            placeholder="e.g., 1234567890"
+            value={phone}
+            onChangeText={setPhone}
+          />
+          <InputField
+            label="Enter Password"
+            placeholder="Can be same as ID"
+            value={password}
+            secureTextEntry
+            onChangeText={setPassword}
+          />
 
-        {/* Client Only: Joining Date and Fee Details */}
-        {type === 'client' && (
-          <>
-            <View className="my-4 w-[90%]">
-              <Text className="mb-2 text-white">Select Joining Date</Text>
-              <Pressable
-                onPress={showDatePicker}
-                className="w-full rounded-lg border border-white p-3">
-                <Text className="text-white">{joiningDate.toDateString()}</Text>
-              </Pressable>
+          {/* Client Only: Joining Date and Fee Details */}
+          {type === 'client' && (
+            <>
+              <View className="my-4 w-[90%]">
+                <Text className="mb-2 text-white">Select Joining Date</Text>
+                <Pressable
+                  onPress={showDatePicker}
+                  className="w-full rounded-lg border border-white p-3">
+                  <Text className="text-white">{joiningDate.toDateString()}</Text>
+                </Pressable>
 
-              <DateTimePickerModal
-                isVisible={isDatePickerVisible}
-                mode="date"
-                date={joiningDate}
-                onConfirm={handleConfirm}
-                onCancel={hideDatePicker}
-              />
-            </View>
-
-            {/* Fee Plan Selection */}
-            <View className="my-4 w-[90%]">
-              <Text className="mb-2 text-white">Select Fee Plan</Text>
-              <View className="flex-row flex-wrap gap-2">
-                {PLAN_TYPES.map((plan) => (
-                  <Pressable
-                    key={plan}
-                    onPress={() => setSelectedPlan(plan)}
-                    className={`rounded-full px-6 py-3 ${
-                      selectedPlan === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
-                    }`}>
-                    <Text className="text-white capitalize">{plan}</Text>
-                  </Pressable>
-                ))}
+                <DateTimePickerModal
+                  isVisible={isDatePickerVisible}
+                  mode="date"
+                  date={joiningDate}
+                  onConfirm={handleConfirm}
+                  onCancel={hideDatePicker}
+                />
               </View>
-            </View>
 
-            {/* Last Fee Date - Now showing joining date */}
-            <View className="my-4 w-[90%]">
-              <Text className="mb-2 text-white">Last Fee Payment Date (Same as Joining Date)</Text>
-              <View className="w-full rounded-lg border border-gray-700 p-3">
-                <Text className="text-gray-400">{lastFeeDate.toDateString()}</Text>
+              {/* Fee Plan Selection */}
+              <View className="my-4 w-[90%]">
+                <Text className="mb-2 text-white">Select Fee Plan</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {PLAN_TYPES.map((plan) => (
+                    <Pressable
+                      key={plan}
+                      onPress={() => setSelectedPlan(plan)}
+                      className={`rounded-full px-6 py-3 ${
+                        selectedPlan === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
+                      }`}>
+                      <Text className="text-white capitalize">{plan}</Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
-            </View>
-          </>
-        )}
 
-        <View className="mt-10 w-[90%]">
-          <Pressable
-            className="w-full items-center rounded-xl bg-[#FD5555] p-5"
-            onPress={handleSubmit}>
-            <Text className="font-bold text-white">
-              Add {type === 'trainer' ? 'Trainer' : 'Client'}
-            </Text>
-          </Pressable>
+              {/* Last Fee Date - Now showing joining date */}
+              <View className="my-4 w-[90%]">
+                <Text className="mb-2 text-white">Last Fee Payment Date (Same as Joining Date)</Text>
+                <View className="w-full rounded-lg border border-gray-700 p-3">
+                  <Text className="text-gray-400">{lastFeeDate.toDateString()}</Text>
+                </View>
+              </View>
+            </>
+          )}
+
+          <View className="mt-10 w-[90%]">
+            <Pressable
+              className="w-full items-center rounded-xl bg-[#FD5555] p-5"
+              onPress={handleSubmit}>
+              <Text className="font-bold text-white">
+                Add {type === 'trainer' ? 'Trainer' : 'Client'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+      {/* Loader Modal */}
+      {loading && (
+        <Modal transparent visible>
+          <View style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}>
+            <View style={{
+              backgroundColor: '#24262B',
+              padding: 32,
+              borderRadius: 16,
+              alignItems: 'center'
+            }}>
+              <ActivityIndicator size="large" color="#FD5555" />
+              <Text style={{ color: '#fff', marginTop: 16, fontSize: 16 }}>
+                Adding {type === 'trainer' ? 'Trainer' : 'Client'}...
+              </Text>
+            </View>
+          </View>
+        </Modal>
+      )}
+      {/* Custom Modal for duplicate ID */}
+      <Modal
+        transparent
+        visible={modalVisible}
+        animationType="fade"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
+          <View style={{
+            backgroundColor: '#24262B',
+            padding: 32,
+            borderRadius: 16,
+            alignItems: 'center'
+          }}>
+            <Text style={{ color: '#fff', fontSize: 16, marginBottom: 16, textAlign: 'center' }}>
+              {modalMsg}
+            </Text>
+            <Pressable
+              style={{
+                backgroundColor: '#FD5555',
+                paddingVertical: 10,
+                paddingHorizontal: 24,
+                borderRadius: 8,
+                marginTop: 8,
+              }}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Try Different ID</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 };
 
