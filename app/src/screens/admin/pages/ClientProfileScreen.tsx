@@ -7,11 +7,15 @@ import textStyle from '~/components/textStyle';
 import Colors from '~/constants/colors';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import tw from 'twrnc';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 import { handleDeleteClient } from '~/api/admin/deleteClient';
 import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
+import { signInWithEmailAndPassword, signOut, getAuth, updateEmail, updatePassword, createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
+import { AdminContext } from '~/navigation/admin/AdminStack';
+import { handleFetchClient } from '~/api/admin/fetchClient';
+import { updateClientAuth } from '~/api/admin/updateClientAuth';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 
@@ -22,6 +26,7 @@ interface FeeDetails {
 
 interface ClientData {
   id: string;
+  email: string;
   name: string;
   phone: string;
   gender: string;
@@ -30,6 +35,7 @@ interface ClientData {
   profileImage?: string;
   trainerName?: string;
   feeDetails?: FeeDetails;
+  password?: string;
 }
 
 const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png';
@@ -48,6 +54,15 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [updating, setUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteStatus, setDeleteStatus] = useState('');
+  const [editMode, setEditMode] = useState(false);
+  const [editEmail, setEditEmail] = useState(clientData?.email || '');
+  const [editPassword, setEditPassword] = useState('');
+  const [editPhoneMode, setEditPhoneMode] = useState(false);
+  const [newPhone, setNewPhone] = useState(clientData?.phone || '');
+  const [accountModalVisible, setAccountModalVisible] = useState(false);
+  const [phoneModalVisible, setPhoneModalVisible] = useState(false);
+
+  const { fetchData, setClients } = useContext(AdminContext);
 
   // Function to refresh client data
   const refreshClientData = async () => {
@@ -121,7 +136,8 @@ const ClientProfile = ({ navigation, route }: any) => {
               setDeleteStatus('Deleting profile picture...');
               
               const result = await handleDeleteClient(clientId, clientData.profileImage);
-              
+              fetchData(handleFetchClient, setClients);
+                            
               if (result.success) {
                 setDeleteStatus('Updating data...');
                 // Update parent screen if fetchClients exists
@@ -145,6 +161,58 @@ const ClientProfile = ({ navigation, route }: any) => {
       ],
       { cancelable: true }
     );
+  };
+
+  // Update only email and password in Firestore and Auth
+  const handleUpdateAccountDetails = async () => {
+    setUpdating(true);
+    try {
+      const oldEmail = clientData.email || '';
+      const oldPassword = clientData.password || '';
+      const newEmailToUse = editEmail || oldEmail;
+      const newPasswordToUse = editPassword || oldPassword;
+
+      const result = await updateClientAuth(clientId, oldEmail, oldPassword, newEmailToUse, newPasswordToUse);
+
+      if (result.success) {
+        setClientData((prev) => ({
+          ...prev,
+          email: newEmailToUse,
+          password: newPasswordToUse,
+        }));
+        setEditMode(false);
+        setEditPassword('');
+        Alert.alert('Success', result.message);
+      } else {
+        Alert.alert('Error', result.message);
+      }
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // Update only phone number in Firestore
+  const handleUpdatePhone = async () => {
+    if (!newPhone || newPhone.length !== 10 || isNaN(Number(newPhone))) {
+      Alert.alert('Error', 'Please enter a valid 10-digit phone number.');
+      return;
+    }
+    setUpdating(true);
+    try {
+      const clientRef = doc(db, 'Clients', clientId);
+      await updateDoc(clientRef, { phone: newPhone });
+      setClientData((prev) => ({
+        ...prev,
+        phone: newPhone,
+      }));
+      setEditPhoneMode(false);
+      Alert.alert('Success', 'Phone number updated!');
+    } catch (error) {
+      console.error('Error updating phone:', error);
+      Alert.alert('Error', 'Failed to update phone number.');
+    } finally {
+      setUpdating(false);
+    }
   };
 
   return (
@@ -178,9 +246,11 @@ const ClientProfile = ({ navigation, route }: any) => {
               style={tw`w-40 h-40 rounded-3xl`} 
             />
             <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
-            <Text style={textStyle(12, '400', Colors.whiteShade)}>
-              Trainer {clientData?.trainerName}
-            </Text>
+            {clientData?.trainerName ? (
+              <Text style={textStyle(12, '400', Colors.whiteShade)}>
+                Trainer: {clientData.trainerName}
+              </Text>
+            ) : null}
           </View>
         </LinearGradient>
 
@@ -211,11 +281,35 @@ const ClientProfile = ({ navigation, route }: any) => {
             </View>
           </View>
 
+          {/* Account Details Section */}
+          <View style={tw`flex-row justify-between items-center mt-4 mb-2`}>
+            <Text style={textStyle(16, '600', Colors.whiteShade)}>Account Details</Text>
+            <TouchableOpacity onPress={() => setAccountModalVisible(true)}>
+              <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
+            </TouchableOpacity>
+          </View>
+          <View style={tw`bg-gray-90 rounded-4xl p-4 mb-4`}>
+            <View style={tw`flex-row justify-between mb-1`}>
+              <Text style={tw`text-white`}>Email:</Text>
+              <Text style={tw`text-white`}>{clientData?.email || '-'}</Text>
+            </View>
+          </View>
+
+          {/* Phone Number Section */}
+          <View style={tw`flex-row justify-between items-center mb-2`}>
+            <Text style={textStyle(16, '600', Colors.whiteShade)}>Phone Number</Text>
+            <TouchableOpacity onPress={() => setPhoneModalVisible(true)}>
+              <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
+            </TouchableOpacity>
+          </View>
+          <View style={tw`bg-gray-90 rounded-4xl p-4 mb-4`}>
+            <Text style={tw`text-white text-lg`}>{clientData?.phone || '-'}</Text>
+          </View>
+
           {/* Personal Metrics Section */}
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
           <View style={tw`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
             {[
-              ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
@@ -239,7 +333,8 @@ const ClientProfile = ({ navigation, route }: any) => {
           <View style={tw`bg-transparent rounded-xl mt-2 mb-4`}>
             <AttendanceCalendar clientId={clientId} />
           </View>
-        </View>
+        </View> {/* <-- Add this closing tag! */}
+
       </ScrollView>
 
       {/* Delete Loading Modal */}
@@ -354,6 +449,89 @@ const ClientProfile = ({ navigation, route }: any) => {
               style={tw`bg-red-500 p-4 rounded-xl mt-4`}>
               <Text style={tw`text-white text-center font-semibold`}>
                 {updating ? 'Updating...' : 'Update Fee Details'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Account Details Edit Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={accountModalVisible}
+        onRequestClose={() => setAccountModalVisible(false)}>
+        <View style={tw`flex-1 justify-end`}>
+          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
+            <View style={tw`flex-row justify-between items-center mb-4`}>
+              <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Account Details</Text>
+              <TouchableOpacity onPress={() => setAccountModalVisible(false)}>
+                <Ionicons name="close" size={24} color={Colors.whiteShade} />
+              </TouchableOpacity>
+            </View>
+            <Text style={tw`text-white mb-1`}>Email</Text>
+            <TextInput
+              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
+              value={editEmail}
+              onChangeText={setEditEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <Text style={tw`text-white mb-1`}>Password</Text>
+            <TextInput
+              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
+              value={editPassword}
+              onChangeText={setEditPassword}
+              secureTextEntry
+              placeholder="Leave blank to keep unchanged"
+            />
+            <TouchableOpacity
+              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
+              onPress={async () => {
+                await handleUpdateAccountDetails();
+                setAccountModalVisible(false);
+              }}
+              disabled={updating}
+            >
+              <Text style={tw`text-white text-center font-semibold`}>
+                {updating ? 'Updating...' : 'Save Changes'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Phone Edit Modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={phoneModalVisible}
+        onRequestClose={() => setPhoneModalVisible(false)}>
+        <View style={tw`flex-1 justify-end`}>
+          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
+            <View style={tw`flex-row justify-between items-center mb-4`}>
+              <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Phone Number</Text>
+              <TouchableOpacity onPress={() => setPhoneModalVisible(false)}>
+                <Ionicons name="close" size={24} color={Colors.whiteShade} />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
+              value={newPhone}
+              onChangeText={setNewPhone}
+              keyboardType="phone-pad"
+              maxLength={10}
+            />
+            <TouchableOpacity
+              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
+              onPress={async () => {
+                await handleUpdatePhone();
+                setPhoneModalVisible(false);
+              }}
+              disabled={updating}
+            >
+              <Text style={tw`text-white text-center font-semibold`}>
+                {updating ? 'Updating...' : 'Save Phone'}
               </Text>
             </TouchableOpacity>
           </View>

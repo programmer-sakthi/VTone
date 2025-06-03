@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "~/firebase/firebaseConfig";
 
@@ -18,14 +18,17 @@ interface UserData {
 const handleAddClient = async (clientData: UserData): Promise<void> => {
   try {
     const clientRef = doc(db, "Clients", clientData.id); // Use clientId as document ID
-    await setDoc(clientRef, {...clientData,profileImage:"https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png"});
+    await setDoc(clientRef, {...clientData,profileImage:"https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg"});
   } catch (error) {
     console.error("Error adding client:", error);
     throw error;
   }
 
   try {
-    await createUserWithEmailAndPassword(auth, clientData.email, clientData.password);
+    const userCredential = await createUserWithEmailAndPassword(auth, clientData.email, clientData.password);
+    if (userCredential.user) {
+        await sendEmailVerification(userCredential.user);
+      }
     console.log("Client added successfully");
   } catch (error) {
     console.error("Error creating client user:", error);

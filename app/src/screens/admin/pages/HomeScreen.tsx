@@ -118,7 +118,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
           <View className="mt-4 flex-row items-center">
             <Image
-              source={{ uri: 'https://api.samplefaces.com/face?width=150&n=1' }}
+              source={{ uri: 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg' }}
               style={{ width: 80, height: 80, borderRadius: 10, marginRight: 8 }}
             />
             <View>

@@ -9,8 +9,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { removeTrainer } from '~/api/admin/removeTrainer';
 import AllocateTrainerModal from './AllocateTrainerModal';
-import EditTrainerModal from './EditTrainerModal';
 import { AdminContext } from '~/navigation/admin/AdminStack'; // <-- import context
+import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
 
 const BottomSheet = ({
   navigation,
@@ -25,10 +25,10 @@ const BottomSheet = ({
 }) => {
   const translateY = useSharedValue(300);
   const [allocateModalVisible, setAllocateModalVisible] = useState(false);
-  const [editModalVisible, setEditModalVisible] = useState(false);
   const [removing, setRemoving] = useState(false);
 
-  const { fetchData, setTrainers } = useContext(AdminContext);
+  const { fetchData, trainers, setTrainers } = useContext(AdminContext);
+
 
   useEffect(() => {
     translateY.value = withSpring(isVisible ? 0 : 300, { damping: 15 });
@@ -60,20 +60,8 @@ const BottomSheet = ({
     setAllocateModalVisible(true);
   };
 
-  const handleEditPress = () => {
-    if (!trainerId) {
-      Alert.alert('Error', 'No trainer selected');
-      return;
-    }
-    setEditModalVisible(true);
-  };
-
   const handleCloseAllocateModal = () => {
     setAllocateModalVisible(false);
-  };
-
-  const handleCloseEditModal = () => {
-    setEditModalVisible(false);
   };
 
   const handleRemoveTrainer = async () => {
@@ -97,7 +85,7 @@ const BottomSheet = ({
             setRemoving(true);
             try {
               await removeTrainer(trainerId);
-              await fetchData && fetchData(undefined, setTrainers); // update trainers list
+              await fetchData && fetchData(handleTrainerFetch, setTrainers); // update trainers list
               Alert.alert('Success', 'Trainer removed successfully');
               onClose();
               navigation.navigate('Trainer'); // <-- Navigate to Trainer screen
@@ -137,22 +125,12 @@ const BottomSheet = ({
     );
   }
 
-  // Hide BottomSheet when modals are open
+  // Hide BottomSheet when modal is open
   if (allocateModalVisible) {
     return (
       <AllocateTrainerModal
         isVisible={allocateModalVisible}
         onClose={handleCloseAllocateModal}
-        trainerId={trainerId ? trainerId.toString() : null}
-      />
-    );
-  }
-
-  if (editModalVisible) {
-    return (
-      <EditTrainerModal
-        isVisible={editModalVisible}
-        onClose={handleCloseEditModal}
         trainerId={trainerId ? trainerId.toString() : null}
       />
     );
@@ -215,16 +193,6 @@ const BottomSheet = ({
             }}
             onPress={handleAllocatePress}>
             <Text style={{ color: '#fff', fontSize: 18 }}>Allocate to</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={{
-              padding: 16,
-              borderBottomWidth: 1,
-              borderBottomColor: '#666',
-            }}
-            onPress={handleEditPress}>
-            <Text style={{ color: '#fff', fontSize: 18 }}>Edit Trainer</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={{ padding: 16 }} onPress={handleRemoveTrainer}>

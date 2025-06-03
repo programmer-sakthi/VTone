@@ -10,6 +10,7 @@ import {
   Image,
   StatusBar,
   Platform,
+  Modal,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,12 +23,13 @@ import { Pencil } from 'lucide-react-native';
 const TrainerProfileEdit = ({ navigation, route }: any) => {
   const { trainerDetails } = route.params;
   const { logout } = useContext(AuthContext);
-  const {fetchData} = useContext(TrainerContext);
+  const { fetchData } = useContext(TrainerContext);
   const [trainerName, setTrainerName] = useState(trainerDetails?.trainerName || '');
   const [email, setEmail] = useState(trainerDetails?.email || '');
   const [phone, setPhone] = useState(trainerDetails?.phone || '');
   const [profilePicture, setProfilePicture] = useState(trainerDetails?.profilePicture || '');
   const [isUploading, setIsUploading] = useState(false);
+  const [showContactAdminModal, setShowContactAdminModal] = useState(false);
 
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -49,8 +51,8 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
   };
 
   const handleSave = async () => {
-    if (!trainerName.trim() || !email.trim() || !phone.trim()) {
-      Alert.alert('Error', 'All fields are required.');
+    if (!trainerName.trim()) {
+      Alert.alert('Error', 'Name is required.');
       return;
     }
 
@@ -99,11 +101,16 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
     );
   };
 
+  // Handler to show modal when email/phone is pressed
+  const handleContactAdmin = () => {
+    setShowContactAdminModal(true);
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-black">
       <View className="h-4 rounded-b-3xl bg-header_bg" />
-      <ScrollView 
-        className="flex-1" 
+      <ScrollView
+        className="flex-1"
         contentContainerClassName="p-4"
         showsVerticalScrollIndicator={false}
       >
@@ -116,8 +123,8 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
               className="h-40 w-40 rounded-3xl"
             />
           </View>
-          <TouchableOpacity 
-            className="mt-4 bg-gray-200/50 px-2 py-2 rounded-xl flex-row items-center justify-center absolute bottom-0" 
+          <TouchableOpacity
+            className="mt-4 bg-gray-200/50 px-2 py-2 rounded-xl flex-row items-center justify-center absolute bottom-0"
             onPress={pickImage}
           >
             <Pencil color={'white'} size={24} />
@@ -137,26 +144,34 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
 
         <View className="mb-4">
           <Text className="mb-2 text-base font-bold pl-2 text-xl text-white">Email</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Enter your email"
-            placeholderTextColor="#999"
-            keyboardType="email-address"
-            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
-          />
+          <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
+            <TextInput
+              value={email}
+              editable={false}
+              selectTextOnFocus={false}
+              placeholder="Enter your email"
+              placeholderTextColor="#999"
+              keyboardType="email-address"
+              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
+              pointerEvents="none"
+            />
+          </TouchableOpacity>
         </View>
 
         <View className="mb-8">
           <Text className="mb-2 text-base font-bold text-white pl-2 text-xl">Phone</Text>
-          <TextInput
-            value={phone}
-            onChangeText={setPhone}
-            placeholder="Enter your phone number"
-            placeholderTextColor="#999"
-            keyboardType="phone-pad"
-            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
-          />
+          <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
+            <TextInput
+              value={phone}
+              editable={false}
+              selectTextOnFocus={false}
+              placeholder="Enter your phone number"
+              placeholderTextColor="#999"
+              keyboardType="phone-pad"
+              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
+              pointerEvents="none"
+            />
+          </TouchableOpacity>
         </View>
 
         <TouchableOpacity
@@ -178,6 +193,47 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
           <Text className="text-lg font-bold text-red-500">Log Out</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Contact Admin Modal */}
+      <Modal
+        visible={showContactAdminModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowContactAdminModal(false)}
+      >
+        <View style={{
+          flex: 1,
+          backgroundColor: Colors.black + 'CC',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
+          <View style={{
+            backgroundColor: '#24262B',
+            padding: 32,
+            borderRadius: 16,
+            alignItems: 'center',
+            width: '85%',
+          }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold', marginBottom: 16, textAlign: 'center' }}>
+              To update your email or phone number, please contact admin.
+            </Text>
+            <TouchableOpacity
+              onPress={() => setShowContactAdminModal(false)}
+              style={{
+                backgroundColor: Colors.primary,
+                paddingVertical: 12,
+                paddingHorizontal: 32,
+                borderRadius: 8,
+                marginTop: 8,
+                width: '100%',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>OK</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };

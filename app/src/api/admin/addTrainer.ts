@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { auth, db } from "~/firebase/firebaseConfig";
 
@@ -26,7 +26,10 @@ const handleAddTrainer = async (trainerData: Omit<TrainerData, "rating" | "activ
   }
 
   try {
-    await createUserWithEmailAndPassword(auth, trainerData.email, trainerData.password);
+    const userCredential = await createUserWithEmailAndPassword(auth, trainerData.email, trainerData.password);
+    if (userCredential.user) {
+        await sendEmailVerification(userCredential.user);
+      }
     console.log("Trainer added successfully");
   } catch (error) {
     console.error("Error creating trainer user:", error);

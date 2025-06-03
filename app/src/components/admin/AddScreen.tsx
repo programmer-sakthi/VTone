@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, Modal, ActivityIndicator } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import InputField from '~/components/InputField';
@@ -41,6 +41,33 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
   const [modalMsg, setModalMsg] = useState('');
 
   const { fetchData, setClients, setTrainers, clients, trainers } = useContext(AdminContext);
+
+  // Auto-generate next ID based on last doc in collection
+  useEffect(() => {
+    let lastId = '';
+    if (type === 'client' && clients && clients.length > 0) {
+      // Sort clients by id and get the last one
+      const sorted = [...clients].sort((a: any, b: any) => (a.id > b.id ? 1 : -1));
+      lastId = sorted[sorted.length - 1].id;
+    } else if (type === 'trainer' && trainers && trainers.length > 0) {
+      // Sort trainers by id and get the last one
+      const sorted = [...trainers].sort((a: any, b: any) => (a.id > b.id ? 1 : -1));
+      lastId = sorted[sorted.length - 1].id;
+    }
+
+    if (lastId) {
+      // Extract prefix and number (e.g., T009 -> T, 009)
+      const match = lastId.match(/^([A-Za-z]+)(\d+)$/);
+      if (match) {
+        const prefix = match[1];
+        const num = parseInt(match[2], 10) + 1;
+        const newId = `${prefix}${num.toString().padStart(match[2].length, '0')}`;
+        setId(newId);
+      }
+    } else {
+      setId(type === 'trainer' ? 'T001' : 'C001');
+    }
+  }, [type, clients, trainers]);
 
   const showDatePicker = () => setDatePickerVisibility(true);
   const hideDatePicker = () => setDatePickerVisibility(false);
