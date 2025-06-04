@@ -23,7 +23,7 @@ interface SearchResponse {
 }
 
 export default function AddMealScreen({ searchQuery, navigation, route }: any) {
-  const { name, date }: any = useRoute().params;
+  const { name, date, isRecipeMode, returnScreen }: any = useRoute().params;
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -84,10 +84,18 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
     if (selectedFood) {
       updateFavoriteFoods(selectedFood);
     }
-    navigation.navigate('DietPlan', {
-      updatedMeals,
-      selectedDate: date,
-    });
+
+    if (isRecipeMode) {
+      // Navigate back to MyRecipies with the selected food
+      navigation.navigate(returnScreen || 'MyRecipies', {
+        selectedFood: selectedFood,
+      });
+    } else {
+      navigation.navigate('DietPlan', {
+        updatedMeals,
+        selectedDate: date,
+      });
+    }
   };
 
   return (
