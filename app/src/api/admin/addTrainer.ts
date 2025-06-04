@@ -19,6 +19,7 @@ const handleAddTrainer = async (trainerData: Omit<TrainerData, "rating" | "activ
       ...trainerData,
       rating: 0, // Default rating
       activeClients: 0, // Default active clients
+      profilePicture: process.env.PUBLIC_DEFAULT_PROFILE_PIC
     });
   } catch (error) {
     console.error("Error adding trainer:", error);
