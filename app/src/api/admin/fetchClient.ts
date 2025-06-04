@@ -46,7 +46,7 @@ const handleFetchClient = async (): Promise<Client[]> => {
           gender: data.gender || '',
           weight: data.weight || 0,
           height: data.height || 0,
-          profilePicture: data.profileImage || 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
+          profilePicture: data.profileImage || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
           trainerName,
           trainerId, // Add trainerId to returned object
           feeDetails: data.feeDetails || {},

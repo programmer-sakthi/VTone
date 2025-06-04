@@ -15,7 +15,7 @@ interface TrainerData {
   trainerName: string;
   rating: number;
   activeClients: number;
-  image?: string;
+  profilePicture?: string;
   email: string;
   phone: string;
 }
@@ -50,7 +50,7 @@ const fetchTrainerByClientId = async (clientId: string): Promise<Trainer | null>
       name: trainerData.trainerName || "",
       rating: trainerData.rating || 0,
       activeClients: trainerData.activeClients || 0,
-      image: trainerData.image || undefined,
+      image: trainerData?.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
       email: trainerData.email || "",
       phone: trainerData.phone || ""
     };
