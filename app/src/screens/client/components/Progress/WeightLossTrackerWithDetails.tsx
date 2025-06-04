@@ -61,7 +61,7 @@ const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
 
   if (!clientId) {
     return (
-      <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
+      <View className="mb-10 rounded-4xl bg-[#24262B] p-4">
         <Text className="mt-2 text-gray-300">Client ID not available</Text>
       </View>
     );

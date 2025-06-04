@@ -11,11 +11,29 @@ type Props = {
   tasks: Task[];
 };
 
-const WeeklyTasks = ({ tasks }: Props) => (
-  <View className="mt-2 overflow-hidden rounded-3xl">
-    <LinearGradient colors={['#FD555599', '#24262BB2']} className="mb-4 rounded-xl p-4">
-      <Text className="text-4xl font-bold text-white">+100 Points</Text>
-      <Text className="mb-4 mt-1 text-lg text-gray-300">upon completing this tasks</Text>
+const WeeklyTasks = ({ tasks }: Props) => {
+  
+  return (
+  <View className="mt-2 overflow-hidden rounded-4xl">
+    <LinearGradient colors={['#FD555599', '#24262BB2']} 
+    start={{ x: 0, y: 0.2 }}
+    end={{ x: 0, y: 0.8 }}
+    className="rounded-xl">
+      <View className=" flex-row items-center justify-between h-26 px-4">
+        <View className="mb-4 flex-1 items-start justify-between mt-4 ml-4">
+          <Text className="text-4xl font-bold text-white">+100 Points</Text>
+          <Text className="mb-4 mt-1 text-lg text-gray-300">upon completing this tasks</Text>
+        </View>
+        <Image
+          source={require('~/constants/images/openmoji_coin.png')}
+          className="h-32 w-36 top-2 right-0"
+          resizeMode="cover"
+          />
+      </View>
+      </LinearGradient>
+      <LinearGradient
+        colors={['#24262BB2', '#151315']}
+        className="mb-4 rounded-4xl px-4">
       {tasks.map((task, index) => (
         <View key={index} className="mb-3 flex-row items-center rounded-2xl bg-gray-90 p-3">
           <Image
@@ -34,8 +52,9 @@ const WeeklyTasks = ({ tasks }: Props) => (
           </View>
         </View>
       ))}
-    </LinearGradient>
+      </LinearGradient>
   </View>
 );
+};
 
 export default WeeklyTasks;

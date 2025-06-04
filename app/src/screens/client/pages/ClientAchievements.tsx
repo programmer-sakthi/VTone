@@ -40,7 +40,7 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
         <Header onBack={() => navigation.goBack()} />
         <PointsDisplay />
         <StreakCalendar />
-        <Text className="mt-4 text-base text-lg font-bold text-white">Weekly Tasks</Text>
+        <Text className="mt-4 text-lg font-bold text-white">Weekly Tasks</Text>
         <WeeklyTasks tasks={weeklyTasks} />
         <DailyTasks tasks={normalTasks} />
       </LinearGradient>

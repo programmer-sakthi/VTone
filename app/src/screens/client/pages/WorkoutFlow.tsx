@@ -1,4 +1,4 @@
-import { Video } from 'expo-av';
+import { Video, ResizeMode } from 'expo-av';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -12,6 +12,7 @@ import WorkoutFlowControls from '../components/Workouts/WorkoutFlowControls';
 import WorkoutImage from '../components/Workouts/WorkoutImage';
 import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
 import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
+import LoaderSpinner from '~/components/LoaderSpinner';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
@@ -39,9 +40,11 @@ const WorkoutFlow = ({ navigation }: any) => {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
   const videoRef = useRef<Video>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchWorkoutData = async () => {
+      setIsLoading(true);
       if (user?.workoutPlanIdList) {
         const today = getToday();
         const todayEntry = user.workoutPlanIdList.find((entry: any) => entry.date === today);
@@ -52,6 +55,7 @@ const WorkoutFlow = ({ navigation }: any) => {
           setWorkoutPlanDetails(details);
         }
       }
+      setIsLoading(false);
     };
 
     fetchWorkoutData();
@@ -73,6 +77,9 @@ const WorkoutFlow = ({ navigation }: any) => {
     }
   }, [currentWorkoutIndex, currentSetIndex, workoutPlanDetails]);
 
+  if (isLoading) {
+    return <LoaderSpinner />;
+  }
   if (!workoutPlanDetails?.excercies?.length) {
     return (
       <View className="flex-1 items-center justify-center bg-[#111214]">
@@ -327,7 +334,7 @@ const WorkoutFlow = ({ navigation }: any) => {
                   },
                 }}
                 style={StyleSheet.absoluteFill}
-                resizeMode="cover"
+                resizeMode={ResizeMode.COVER}
                 isLooping={true}
                 shouldPlay={false} // Control playback manually
                 useNativeControls={false}

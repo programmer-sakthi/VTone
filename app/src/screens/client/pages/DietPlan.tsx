@@ -18,6 +18,7 @@ import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
 import { ViewDietPlan } from '../components/ViewDietPlan';
+import { CalendarDays } from 'lucide-react-native';
 
 interface MealItem {
   food_name: string;
@@ -273,7 +274,7 @@ export default function DietPlan({ navigation, route }: any) {
   if (!hasGoals) {
     return (
       <ScrollView className="flex-1 bg-black">
-        <View className="mb-4 flex-1 rounded-b-3xl bg-header_bg px-4 py-12">
+        <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 py-12">
           <TouchableOpacity
             className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
             onPress={() => navigation.goBack()}>
@@ -297,7 +298,7 @@ export default function DietPlan({ navigation, route }: any) {
 
   return (
     <ScrollView className="flex-1 bg-black">
-      <View className="mb-4 flex-1 rounded-b-3xl bg-header_bg px-4 py-12">
+      <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 py-12">
         <TouchableOpacity
           className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
           onPress={() => navigation.goBack()}>
@@ -316,7 +317,7 @@ export default function DietPlan({ navigation, route }: any) {
             onPress={() => setShowDatePicker(true)}
             className="mb-10 flex h-16 flex-row items-center justify-between rounded-xl bg-gray-700 px-4  ">
             <Text className="text-lg text-white">{formatDate(date)}</Text>
-            <FontAwesome name="calendar" size={24} color="white" />
+            <CalendarDays  size={24} color="white" />
           </TouchableOpacity>
           {showDatePicker && (
             <DateTimePicker
@@ -348,12 +349,16 @@ export default function DietPlan({ navigation, route }: any) {
                   })
                 }>
                 <Text className="text-xl font-bold text-white">Add {mealName}</Text>
-                <FontAwesome
+                {/* <FontAwesome
                   name="plus"
                   size={20}
                   color="white"
                   className="rounded-lg bg-gray-80 p-1.5"
-                />
+                /> */}
+                <View className='h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]'>
+
+                <Text className="text-3xl font-bold text-white">+</Text>
+                </View>
               </TouchableOpacity>
 
               {mealItems.length > 0 ? (
@@ -396,9 +401,9 @@ export default function DietPlan({ navigation, route }: any) {
         </View>
 
         <TouchableOpacity
-          className="mb-12 items-center rounded-xl border border-white py-4"
+          className="mb-12 items-center rounded-2xl border border-gray-400 py-4"
           onPress={() => setIsModalVisible(true)}>
-          <Text className="font-semibold text-white">Add Extra Meal +</Text>
+          <Text className="font-semibold text-white/80 text-xl">Add Extra Meal +</Text>
         </TouchableOpacity>
       </View>
       {isModalVisible && (

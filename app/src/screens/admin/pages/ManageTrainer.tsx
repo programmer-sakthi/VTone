@@ -29,12 +29,12 @@ const ManageTrainer = ({ navigation }: any) => {
     <View className="relative flex-1 items-center justify-center bg-[#111214]">
       <Text className="absolute left-3 top-2 text-lg font-bold text-white">Trainers</Text>
       <FlatList
-        className="w-full flex-1 gap-2 p-5"
+        className="w-full flex-1 gap-4 p-5"
         data={trainers}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <Pressable
-            className="mt-5 w-full flex-row items-center justify-between rounded-2xl bg-[#24262BB2] p-4"
+            className="mt-5 w-full flex-row items-center justify-between rounded-3xl bg-gray-90/70 p-4"
             onPress={() => {
               setSheetVisible(true);
               setTrainerId(item.id);
@@ -48,7 +48,7 @@ const ManageTrainer = ({ navigation }: any) => {
                   className="h-full w-full rounded-xl"
                 />
               </View>
-              <View className="flex-1">
+              <View className="flex-1 gap-2">
                 <Text className="text-xl font-bold text-white">{item.name}</Text>
                 <View className="flex-row items-center">
                   <View className="mr-2 flex-row items-center">
@@ -59,7 +59,7 @@ const ManageTrainer = ({ navigation }: any) => {
                   </View>
                   <View className="flex-row items-center">
                     <Entypo name="user" size={14} color="#dd5639" />
-                    <Text className="ml-2 text-lg font-bold text-gray-400">
+                    <Text className="ml-2 text-xl font-bold text-gray-400">
                       {item.activeClients} Active Clients
                     </Text>
                   </View>

@@ -40,9 +40,16 @@ export const GlassControls = ({
           preserveAspectRatio="none"
           className="absolute top-0"
         >
+          {/* Back wave (lighter, more transparent, wavy) */}
           <Path
             fill="#0099ff"
-            d="M0,64L48,69.3C96,75,192,85,288,112C384,139,480,181,576,181.3C672,181,768,139,864,133.3C960,128,1056,160,1152,181.3C1248,203,1344,213,1392,218.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+            fillOpacity="0.4"
+            d="M0,192 C180,160 360,240 540,192 C720,144 900,224 1080,192 C1260,160 1440,240 1440,240 L1440,320 L0,320 Z"
+          />
+          {/* Front wave (darker, more visible, wavy and offset) */}
+          <Path
+            fill="#0099ff"
+            d="M0,224 C200,272 400,176 600,224 C800,272 1000,176 1200,224 C1400,272 1440,208 1440,208 L1440,320 L0,320 Z"
           />
         </Svg>
       </View>
@@ -61,7 +68,7 @@ export const GlassControls = ({
         <View className="w-[120px] h-[120px] rounded-full bg-[#e6f7ff] justify-center items-center overflow-hidden relative border border-[#000dce]">
           <View
             className="absolute bottom-0 left-0 right-0 bg-[#0099ff]"
-            style={{ height: `${fillPercentage}%` }}
+            style={{ height:  `${fillPercentage}%` }}
           />
           <View className="w-[60px] h-[60px] rounded-full bg-[#f2f2f2] justify-center items-center z-10">
             <WaterGlassIcon />

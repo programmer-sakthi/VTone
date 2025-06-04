@@ -151,7 +151,8 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
   return (
     <>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <View className="flex-1 items-center bg-[#111214] p-5">
+        <View className="flex-1 items-center justify-between bg-[#111214] p-2 py-8">
+          <View className="w-full items-center gap-4 px-3">
           <InputField
             label={`Enter ${type === 'trainer' ? 'Trainer' : 'Client'} Email`}
             placeholder="abc@gmail.com"
@@ -187,12 +188,12 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
           {/* Client Only: Joining Date and Fee Details */}
           {type === 'client' && (
             <>
-              <View className="my-4 w-[90%]">
-                <Text className="mb-2 text-white">Select Joining Date</Text>
+              <View className="w-full gap-2">
+                <Text className="font-semibold text-lg text-white">Select Joining Date</Text>
                 <Pressable
                   onPress={showDatePicker}
-                  className="w-full rounded-lg border border-white p-3">
-                  <Text className="text-white">{joiningDate.toDateString()}</Text>
+                  className="w-full rounded-2xl border-2 border-gray-500 p-4">
+                  <Text className="text-white font-semibold text-lg">{joiningDate.toDateString()}</Text>
                 </Pressable>
 
                 <DateTimePickerModal
@@ -205,8 +206,8 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
               </View>
 
               {/* Fee Plan Selection */}
-              <View className="my-4 w-[90%]">
-                <Text className="mb-2 text-white">Select Fee Plan</Text>
+              <View className="gap-2">
+                <Text className="text-white font-semibold text-lg">Select Fee Plan</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {PLAN_TYPES.map((plan) => (
                     <Pressable
@@ -221,15 +222,15 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
                 </View>
               </View>
 
-              {/* Last Fee Date - Now showing joining date */}
-              <View className="my-4 w-[90%]">
-                <Text className="mb-2 text-white">Last Fee Payment Date (Same as Joining Date)</Text>
-                <View className="w-full rounded-lg border border-gray-700 p-3">
-                  <Text className="text-gray-400">{lastFeeDate.toDateString()}</Text>
+              <View className="w-full gap-2">
+                <Text className="mb-2 text-white font-semibold text-lg">Last Fee Payment Date (Same as Joining Date)</Text>
+                <View className="w-full rounded-2xl border-2 border-gray-500 p-4">
+                  <Text className="text-gray-400 font-semibold text-lg">{lastFeeDate.toDateString()}</Text>
                 </View>
               </View>
             </>
           )}
+          </View>
 
           <View className="mt-10 w-[90%]">
             <Pressable
