@@ -3,9 +3,17 @@ import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
-import { getMeals } from '~/api/client/meals';
+import { deleteMealItem, getMeals } from '~/api/client/meals';
 import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
@@ -41,6 +49,7 @@ export default function DietPlan({ navigation, route }: any) {
   const [date, setDate] = useState<Date>(new Date());
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
+  const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set()); // Track deleting items
   const [goals, setGoals] = useState({
     dailyCalories: 0,
     macros: {
@@ -220,6 +229,47 @@ export default function DietPlan({ navigation, route }: any) {
     fetchData();
   }, []); // Only fetch on initial load
 
+  const handleDeleteItem = async (mealType: string, itemIndex: number) => {
+    const deleteKey = `${mealType}-${itemIndex}`;
+
+    try {
+      // Add to deleting items set to show loader
+      setDeletingItems((prev) => new Set(prev).add(deleteKey));
+
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return;
+
+      const selectedDateStr = date.toISOString().split('T')[0];
+      await deleteMealItem(userId, selectedDateStr, mealType, itemIndex);
+
+      // Update local state immediately after successful deletion
+      setMeals((prevMeals) => {
+        const updatedMeals = { ...prevMeals };
+        if (updatedMeals[mealType]) {
+          updatedMeals[mealType] = [...updatedMeals[mealType]];
+          updatedMeals[mealType].splice(itemIndex, 1);
+        }
+        return updatedMeals;
+      });
+
+      // Fetch updated meals to ensure sync with server
+      const updatedMealsData = await getMeals(userId, selectedDateStr);
+      if (updatedMealsData) {
+        setMeals(updatedMealsData);
+      }
+    } catch (error) {
+      console.error('Error deleting meal item:', error);
+      Alert.alert('Error', 'Failed to delete the food item. Please try again.');
+    } finally {
+      // Remove from deleting items set to hide loader
+      setDeletingItems((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(deleteKey);
+        return newSet;
+      });
+    }
+  };
+
   if (!hasGoals) {
     return (
       <ScrollView className="flex-1 bg-black">
@@ -282,7 +332,6 @@ export default function DietPlan({ navigation, route }: any) {
             currentCalories={totals.calories}
             targetCalories={goals.dailyCalories}
           />
-
         </View>
 
         <Text className="mb-2 mt-6 text-xl font-bold text-white">Add Food</Text>
@@ -308,18 +357,37 @@ export default function DietPlan({ navigation, route }: any) {
               </TouchableOpacity>
 
               {mealItems.length > 0 ? (
-                mealItems.map((item, index) => (
-                  <View
-                    key={index}
-                    className="flex-row items-center justify-between border-t border-gray-700 p-2">
-                    <Text className="text-lg text-white">
-                      {item.food_name}
-                      {'\n'}
-                      {item.quantity} {item.unit}
-                    </Text>
-                    <Text className="text-sm font-bold text-gray-300">{item.calories} kcal</Text>
-                  </View>
-                ))
+                mealItems.map((item, index) => {
+                  const deleteKey = `${mealName}-${index}`;
+                  const isDeleting = deletingItems.has(deleteKey);
+
+                  return (
+                    <View
+                      key={index}
+                      className="flex-row items-center justify-between border-t border-gray-700 p-2">
+                      <Text className="text-lg text-white">
+                        {item.food_name}
+                        {'\n'}
+                        {item.quantity} {item.unit}
+                      </Text>
+                      <View className="flex-row items-center gap-4">
+                        <Text className="text-sm font-bold text-gray-300">
+                          {item.calories} kcal
+                        </Text>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteItem(mealName, index)}
+                          disabled={isDeleting}
+                          className={`rounded-full p-2 ${isDeleting ? 'bg-red-400' : 'bg-red-500'}`}>
+                          {isDeleting ? (
+                            <ActivityIndicator size={16} color="white" />
+                          ) : (
+                            <FontAwesome name="trash" size={16} color="white" />
+                          )}
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  );
+                })
               ) : (
                 <Text className="text-sm text-gray-400">No items added yet</Text>
               )}
