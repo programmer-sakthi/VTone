@@ -1,16 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import AddMealPopup from '../components/AddMealPopup';
-
 
 interface FoodItem {
   food_description: string;
@@ -18,6 +10,7 @@ interface FoodItem {
   food_name: string;
   food_type: string;
   food_url: string;
+  count?: number;
 }
 
 interface SearchResponse {
@@ -29,13 +22,35 @@ interface SearchResponse {
   };
 }
 
-export default function AddMealScreen({ searchQuery , navigation, route }: any) {
+export default function AddMealScreen({ searchQuery, navigation, route }: any) {
   const { name, date }: any = useRoute().params;
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
-  const [selectedQuantity, setSelectedQuantity] = useState<string>('');
+
+  const updateFavoriteFoods = async (food: FoodItem) => {
+    try {
+      const storedFoods = await AsyncStorage.getItem('favoriteFoods');
+      let foods: FoodItem[] = [];
+
+      if (storedFoods) {
+        foods = JSON.parse(storedFoods);
+      }
+
+      const existingFoodIndex = foods.findIndex((f) => f.food_id === food.food_id);
+
+      if (existingFoodIndex !== -1) {
+        foods[existingFoodIndex].count = (foods[existingFoodIndex].count || 0) + 1;
+      } else {
+        foods.push({ ...food, count: 1 });
+      }
+
+      await AsyncStorage.setItem('favoriteFoods', JSON.stringify(foods));
+    } catch (error) {
+      console.error('Error updating favorite foods:', error);
+    }
+  };
 
   const searchFoods = async (query: string) => {
     if (!query.trim()) {
@@ -58,10 +73,6 @@ export default function AddMealScreen({ searchQuery , navigation, route }: any) 
   };
 
   useEffect(() => {
-    console.log(name, date);
-  }, [name, date]);
-
-  useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       searchFoods(searchQuery);
     }, 500);
@@ -69,13 +80,10 @@ export default function AddMealScreen({ searchQuery , navigation, route }: any) 
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  const extractCalories = (description: string) => {
-    const match = description.match(/Calories: (\d+)kcal/);
-    return match ? parseInt(match[1]) : 0;
-  };
-
   const onAdd = (updatedMeals: any) => {
-    // Pass both the updated meals and the current date back to DietPlan screen
+    if (selectedFood) {
+      updateFavoriteFoods(selectedFood);
+    }
     navigation.navigate('DietPlan', {
       updatedMeals,
       selectedDate: date,
@@ -84,7 +92,6 @@ export default function AddMealScreen({ searchQuery , navigation, route }: any) 
 
   return (
     <View className="flex-1 bg-black">
-
       <ScrollView className="flex-1 px-4 pt-2">
         {isLoading ? (
           <View className="flex-1 items-center justify-center py-8">
