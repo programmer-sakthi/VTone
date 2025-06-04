@@ -79,7 +79,7 @@ const MyRecipies = ({ navigation, route }: any) => {
 
   const handleAddFood = () => {
     navigation.navigate('RecipeFoodSelection', {
-      onSelect: (food: FoodItem) => {
+      onSelect: (food: any) => {
         setSelectedFoods((prev) => [...prev, food]);
       },
     });

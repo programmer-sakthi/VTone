@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import RecipeFoodPopup from './RecipeFoodPopup';
 
+// Add a count property to FoodItem for favorites sorting
 interface FoodItem {
   food_name: string;
   quantity: number;
@@ -16,6 +17,7 @@ interface FoodItem {
   food_id?: string;
   food_type?: string;
   food_url?: string;
+  count?: number; // for favorites sorting
 }
 
 interface SearchResponse {
@@ -31,13 +33,20 @@ interface RecipeFoodSelectionProps {
   searchQuery: string;
   navigation: any;
   onSelect: (food: FoodItem) => void;
+  activeTab: 'all' | 'favorites';
+  setActiveTab: (tab: 'all' | 'favorites') => void;
 }
 
-const RecipeFoodSelection = ({ searchQuery, navigation, onSelect }: RecipeFoodSelectionProps) => {
+const RecipeFoodSelection = ({
+  searchQuery,
+  navigation,
+  onSelect,
+  activeTab,
+  setActiveTab,
+}: RecipeFoodSelectionProps) => {
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [favoriteFoods, setFavoriteFoods] = useState<FoodItem[]>([]);
-  const [activeTab, setActiveTab] = useState<'all' | 'favorites'>('all');
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
@@ -102,26 +111,26 @@ const RecipeFoodSelection = ({ searchQuery, navigation, onSelect }: RecipeFoodSe
 
   return (
     <View className="flex-1 bg-black">
-      {/* Tab Navigation */}
-      <View className="flex-row border-b border-gray-800">
-        <TouchableOpacity
-          className={`flex-1 py-4 ${activeTab === 'all' ? 'border-b-2 border-red-500' : ''}`}
-          onPress={() => setActiveTab('all')}>
-          <Text
-            className={`text-center text-lg ${activeTab === 'all' ? 'text-white' : 'text-gray-400'}`}>
-            All
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className={`flex-1 py-4 ${activeTab === 'favorites' ? 'border-b-2 border-red-500' : ''}`}
-          onPress={() => setActiveTab('favorites')}>
-          <Text
-            className={`text-center text-lg ${activeTab === 'favorites' ? 'text-white' : 'text-gray-400'}`}>
-            Favorites
-          </Text>
-        </TouchableOpacity>
-      </View>
-
+      {/* <AddMealTabBar
+        searchQuery={searchQuery}
+        setSearchQuery={() => {}}
+        state={{
+          routes: [
+            { key: 'all', name: 'All' },
+            { key: 'favorites', name: 'Favorites' },
+          ],
+          index: activeTab === 'all' ? 0 : 1,
+        }}
+        navigation={{
+          ...navigation,
+          navigate: (tab: string) => {
+            if (tab.toLowerCase() === 'all' || tab.toLowerCase() === 'favorites') {
+              setActiveTab(tab.toLowerCase() as 'all' | 'favorites');
+            }
+          },
+          goBack: navigation.goBack,
+        }}
+      /> */}
       <ScrollView className="flex-1 px-4 pt-2">
         {activeTab === 'all' ? (
           <>
@@ -199,7 +208,7 @@ const RecipeFoodSelection = ({ searchQuery, navigation, onSelect }: RecipeFoodSe
             setSelectedFood(null);
           }}
           onAdd={handleAddFood}
-          selectedFood={selectedFood}
+          selectedFood={selectedFood as any}
         />
       )}
     </View>

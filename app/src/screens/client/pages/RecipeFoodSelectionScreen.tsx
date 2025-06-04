@@ -1,36 +1,44 @@
-import { FontAwesome } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
+import AddMealTabBar from '../components/navigation/AddMealTabBar';
 import RecipeFoodSelection from '../components/Recipe/RecipeFoodSelection';
 
 const RecipeFoodSelectionScreen = ({ navigation, route }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<'all' | 'favorites'>('all');
   const { onSelect } = route.params || {};
+
+  const handleTabChange = (tab: string) => {
+    if (tab.toLowerCase() === 'all' || tab.toLowerCase() === 'favorites') {
+      setActiveTab(tab.toLowerCase() as 'all' | 'favorites');
+    }
+  };
 
   return (
     <View className="flex-1 bg-black">
-      {/* Header */}
-      <View className="flex-row items-center justify-between px-4 py-4">
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <FontAwesome name="arrow-left" size={24} color="white" />
-        </TouchableOpacity>
-        <Text className="text-xl font-bold text-white">Select Food</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      {/* Search Input */}
-      <View className="px-4">
-        <TextInput
-          className="mb-4 rounded-2xl bg-[#111114] px-4 py-4 text-base text-xl font-bold text-white"
-          placeholder="Search foods..."
-          placeholderTextColor="#888"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
-
-      {/* Food Selection Component */}
-      <RecipeFoodSelection searchQuery={searchQuery} navigation={navigation} onSelect={onSelect} />
+      <AddMealTabBar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        state={{
+          routes: [
+            { key: 'all', name: 'All' },
+            { key: 'favorites', name: 'Favorites' },
+          ],
+          index: activeTab === 'all' ? 0 : 1,
+        }}
+        navigation={{
+          ...navigation,
+          navigate: (tab: string) => handleTabChange(tab),
+          goBack: navigation.goBack,
+        }}
+      />
+      <RecipeFoodSelection
+        searchQuery={searchQuery}
+        navigation={navigation}
+        onSelect={onSelect}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
     </View>
   );
 };

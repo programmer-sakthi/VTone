@@ -28,7 +28,7 @@ interface FirestoreRecipe extends Omit<Recipe, 'created_at'> {
 
 export const createRecipe = async (userId: string, recipe: Recipe) => {
   try {
-    const clientRef = doc(db, 'clients', userId);
+    const clientRef = doc(db, 'Clients', userId);
     const recipesRef = collection(clientRef, 'recipes');
     const recipeDoc = doc(recipesRef);
     
@@ -46,7 +46,7 @@ export const createRecipe = async (userId: string, recipe: Recipe) => {
 
 export const getRecipes = async (userId: string) => {
   try {
-    const clientRef = doc(db, 'clients', userId);
+    const clientRef = doc(db, 'Clients', userId);
     const recipesRef = collection(clientRef, 'recipes');
     const recipesSnapshot = await getDocs(recipesRef);
     
@@ -70,7 +70,7 @@ export const getRecipes = async (userId: string) => {
 
 export const getRecipe = async (userId: string, recipeId: string) => {
   try {
-    const clientRef = doc(db, 'clients', userId);
+    const clientRef = doc(db, 'Clients', userId);
     const recipeRef = doc(clientRef, 'recipes', recipeId);
     const recipeDoc = await getDoc(recipeRef);
     
@@ -92,7 +92,7 @@ export const getRecipe = async (userId: string, recipeId: string) => {
 
 export const deleteRecipe = async (userId: string, recipeId: string) => {
   try {
-    const clientRef = doc(db, 'clients', userId);
+    const clientRef = doc(db, 'Clients', userId);
     const recipeRef = doc(clientRef, 'recipes', recipeId);
     await deleteDoc(recipeRef);
     return true;
