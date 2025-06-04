@@ -18,7 +18,7 @@ interface UserData {
 const handleAddClient = async (clientData: UserData): Promise<void> => {
   try {
     const clientRef = doc(db, "Clients", clientData.id); // Use clientId as document ID
-    await setDoc(clientRef, {...clientData,profileImage:"https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg"});
+    await setDoc(clientRef, {...clientData,profileImage:process.env.PUBLIC_DEFAULT_PROFILE_PIC});
   } catch (error) {
     console.error("Error adding client:", error);
     throw error;

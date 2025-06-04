@@ -61,19 +61,25 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
         phone: data.phone,
         trainer: data.trainer.path,
         weight: data.weight,
-        profilePicture: data.profileImage || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`,
-        dailyCalories: data.goals?.dailyCalories ?? 0,
-        workoutPlanIdList: data.workoutPlanIdList?.map((entry: any) => ({
-          date: entry.date,
-          workoutPlanId: entry.workoutPlanId,
-          exercises: entry.exercises?.map((exercise: any) => ({
-            workoutName: exercise.workoutName,
-            sets: exercise.sets?.map((set: any) => ({
-              reps: set.reps,
-              weight: set.weight
-            })) || []
-          })) || []
-        })) || [], // <-- Updated to include exercises with sets
+        profilePicture: data.profileImage || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
+        dailyCalories: data?.goals?.dailyCalories ?? 0,
+        workoutPlanIdList: Array.isArray(data.workoutPlanIdList)
+          ? data.workoutPlanIdList.map((entry: any) => ({
+              date: entry.date,
+              workoutPlanId: entry.workoutPlanId,
+              exercises: Array.isArray(entry.exercises)
+                ? entry.exercises.map((exercise: any) => ({
+                    workoutName: exercise.workoutName,
+                    sets: Array.isArray(exercise.sets)
+                      ? exercise.sets.map((set: any) => ({
+                          reps: set.reps,
+                          weight: set.weight
+                        }))
+                      : []
+                  }))
+                : []
+            }))
+          : [],
       };
 
       if (data.workoutPlanId) {

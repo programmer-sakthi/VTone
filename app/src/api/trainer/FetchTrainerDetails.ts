@@ -33,7 +33,7 @@ const fetchTrainerDetails = async (trainerId: string): Promise<TrainerDetails | 
       phone: data.phone,
       rating: data.rating,
       activeClients: data.activeClients,
-      profilePicture: data.profilePicture || `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`
+      profilePicture: data.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC
     };
 
     return trainerDetails;

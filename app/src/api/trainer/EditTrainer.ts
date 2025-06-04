@@ -4,7 +4,7 @@ import axios from 'axios';
 import * as ImageManipulator from 'expo-image-manipulator';
 
 const BACKEND_URL = process.env.BACKEND_URL;
-const PLACEHOLDER_IMAGE_URL = `https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg`;
+const PLACEHOLDER_IMAGE_URL = process.env.PUBLIC_DEFAULT_PROFILE_PIC;
 // Your server endpoint for profile picture uploads
 const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadProfilePicture`;
 /**

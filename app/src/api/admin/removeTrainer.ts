@@ -3,7 +3,7 @@ import { db } from "~/firebase/firebaseConfig";
 import axios from 'axios';
 import { getAuth, signInWithEmailAndPassword, deleteUser } from 'firebase/auth';
 
-const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg';
+const DEFAULT_PROFILE_IMAGE = process.env.PUBLIC_DEFAULT_PROFILE_PIC;
 const API_URL = `${process.env.BACKEND_URL}/api`;
 
 export const removeTrainer = async (
