@@ -33,8 +33,8 @@ const RecipeDetails = ({ recipe }: RecipeDetailsProps) => {
 
   return (
     <ScrollView className="flex-1 bg-black px-4 pt-2">
-      <View className="mb-6 rounded-3xl bg-[#1f1f23] p-4">
-        <Text className="mb-2 text-2xl font-bold text-white">{recipe.name}</Text>
+      <View className="mb-3 rounded-3xl bg-[#1f1f23] p-3">
+        <Text className="mb-1 text-2xl font-bold text-white">{recipe.name}</Text>
         <View className="mb-4 flex-row items-center">
           <FontAwesome name="fire" size={20} color="#ff4444" />
           <Text className="ml-2 text-lg text-white">{totalCalories} kcal</Text>
