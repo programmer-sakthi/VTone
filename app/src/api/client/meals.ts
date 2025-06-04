@@ -81,4 +81,38 @@ export const getAllMeals = async (clientId: string): Promise<{ [date: string]: M
     console.error('Error getting all meals:', error);
     throw error;
   }
+};
+
+export const deleteMealItem = async (
+  clientId: string,
+  date: string,
+  mealType: string,
+  itemIndex: number
+): Promise<void> => {
+  try {
+    const clientRef = doc(db, 'Clients', clientId);
+    const mealsRef = collection(clientRef, 'Meals');
+    const mealDocRef = doc(mealsRef, date);
+
+    // Get existing meal document
+    const mealDoc = await getDoc(mealDocRef);
+    if (!mealDoc.exists()) {
+      throw new Error('Meal document not found');
+    }
+
+    const existingData = mealDoc.data() as MealData;
+    const mealItems = existingData[mealType] || [];
+
+    // Remove the item at the specified index
+    mealItems.splice(itemIndex, 1);
+
+    // Update the document with the modified meal items
+    await setDoc(mealDocRef, {
+      ...existingData,
+      [mealType]: mealItems,
+    });
+  } catch (error) {
+    console.error('Error deleting meal item:', error);
+    throw error;
+  }
 }; 
