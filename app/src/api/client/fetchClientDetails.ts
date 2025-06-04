@@ -43,7 +43,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       gender: data.gender || '',
       weight: data.weight || 0,
       height: data.height || 0,
-      profileImage: data.profileImage || '',
+      profileImage: data.profileImage || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
       goals: {
         targetWeight: data.goals?.targetWeight || 0,
         dailyCalories: data.goals?.dailyCalories || 0,
