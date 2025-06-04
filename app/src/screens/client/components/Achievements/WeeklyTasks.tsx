@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect } from 'react';
 import { Image, Text, View } from 'react-native';
 
 type Task = {
@@ -13,10 +12,7 @@ type Props = {
 };
 
 const WeeklyTasks = ({ tasks }: Props) => {
-  useEffect(() => {
-    console.log(tasks)
-  }
-  , [tasks]);
+  
   return (
   <View className="mt-2 overflow-hidden rounded-4xl">
     <LinearGradient colors={['#FD555599', '#24262BB2']} 
