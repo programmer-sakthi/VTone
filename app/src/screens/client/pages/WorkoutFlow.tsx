@@ -1,18 +1,25 @@
-import { Video, ResizeMode } from 'expo-av';
+import { ResizeMode, Video } from 'expo-av';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
-import { WebView } from 'react-native-webview';
-import { addWorkoutProgress } from '~/api/client/addWorkoutProgress';
+import {
+  Alert,
+  Animated,
+  Dimensions,
+  GestureResponderEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { handleAddWorkoutProgress } from '~/api/client/addWorkoutProgress';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 import { UserContext } from '~/context/ClientContext';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
 import WorkoutDetails from '../components/WorkoutDetails';
 import WorkoutCompletionOverlay from '../components/Workouts/WorkoutCompletionOverlay';
 import WorkoutFlowControls from '../components/Workouts/WorkoutFlowControls';
-import WorkoutImage from '../components/Workouts/WorkoutImage';
-import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
 import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
-import LoaderSpinner from '~/components/LoaderSpinner';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
@@ -24,8 +31,34 @@ const getToday = () => {
   return `${d.getFullYear()}-${mm}-${dd}`;
 };
 
-const WorkoutFlow = ({ navigation }: any) => {
+interface WorkoutUnit {
+  [key: string]: number;
+}
+
+interface Workout {
+  workoutId: string;
+  workoutName: string;
+  description: string;
+  targetMuscles: string[];
+  workoutPicture: string;
+  workoutVideo: string;
+  exerciseType: 'reps' | 'repsAndWeight' | 'time';
+  units: string[];
+  assignedUnits: WorkoutUnit;
+}
+
+interface WorkoutPlan {
+  id: string;
+  name: string;
+  workouts: Workout[];
+  startDate: string;
+  endDate: string;
+}
+
+const WorkoutFlow = ({ route, navigation }: any) => {
+  const { workoutPlanId } = route.params;
   const { user } = useContext(UserContext);
+  const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlan | null>(null);
   const [currentWorkoutIndex, setCurrentWorkoutIndex] = useState(0);
   const [currentSetIndex, setCurrentSetIndex] = useState(0);
   const [showWorkoutDetails, setShowWorkoutDetails] = useState(false);
@@ -33,18 +66,17 @@ const WorkoutFlow = ({ navigation }: any) => {
   const touchStartY = useRef(0);
   const [isCompleted, setIsCompleted] = useState(false);
   const [todayWorkout, setTodayWorkout] = useState<any>(null);
-  const [workoutPlanDetails, setWorkoutPlanDetails] = useState<any>(null);
-  const [seconds, setSeconds] = useState(0);
+  const [workoutProgress, setWorkoutProgress] = useState<{ [key: string]: WorkoutUnit }>({});
+  const [loading, setLoading] = useState(true);
   const [isRunning, setIsRunning] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
   const videoRef = useRef<Video>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchWorkoutData = async () => {
-      setIsLoading(true);
+      setLoading(true);
       if (user?.workoutPlanIdList) {
         const today = getToday();
         const todayEntry = user.workoutPlanIdList.find((entry: any) => entry.date === today);
@@ -52,10 +84,10 @@ const WorkoutFlow = ({ navigation }: any) => {
 
         if (todayEntry?.workoutPlanId) {
           const details = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
-          setWorkoutPlanDetails(details);
+          setWorkoutPlan(details);
         }
       }
-      setIsLoading(false);
+      setLoading(false);
     };
 
     fetchWorkoutData();
@@ -70,31 +102,28 @@ const WorkoutFlow = ({ navigation }: any) => {
   }, [isRunning]);
 
   useEffect(() => {
-    if (workoutPlanDetails?.excercies?.[currentWorkoutIndex]) {
+    if (workoutPlan?.workouts?.[currentWorkoutIndex]) {
       setSeconds(0);
       setIsVideoPlaying(false);
       setIsRunning(false);
     }
-  }, [currentWorkoutIndex, currentSetIndex, workoutPlanDetails]);
+  }, [currentWorkoutIndex, currentSetIndex, workoutPlan]);
 
-  if (isLoading) {
-    return <LoaderSpinner />;
-  }
-  if (!workoutPlanDetails?.excercies?.length) {
+  if (loading || !workoutPlan) {
     return (
-      <View className="flex-1 items-center justify-center bg-[#111214]">
-        <Text className="text-xl text-white">No workout plan available for today</Text>
+      <View style={styles.container}>
+        <Text style={styles.loadingText}>Loading workout plan...</Text>
       </View>
     );
   }
 
-  const workout = workoutPlanDetails.excercies[currentWorkoutIndex] || {};
+  const currentWorkout = workoutPlan.workouts[currentWorkoutIndex];
   const setReps =
-    todayWorkout.exercises?.find((e: any) => e.workoutName === workout.workoutName)?.sets?.[
+    todayWorkout.exercises?.find((e: any) => e.workoutName === currentWorkout.workoutName)?.sets?.[
       currentSetIndex
     ]?.reps || '0';
-  const workoutImage = workout.workoutPicture || '';
-  const workoutVideo = workout.workoutVideo || '';
+  const workoutImage = currentWorkout.workoutPicture || '';
+  const workoutVideo = currentWorkout.workoutVideo || '';
 
   const formatTime = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -117,15 +146,34 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (isVideoPlaying && videoRef.current) {
       await videoRef.current.pauseAsync();
     }
-    const weightNum = Number(data.weight);
-    const repsNum = Number(data.reps);
 
-    await addWorkoutProgress({
-      clientId: user?.id || '',
-      workoutName: workout.workoutName,
-      setNumber: currentSetIndex + 1,
-      weight: weightNum,
-      reps: repsNum,
+    const currentWorkout = workoutPlan.workouts[currentWorkoutIndex];
+    const units: { [key: string]: number } = {};
+
+    // Handle different exercise types
+    switch (currentWorkout.exerciseType) {
+      case 'reps':
+        units.reps = Number(data.reps);
+        break;
+      case 'repsAndWeight':
+        units.reps = Number(data.reps);
+        units.weight = Number(data.weight);
+        break;
+      case 'time':
+        units.time = Number(data.reps); // Using reps field for time in minutes
+        break;
+      default:
+        // Fallback to old logic
+        units.reps = Number(data.reps);
+        if (data.weight) {
+          units.weight = Number(data.weight);
+        }
+    }
+
+    await handleAddWorkoutProgress({
+      workoutPlanId,
+      workoutId: currentWorkout.workoutId,
+      units,
     });
 
     setIsModalVisible(false);
@@ -171,12 +219,11 @@ const WorkoutFlow = ({ navigation }: any) => {
       setCurrentSetIndex(currentSetIndex - 1);
     } else {
       const prevWorkout =
-        (currentWorkoutIndex - 1 + workoutPlanDetails.excercies.length) %
-        workoutPlanDetails.excercies.length;
+        (currentWorkoutIndex - 1 + workoutPlan.workouts.length) % workoutPlan.workouts.length;
       setCurrentWorkoutIndex(prevWorkout);
       const prevWorkoutSets =
         todayWorkout.exercises?.find(
-          (e: any) => e.workoutName === workoutPlanDetails.excercies[prevWorkout].workoutName
+          (e: any) => e.workoutName === workoutPlan.workouts[prevWorkout].workoutName
         )?.sets || [];
       setCurrentSetIndex(prevWorkoutSets.length - 1);
     }
@@ -185,9 +232,10 @@ const WorkoutFlow = ({ navigation }: any) => {
 
   const nextSetOrWorkout = async () => {
     const currentWorkoutSets =
-      todayWorkout.exercises?.find((e: any) => e.workoutName === workout.workoutName)?.sets || [];
+      todayWorkout.exercises?.find((e: any) => e.workoutName === currentWorkout.workoutName)
+        ?.sets || [];
     const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
-    const isLastWorkout = currentWorkoutIndex === workoutPlanDetails.excercies.length - 1;
+    const isLastWorkout = currentWorkoutIndex === workoutPlan.workouts.length - 1;
 
     // Stop timer and video
     setIsRunning(false);
@@ -299,70 +347,141 @@ const WorkoutFlow = ({ navigation }: any) => {
     return url;
   };
 
+  const handleUnitChange = (workoutId: string, unit: string, value: string) => {
+    setWorkoutProgress((prev) => ({
+      ...prev,
+      [workoutId]: {
+        ...prev[workoutId],
+        [unit]: parseFloat(value) || 0,
+      },
+    }));
+  };
+
+  const handleNext = async () => {
+    if (!workoutPlan) return;
+
+    const currentWorkout = workoutPlan.workouts[currentWorkoutIndex];
+    const progress = workoutProgress[currentWorkout.workoutId];
+
+    // Validate that all required units are provided
+    const missingUnits = currentWorkout.units.filter((unit) => !progress || !(unit in progress));
+
+    if (missingUnits.length > 0) {
+      Alert.alert('Error', `Please fill in all required units: ${missingUnits.join(', ')}`);
+      return;
+    }
+
+    try {
+      const result = await handleAddWorkoutProgress({
+        workoutPlanId,
+        workoutId: currentWorkout.workoutId,
+        units: progress,
+      });
+
+      if (result.success) {
+        if (currentWorkoutIndex < workoutPlan.workouts.length - 1) {
+          setCurrentWorkoutIndex((prev) => prev + 1);
+        } else {
+          Alert.alert('Success', 'Workout plan completed!', [
+            {
+              text: 'OK',
+              onPress: () => navigation.goBack(),
+            },
+          ]);
+        }
+      } else {
+        Alert.alert('Error', result.message);
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      {/* Background container for image and video - only upper half */}
-      <View style={styles.mediaContainer}>
-        {/* Always render the image as background */}
-        <WorkoutImage imageUrl={workoutImage} fallbackImage={workoutImage} />
+      <ScrollView style={styles.scrollView}>
+        <Text style={styles.title}>{currentWorkout.workoutName}</Text>
+        <Text style={styles.description}>{currentWorkout.description}</Text>
 
-        {/* Video overlay - only show when video should be playing */}
-        {workoutVideo && workoutVideo.trim() !== '' && isValidVideoUrl(workoutVideo) && (
-          <View style={[styles.videoOverlay, { opacity: isVideoPlaying ? 1 : 0 }]}>
-            {isYouTubeUrl(workoutVideo) ? (
-              <WebView
-                source={{ uri: getYouTubeEmbedUrl(workoutVideo) }}
-                style={StyleSheet.absoluteFill}
-                javaScriptEnabled={true}
-                domStorageEnabled={true}
-                startInLoadingState={true}
-                scalesPageToFit={true}
-                scrollEnabled={false}
-                onLoadStart={() => setIsVideoLoading(true)}
-                onLoadEnd={() => setIsVideoLoading(false)}
-                onError={(error) => handleVideoError(error)}
-                allowsInlineMediaPlayback={true}
-                mediaPlaybackRequiresUserAction={false}
-              />
-            ) : (
-              <Video
-                ref={videoRef}
-                source={{
-                  uri: workoutVideo,
-                  headers: {
-                    'User-Agent': 'Mozilla/5.0 (compatible; ExpoApp)',
-                  },
-                }}
-                style={StyleSheet.absoluteFill}
-                resizeMode={ResizeMode.COVER}
-                isLooping={true}
-                shouldPlay={false} // Control playback manually
-                useNativeControls={false}
-                onLoad={handleVideoLoad}
-                onError={handleVideoError}
-                onLoadStart={() => setIsVideoLoading(true)}
-                onReadyForDisplay={() => setIsVideoLoading(false)}
-              />
-            )}
-          </View>
-        )}
-      </View>
-
-      {/* Loading indicator for video - only in media area */}
-      {isVideoLoading && (
-        <View style={[styles.mediaContainer, styles.loadingContainer]}>
-          <Text style={styles.loadingText}>Loading video...</Text>
+        <View style={styles.videoContainer}>
+          <Video
+            source={{ uri: currentWorkout.workoutVideo }}
+            style={styles.video}
+            useNativeControls
+            resizeMode={ResizeMode.CONTAIN}
+          />
         </View>
-      )}
 
-      <View style={styles.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-        <WorkoutInfoPanel
-          workoutName={workout.workoutName}
-          timer={formatTime(seconds)}
-          currentSet={currentSetIndex + 1}
-          restTime="5-10 min"
-          reps={setReps}
-        />
+        <View style={styles.unitsContainer}>
+          <Text style={styles.sectionTitle}>Enter Your Progress</Text>
+          {currentWorkout.exerciseType === 'reps' && (
+            <View style={styles.unitInputContainer}>
+              <Text style={styles.unitLabel}>Reps</Text>
+              <TextInput
+                style={styles.unitInput}
+                placeholder="Enter reps"
+                keyboardType="numeric"
+                value={workoutProgress[currentWorkout.workoutId]?.reps?.toString() || ''}
+                onChangeText={(value) => handleUnitChange(currentWorkout.workoutId, 'reps', value)}
+              />
+            </View>
+          )}
+
+          {currentWorkout.exerciseType === 'repsAndWeight' && (
+            <>
+              <View style={styles.unitInputContainer}>
+                <Text style={styles.unitLabel}>Reps</Text>
+                <TextInput
+                  style={styles.unitInput}
+                  placeholder="Enter reps"
+                  keyboardType="numeric"
+                  value={workoutProgress[currentWorkout.workoutId]?.reps?.toString() || ''}
+                  onChangeText={(value) =>
+                    handleUnitChange(currentWorkout.workoutId, 'reps', value)
+                  }
+                />
+              </View>
+              <View style={styles.unitInputContainer}>
+                <Text style={styles.unitLabel}>Weight (kg)</Text>
+                <TextInput
+                  style={styles.unitInput}
+                  placeholder="Enter weight"
+                  keyboardType="numeric"
+                  value={workoutProgress[currentWorkout.workoutId]?.weight?.toString() || ''}
+                  onChangeText={(value) =>
+                    handleUnitChange(currentWorkout.workoutId, 'weight', value)
+                  }
+                />
+              </View>
+            </>
+          )}
+
+          {currentWorkout.exerciseType === 'time' && (
+            <View style={styles.unitInputContainer}>
+              <Text style={styles.unitLabel}>Time (minutes)</Text>
+              <TextInput
+                style={styles.unitInput}
+                placeholder="Enter time"
+                keyboardType="numeric"
+                value={workoutProgress[currentWorkout.workoutId]?.time?.toString() || ''}
+                onChangeText={(value) => handleUnitChange(currentWorkout.workoutId, 'time', value)}
+              />
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <Text style={styles.progressText}>
+          Workout {currentWorkoutIndex + 1} of {workoutPlan.workouts.length}
+        </Text>
+        <Pressable style={[styles.button, styles.nextButton]} onPress={handleNext}>
+          <Text style={styles.buttonText}>
+            {currentWorkoutIndex < workoutPlan.workouts.length - 1
+              ? 'Next Workout'
+              : 'Complete Plan'}
+          </Text>
+        </Pressable>
       </View>
 
       <WorkoutFlowControls
@@ -383,14 +502,13 @@ const WorkoutFlow = ({ navigation }: any) => {
 
       <WorkoutSwipeHint />
 
-      {isModalVisible && (
-        <LogWorkoutPopup
-          onClose={() => {
-            setIsModalVisible(false);
-          }}
-          onAdd={handleLogAndAdvance}
-        />
-      )}
+      <LogWorkoutPopup
+        visible={isModalVisible}
+        onClose={() => setIsModalVisible(false)}
+        onLog={handleLogAndAdvance}
+        exerciseType={currentWorkout.exerciseType}
+        assignedUnits={currentWorkout.assignedUnits}
+      />
 
       {showWorkoutDetails && (
         <Animated.View
@@ -403,7 +521,7 @@ const WorkoutFlow = ({ navigation }: any) => {
           <WorkoutDetails
             translateY={translateY}
             hideModelPanel={hideDetails}
-            workoutData={workout}
+            workoutData={currentWorkout}
           />
         </Animated.View>
       )}
@@ -416,23 +534,90 @@ const WorkoutFlow = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#111214' },
-  mediaContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '60%', // Upper 60% of screen - above controls
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  scrollView: {
+    flex: 1,
+    padding: 20,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 10,
+  },
+  description: {
+    fontSize: 16,
+    color: '#ccc',
+    marginBottom: 20,
+  },
+  videoContainer: {
+    width: '100%',
+    height: 200,
+    marginBottom: 20,
+    backgroundColor: '#1a1a1a',
+    borderRadius: 10,
     overflow: 'hidden',
   },
-  videoOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+  video: {
+    width: '100%',
+    height: '100%',
   },
-  content: { flex: 1 },
+  unitsContainer: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 15,
+  },
+  unitInputContainer: {
+    marginBottom: 15,
+  },
+  unitLabel: {
+    fontSize: 16,
+    color: '#fff',
+    marginBottom: 5,
+  },
+  unitInput: {
+    backgroundColor: '#1a1a1a',
+    borderWidth: 1,
+    borderColor: '#333',
+    borderRadius: 5,
+    padding: 10,
+    color: '#fff',
+  },
+  footer: {
+    padding: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+  },
+  progressText: {
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  button: {
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  nextButton: {
+    backgroundColor: '#007AFF',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  loadingText: {
+    color: '#fff',
+    textAlign: 'center',
+    marginTop: 20,
+  },
   detailsContainer: {
     position: 'absolute',
     top: 0,
@@ -441,97 +626,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: '#111214',
     zIndex: 10,
-  },
-  loadingContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    zIndex: 5,
-  },
-  loadingText: {
-    color: 'white',
-    fontSize: 16,
-  },
-  backBtn: {
-    position: 'absolute',
-    left: 20,
-    top: 40,
-    zIndex: 10,
-    padding: 8,
-    backgroundColor: 'rgba(100,100,100,0.6)',
-    borderRadius: 10,
-  },
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' },
-  infoPanel: {
-    position: 'absolute',
-    top: '40%',
-    height: '60%',
-    width: '100%',
-    backgroundColor: '#111214',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 16,
-    paddingTop: 32,
-  },
-  title: { textAlign: 'center', fontSize: 28, fontWeight: 'bold', color: 'white' },
-  timer: { textAlign: 'center', marginTop: 16, fontSize: 48, fontWeight: 'bold', color: 'white' },
-  statsBox: {
-    marginTop: 24,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#222',
-    borderRadius: 16,
-    padding: 16,
-  },
-  statItem: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 20, fontWeight: 'bold', color: 'white' },
-  statLabel: { marginTop: 4, fontSize: 12, color: 'gray' },
-  divider: { width: 1, height: '100%', backgroundColor: 'white' },
-  swipeHint: {
-    position: 'absolute',
-    bottom: 20,
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  hintText: { color: 'white', marginRight: 8 },
-  congratsOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 20,
-  },
-  congratsBox: {
-    backgroundColor: '#222',
-    padding: 32,
-    borderRadius: 24,
-    alignItems: 'center',
-    width: '80%',
-  },
-  congratsTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 12,
-  },
-  congratsMessage: {
-    fontSize: 16,
-    color: '#aaa',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  congratsButton: {
-    backgroundColor: 'red',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-  },
-  congratsButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
 });
 

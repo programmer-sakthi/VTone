@@ -1,38 +1,64 @@
-import { doc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 interface WorkoutProgress {
-  clientId: string;
-  workoutName: string;
-  date: string;
-  setNumber: number;
-  weight: number;
-  reps: number;
-  timestamp: any;
+  workoutPlanId: string;
+  workoutId: string;
+  units: {
+    [key: string]: number;
+  };
+  timestamp: string;
 }
 
-export const fetchWorkoutProgress = async (clientId: string, workoutName: string) => {
+interface WorkoutHistory {
+  workoutPlanId: string;
+  workoutId: string;
+  units: {
+    [key: string]: number;
+  };
+  timestamp: string;
+}
+
+const handleFetchWorkoutProgress = async (
+  clientId: string,
+  workoutPlanId: string
+): Promise<{ success: boolean; data?: WorkoutProgress[]; message?: string }> => {
   try {
     const clientRef = doc(db, 'Clients', clientId);
-    const monthYearKey = getMonthYearKey();
-    const progressDocId = `${monthYearKey}_${workoutName}`;
-    const progressRef = doc(clientRef, 'WorkoutProgress', progressDocId);
+    const clientDoc = await getDoc(clientRef);
     
-    const progressDoc = await getDoc(progressRef);
-    if (!progressDoc.exists()) {
-      return null;
+    if (!clientDoc.exists()) {
+      return {
+        success: false,
+        message: 'Client not found',
+      };
     }
-    
-    return progressDoc.data();
-  } catch (error) {
+
+    const clientData = clientDoc.data();
+    const workoutHistory = clientData.workoutHistory || [];
+
+    // Filter progress for the specific workout plan
+    const planProgress = workoutHistory
+      .filter((entry: WorkoutHistory) => entry.workoutPlanId === workoutPlanId)
+      .map((entry: WorkoutHistory) => ({
+        workoutPlanId: entry.workoutPlanId,
+        workoutId: entry.workoutId,
+        units: entry.units,
+        timestamp: entry.timestamp,
+      }));
+
+    return {
+      success: true,
+      data: planProgress,
+    };
+  } catch (error: any) {
     console.error('Error fetching workout progress:', error);
-    throw error;
+    return {
+      success: false,
+      message: `Error: ${error.message}`,
+    };
   }
 };
 
-const getMonthYearKey = () => {
-  const d = new Date();
-  const month = d.toLocaleString('default', { month: 'long' }).toLowerCase();
-  const year = d.getFullYear();
-  return `${month}_${year}`;
-}; 
+export { handleFetchWorkoutProgress };
+
