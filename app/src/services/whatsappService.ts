@@ -134,3 +134,120 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
     };
   }
 };
+
+export const sendOtpMessage = async ({
+  phone,
+  otp,
+}: {
+  phone: string;
+  otp: string;
+}) => {
+  try {
+    const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
+    const templateName = 'phone_otp';
+
+    // Debug log for request parameters
+    console.log('Sending OTP message with params:', {
+      phone: formattedPhone,
+      otp,
+      templateName
+    });
+
+    const payload = {
+      messaging_product: 'whatsapp',
+      to: formattedPhone,
+      type: 'template',
+      template: {
+        name: templateName,
+        language: {
+          code: 'en'
+        },
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              {
+                type: 'text',
+                text: otp.toString()
+              }
+            ]
+          },
+          {
+            type: 'button',
+            sub_type: 'url',
+            index: '0',
+            parameters: [
+              {
+                type: 'text',
+                text: otp.toString()
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Debug log for full payload
+    console.log('WhatsApp API Request Payload:', JSON.stringify(payload, null, 2));
+
+    // Debug log for API configuration
+    console.log('WhatsApp API Config:', {
+      url: WHATSAPP_API_URL,
+      token: whatsappConfig.apiToken ? 'Present' : 'Missing',
+      phoneNumberId: whatsappConfig.phoneNumberId,
+      apiVersion: whatsappConfig.apiVersion
+    });
+
+    const response = await axios.post(
+      WHATSAPP_API_URL,
+      payload,
+      {
+        headers: {
+          'Authorization': `Bearer ${whatsappConfig.apiToken}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    console.log('WhatsApp API Response:', response.data);
+
+    return {
+      success: true,
+      data: response.data,
+      message: 'OTP sent successfully via WhatsApp.'
+    };
+  } catch (error: any) {
+    // Detailed error logging
+    const errorDetails = error.response?.data?.error || {};
+    console.error('WhatsApp API Error Details:', {
+      code: errorDetails.code,
+      message: errorDetails.message,
+      type: errorDetails.type,
+      errorData: errorDetails.error_data,
+      fbtrace_id: errorDetails.fbtrace_id,
+      rawError: error.response?.data
+    });
+
+    console.error('WhatsApp API Error:', {
+      message: error.message,
+      response: error.response ? {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        error: error.response.data?.error
+      } : 'No response data',
+      request: {
+        url: WHATSAPP_API_URL,
+        hasToken: !!whatsappConfig.apiToken,
+        payload: error.config?.data
+      }
+    });
+
+    return {
+      success: false,
+      error: error.response?.data?.error?.message || error.message,
+      details: error.response?.data,
+      errorCode: error.response?.data?.error?.code
+    };
+  }
+};

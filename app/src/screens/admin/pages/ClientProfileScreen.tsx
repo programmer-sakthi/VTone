@@ -16,6 +16,7 @@ import { signInWithEmailAndPassword, signOut, getAuth, updateEmail, updatePasswo
 import { AdminContext } from '~/navigation/admin/AdminStack';
 import { handleFetchClient } from '~/api/admin/fetchClient';
 import { updateClientAuth } from '~/api/admin/updateClientAuth';
+import OtpPhoneUpdateModal from '~/components/common/OtpPhoneUpdateModal';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 
@@ -38,7 +39,7 @@ interface ClientData {
   password?: string;
 }
 
-const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png';
+const DEFAULT_PROFILE_IMAGE = process.env.PUBLIC_DEFAULT_PROFILE_PIC;
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId, clientData: initialClientData, fetchClients } = route.params;
@@ -61,6 +62,7 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [newPhone, setNewPhone] = useState(clientData?.phone || '');
   const [accountModalVisible, setAccountModalVisible] = useState(false);
   const [phoneModalVisible, setPhoneModalVisible] = useState(false);
+  const [otpModalVisible, setOtpModalVisible] = useState(false);
 
   const { fetchData, setClients } = useContext(AdminContext);
 
@@ -298,7 +300,7 @@ const ClientProfile = ({ navigation, route }: any) => {
           {/* Phone Number Section */}
           <View style={tw`flex-row justify-between items-center mb-2`}>
             <Text style={textStyle(16, '600', Colors.whiteShade)}>Phone Number</Text>
-            <TouchableOpacity onPress={() => setPhoneModalVisible(true)}>
+            <TouchableOpacity onPress={() => setOtpModalVisible(true)}>
               <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
@@ -502,41 +504,18 @@ const ClientProfile = ({ navigation, route }: any) => {
       </Modal>
 
       {/* Phone Edit Modal */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={phoneModalVisible}
-        onRequestClose={() => setPhoneModalVisible(false)}>
-        <View style={tw`flex-1 justify-end`}>
-          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
-            <View style={tw`flex-row justify-between items-center mb-4`}>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Phone Number</Text>
-              <TouchableOpacity onPress={() => setPhoneModalVisible(false)}>
-                <Ionicons name="close" size={24} color={Colors.whiteShade} />
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={newPhone}
-              onChangeText={setNewPhone}
-              keyboardType="phone-pad"
-              maxLength={10}
-            />
-            <TouchableOpacity
-              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
-              onPress={async () => {
-                await handleUpdatePhone();
-                setPhoneModalVisible(false);
-              }}
-              disabled={updating}
-            >
-              <Text style={tw`text-white text-center font-semibold`}>
-                {updating ? 'Updating...' : 'Save Phone'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <OtpPhoneUpdateModal
+  visible={otpModalVisible}
+  onClose={() => setOtpModalVisible(false)}
+  userId={clientId}
+  initialPhone={clientData?.phone || ''}
+  collection="Clients"
+  userName={clientData?.name || ''}
+  onSuccess={(phone) => {
+    setClientData((prev) => ({ ...prev, phone }));
+    setOtpModalVisible(false);
+  }}
+/>
     </View>
   );
 };
