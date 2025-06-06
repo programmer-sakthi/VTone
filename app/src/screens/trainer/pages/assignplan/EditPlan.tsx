@@ -20,7 +20,7 @@ import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 interface ExerciseSet {
   reps: string;
   weight: string;
-  time?: string;
+  time: string;
 }
 
 interface ExerciseWithSets {
@@ -45,6 +45,7 @@ interface RouteParams {
     sets: {
       reps: string;
       weight: string;
+      time: string;
     }[];
   }[];
   isCurrentPlan: boolean;
@@ -61,12 +62,18 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
     const initialSets: { [key: string]: ExerciseSet[] } = {};
     if (isCurrentPlan && existingExercises && plan?.workoutPlanId) {
       existingExercises.forEach((exercise) => {
-        initialSets[exercise.workoutName] = exercise.sets;
+        initialSets[exercise.workoutName] = exercise.sets.map((set) => ({
+          reps: set.reps || '',
+          weight: set.weight || '',
+          time: set.time || '',
+        }));
       });
     }
     return initialSets;
   });
-  const [currentSets, setCurrentSets] = useState<ExerciseSet[]>([{ reps: '', weight: '' }]);
+  const [currentSets, setCurrentSets] = useState<ExerciseSet[]>([
+    { reps: '', weight: '', time: '' },
+  ]);
   const [workoutDetails, setWorkoutDetails] = useState<{
     workoutPicture: string;
     targetMuscles: string[];
@@ -134,7 +141,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   };
 
   const handleAddSet = () => {
-    setCurrentSets([...currentSets, { reps: '', weight: '' }]);
+    setCurrentSets([...currentSets, { reps: '', weight: '', time: '' }]);
   };
 
   const handleRemoveSet = (index: number) => {
@@ -152,13 +159,13 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
       const filteredSets = currentSets.filter((set) => {
         switch (exerciseType) {
           case 'reps':
-            return set.reps;
+            return set.reps && Number(set.reps) > 0;
           case 'repsAndWeight':
-            return set.reps && set.weight;
+            return set.reps && set.weight && Number(set.reps) > 0 && Number(set.weight) > 0;
           case 'time':
-            return set.reps; // Using reps field for time
+            return set.time && Number(set.time) > 0;
           default:
-            return set.reps;
+            return set.reps && Number(set.reps) > 0;
         }
       });
 
@@ -173,7 +180,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   const handleOpenModal = (exercise: any) => {
     setSelectedExercise(exercise.workoutName);
     // Use existing sets if available, otherwise initialize with empty set
-    setCurrentSets(exerciseSets[exercise.workoutName] || [{ reps: '', weight: '' }]);
+    setCurrentSets(exerciseSets[exercise.workoutName] || [{ reps: '', weight: '', time: '' }]);
     const workout = workoutData.find((w) => w.workoutName === exercise.workoutName);
     if (workout) {
       setWorkoutDetails({
@@ -212,32 +219,67 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           },
         ]
       );
-      console.error('Missing route params:', {
-        clientId,
-        selectedDate,
-        planId: plan?.workoutPlanId,
-      });
       return;
     }
 
     // Ensure exercises have valid data
     const allExercises: ExerciseWithSets[] = [
-      ...(plan.exercises || []).map((exercise: any) => ({
-        workoutName: exercise.workoutName || '',
-        exerciseType: exercise.exerciseType || 'reps',
-        sets: (exerciseSets[exercise.workoutName] || []).map((set) => ({
-          reps: set.reps || '',
-          weight: set.weight || '',
-        })),
-      })),
+      ...(plan.exercises || []).map((exercise: any) => {
+        // Determine exercise type based on the first set's data
+        const firstSet = exerciseSets[exercise.workoutName]?.[0];
+        let exerciseType: 'reps' | 'repsAndWeight' | 'time' = 'reps';
+
+        if (firstSet) {
+          if (firstSet.time && Number(firstSet.time) > 0) {
+            exerciseType = 'time';
+          } else if (firstSet.weight && Number(firstSet.weight) > 0) {
+            exerciseType = 'repsAndWeight';
+          }
+        }
+
+        console.log('Processing plan exercise:', {
+          name: exercise.workoutName,
+          originalType: exercise.exerciseType,
+          determinedType: exerciseType,
+          firstSet,
+        });
+
+        return {
+          workoutName: exercise.workoutName || '',
+          exerciseType,
+          sets: (exerciseSets[exercise.workoutName] || []).map((set) => ({
+            reps: set.reps || '',
+            weight: set.weight || '',
+            time: set.time || '',
+          })),
+        };
+      }),
       ...(emergencyExercises || []).map((workoutName) => {
         const workout = workoutData.find((w) => w.workoutName === workoutName);
+        const firstSet = exerciseSets[workoutName]?.[0];
+        let exerciseType: 'reps' | 'repsAndWeight' | 'time' = 'reps';
+
+        if (firstSet) {
+          if (firstSet.time && Number(firstSet.time) > 0) {
+            exerciseType = 'time';
+          } else if (firstSet.weight && Number(firstSet.weight) > 0) {
+            exerciseType = 'repsAndWeight';
+          }
+        }
+
+        console.log('Processing emergency exercise:', {
+          name: workoutName,
+          determinedType: exerciseType,
+          firstSet,
+        });
+
         return {
           workoutName: workoutName || '',
-          exerciseType: workout?.exerciseType || 'reps',
+          exerciseType,
           sets: (exerciseSets[workoutName] || []).map((set) => ({
             reps: set.reps || '',
             weight: set.weight || '',
+            time: set.time || '',
           })),
         };
       }),
@@ -253,17 +295,41 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
     // Check if any sets are missing required fields based on exercise type
     const incompleteSets = allExercises.filter((exercise) => {
       const exerciseType = exercise.exerciseType;
+      console.log('Validating exercise:', {
+        name: exercise.workoutName,
+        type: exerciseType,
+        sets: exercise.sets,
+      });
+
       return exercise.sets.some((set) => {
+        let isValid = false;
         switch (exerciseType) {
           case 'reps':
-            return !set.reps;
+            isValid = !!set.reps && Number(set.reps) > 0;
+            break;
           case 'repsAndWeight':
-            return !set.reps || !set.weight;
+            isValid = !!set.reps && !!set.weight && Number(set.reps) > 0 && Number(set.weight) > 0;
+            break;
           case 'time':
-            return !set.reps; // Using reps field for time
+            isValid = !!set.time && Number(set.time) > 0;
+            console.log('Time validation:', {
+              time: set.time,
+              isValid,
+              parsedTime: Number(set.time),
+            });
+            break;
           default:
-            return !set.reps;
+            isValid = !!set.reps && Number(set.reps) > 0;
         }
+
+        if (!isValid) {
+          console.log('Invalid set:', {
+            exerciseType,
+            set,
+            isValid,
+          });
+        }
+        return !isValid;
       });
     });
 
@@ -289,13 +355,6 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
     try {
       setIsAssigning(true);
-      console.log('Sending data:', {
-        clientId,
-        selectedDate,
-        workoutPlanId: plan.workoutPlanId,
-        exercisesCount: allExercises.length,
-      });
-
       const result = await handleAssignWorkoutPlan(
         clientId,
         selectedDate,
@@ -401,7 +460,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                               )}
                               <Text className="text-white">
                                 {exerciseType === 'time'
-                                  ? `${set.reps} minutes`
+                                  ? `${set.time} minutes`
                                   : `${set.reps} reps`}
                               </Text>
                             </View>
@@ -588,20 +647,33 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                             keyboardType="numeric"
                           />
                         )}
-                        <TextInput
-                          placeholder={
-                            workoutDetails.exerciseType === 'time' ? '0 minutes' : '0 reps'
-                          }
-                          placeholderTextColor="#71717A"
-                          value={set.reps}
-                          onChangeText={(text) =>
-                            setCurrentSets((prev) =>
-                              prev.map((s, i) => (i === index ? { ...s, reps: text } : s))
-                            )
-                          }
-                          className="flex-1 rounded-lg bg-black py-3 text-center font-semibold text-white"
-                          keyboardType="numeric"
-                        />
+                        {workoutDetails.exerciseType === 'time' ? (
+                          <TextInput
+                            placeholder="0 minutes"
+                            placeholderTextColor="#71717A"
+                            value={set.time}
+                            onChangeText={(text) =>
+                              setCurrentSets((prev) =>
+                                prev.map((s, i) => (i === index ? { ...s, time: text } : s))
+                              )
+                            }
+                            className="flex-1 rounded-lg bg-black py-3 text-center font-semibold text-white"
+                            keyboardType="numeric"
+                          />
+                        ) : (
+                          <TextInput
+                            placeholder="0 reps"
+                            placeholderTextColor="#71717A"
+                            value={set.reps}
+                            onChangeText={(text) =>
+                              setCurrentSets((prev) =>
+                                prev.map((s, i) => (i === index ? { ...s, reps: text } : s))
+                              )
+                            }
+                            className="flex-1 rounded-lg bg-black py-3 text-center font-semibold text-white"
+                            keyboardType="numeric"
+                          />
+                        )}
                         <TouchableOpacity
                           className="rounded-2xl bg-black/40 p-2"
                           onPress={() => handleRemoveSet(index)}>
