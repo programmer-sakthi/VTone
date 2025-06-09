@@ -1,4 +1,4 @@
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 interface WorkoutUnit {
@@ -15,6 +15,48 @@ interface LogWorkoutProgressParams {
   units: WorkoutUnit;
 }
 
+const getMonthYear = (date: string) => {
+  const d = new Date(date);
+  const month = d.toLocaleString('default', { month: 'long' }).toLowerCase();
+  const year = d.getFullYear();
+  return `${month}_${year}`;
+};
+
+const getDayOfMonth = (date: string) => {
+  const d = new Date(date);
+  return d.getDate().toString();
+};
+
+const calculateAverages = (logs: Record<string, WorkoutUnit>) => {
+  const averages: WorkoutUnit = {};
+  const counts: Record<string, number> = {};
+
+  // Calculate sums and counts for each unit type
+  Object.values(logs).forEach((log) => {
+    Object.entries(log).forEach(([key, value]) => {
+      if (value !== undefined) {
+        if (!averages[key as keyof WorkoutUnit]) {
+          averages[key as keyof WorkoutUnit] = 0;
+          counts[key] = 0;
+        }
+        averages[key as keyof WorkoutUnit]! += value;
+        counts[key]++;
+      }
+    });
+  });
+
+  // Calculate final averages
+  Object.keys(averages).forEach((key) => {
+    if (counts[key] > 0) {
+      averages[key as keyof WorkoutUnit] = Math.round(
+        averages[key as keyof WorkoutUnit]! / counts[key]
+      );
+    }
+  });
+
+  return averages;
+};
+
 export const logWorkoutProgress = async ({
   clientId,
   date,
@@ -23,36 +65,41 @@ export const logWorkoutProgress = async ({
   units,
 }: LogWorkoutProgressParams) => {
   try {
-    const clientRef = doc(db, 'Clients', clientId);
-    const assignedWorkoutsRef = doc(clientRef, 'AssignedWorkouts', date);
-    const workoutDoc = await getDoc(assignedWorkoutsRef);
-
-    if (!workoutDoc.exists()) {
-      throw new Error('No workout found for this date');
-    }
-
-    const workoutData = workoutDoc.data();
-    const exerciseIndex = workoutData.exercises.findIndex(
-      (ex: any) => ex.exerciseId === exerciseId
-    );
-
-    if (exerciseIndex === -1) {
-      throw new Error('Exercise not found in workout plan');
-    }
-
     // Round off all numeric values
     const roundedUnits: WorkoutUnit = {};
     if (units.reps !== undefined) roundedUnits.reps = Math.round(units.reps);
     if (units.time !== undefined) roundedUnits.time = Math.round(units.time);
     if (units.weight !== undefined) roundedUnits.weight = Math.round(units.weight);
 
-    // Update the specific set in the exercise
-    const updatedExercises = [...workoutData.exercises];
-    updatedExercises[exerciseIndex].sets[setNumber - 1] = roundedUnits;
+    // Create document ID in format: month_year_workoutname
+    const monthYear = getMonthYear(date);
+    const docId = `${monthYear}_${exerciseId}`;
+    const dayOfMonth = getDayOfMonth(date);
 
-    // Update the document
-    await updateDoc(assignedWorkoutsRef, {
-      exercises: updatedExercises,
+    // Reference to the workout log document
+    const workoutLogRef = doc(db, 'Clients', clientId, 'WorkoutLogs', docId);
+
+    // Get existing document if it exists
+    const workoutLogDoc = await getDoc(workoutLogRef);
+    let existingData: Record<string, any> = {};
+
+    if (workoutLogDoc.exists()) {
+      existingData = workoutLogDoc.data();
+    }
+
+    // Update or create the log for the specific day
+    const updatedLogs = {
+      ...existingData,
+      [dayOfMonth]: roundedUnits,
+    };
+
+    // Calculate new averages
+    const averages = calculateAverages(updatedLogs);
+
+    // Update or create the document with logs and averages
+    await setDoc(workoutLogRef, {
+      ...updatedLogs,
+      average: averages,
     });
 
     return { success: true, message: 'Workout progress logged successfully' };

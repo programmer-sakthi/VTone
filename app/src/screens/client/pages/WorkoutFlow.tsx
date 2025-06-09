@@ -214,6 +214,7 @@ const WorkoutFlow = ({ navigation }: any) => {
 
   const workout = todayWorkout?.exercises?.[currentWorkoutIndex] || {};
   const setReps = workout.sets?.[currentSetIndex]?.reps || '0';
+  const restTime = workout.sets?.[currentSetIndex]?.time || '5-10 min';
 
   // Get image and video from workoutDetails instead of exercise data
   const workoutImage = workoutDetails?.workoutPicture || '';
@@ -528,8 +529,11 @@ const WorkoutFlow = ({ navigation }: any) => {
           workoutName={workoutDetails?.workoutName || workout.exerciseId || 'Unknown Workout'}
           timer={formatTime(seconds)}
           currentSet={currentSetIndex + 1}
-          restTime="5-10 min"
+          totalSets={workout.sets?.length || 0}
+          restTime={restTime}
           reps={setReps}
+          weight={workout.sets?.[currentSetIndex]?.weight}
+          time={workout.sets?.[currentSetIndex]?.time}
         />
       </View>
 

@@ -40,21 +40,17 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
       className="absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center bg-black/50 px-4"
       onPress={onClose}>
       <View className="w-full rounded-3xl bg-[#393C43] p-8">
-        <Text className="text-2xl font-semibold text-white">Log Your Workout</Text>
-        <Text className="mt-1 text-lg text-gray-300">
-          Track your progress and keep pushing your limits
-        </Text>
+        <Text className="text-2xl font-semibold text-white">Log Your Progress</Text>
+        <Text className="mt-1 text-lg text-gray-300">Track your performance for this exercise</Text>
 
         <View className="my-6 h-px bg-gray-600" />
 
         {availableUnits.weight !== undefined && (
           <>
-            <Text className="mb-2 text-lg font-semibold text-white">
-              Enter max weight lifted today
-            </Text>
+            <Text className="mb-2 text-lg font-semibold text-white">Weight (kg)</Text>
             <TextInput
               className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
-              placeholder="25 kg"
+              placeholder="25"
               placeholderTextColor="#9CA3AF"
               value={units.weight?.toString() || ''}
               onChangeText={(value) =>
@@ -67,7 +63,7 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
 
         {availableUnits.reps !== undefined && (
           <>
-            <Text className="mb-2 mt-4 text-lg font-semibold text-white">Enter number of reps</Text>
+            <Text className="mb-2 mt-4 text-lg font-semibold text-white">Reps</Text>
             <TextInput
               className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
               placeholder="14"
@@ -83,9 +79,7 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
 
         {availableUnits.time !== undefined && (
           <>
-            <Text className="mb-2 mt-4 text-lg font-semibold text-white">
-              Enter time in seconds
-            </Text>
+            <Text className="mb-2 mt-4 text-lg font-semibold text-white">Time (seconds)</Text>
             <TextInput
               className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
               placeholder="30"
@@ -102,9 +96,7 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
         <TouchableOpacity
           className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
           onPress={handleSave}>
-          <Text className="text-base text-xl font-semibold text-white">
-            Save and go to next workout
-          </Text>
+          <Text className="text-base text-xl font-semibold text-white">Save Progress</Text>
         </TouchableOpacity>
       </View>
     </Pressable>
