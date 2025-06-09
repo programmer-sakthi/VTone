@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Dimensions, PanResponder, View } from 'react-native';
 import Svg, {
   Circle,
@@ -31,6 +31,7 @@ const InteractiveLineChart = ({
   const paddingHorizontal = 20;
   const paddingBottom = 30;
   const paddingTop = 20;
+  const paddingLeft = 50; // Extra space for Y-axis labels
 
   // Find min and max values for scaling
   const minValue = Math.min(...values) - 2;
@@ -42,11 +43,22 @@ const InteractiveLineChart = ({
     const x =
       labels.length === 1
         ? chartWidth / 2 // Center single point
-        : paddingHorizontal + (index * (chartWidth - 2 * paddingHorizontal)) / (labels.length - 1);
+        : paddingLeft +
+          (index * (chartWidth - paddingLeft - paddingHorizontal)) / (labels.length - 1);
     const y =
       paddingTop + ((maxValue - value) / valueRange) * (chartHeight - paddingTop - paddingBottom);
     return { x, y, value };
   });
+
+  // Generate Y-axis values
+  const yAxisSteps = 5; // Number of Y-axis labels
+  const yAxisValues = [];
+  for (let i = 0; i <= yAxisSteps; i++) {
+    const value = minValue + (valueRange * i) / yAxisSteps;
+    const y =
+      paddingTop + ((maxValue - value) / valueRange) * (chartHeight - paddingTop - paddingBottom);
+    yAxisValues.push({ value: value.toFixed(1), y });
+  }
 
   // Calculate bezier curve path for the line
   const linePath = points.reduce((path, point, i) => {
@@ -96,11 +108,11 @@ const InteractiveLineChart = ({
     }
 
     // Calculate which point is closest to the touch
-    const effectiveWidth = chartWidth - 2 * paddingHorizontal;
+    const effectiveWidth = chartWidth - paddingLeft - paddingHorizontal;
     const pointDistance = effectiveWidth / (labels.length - 1);
 
     // Convert touch position to index
-    let index = Math.round((x - paddingHorizontal) / pointDistance);
+    let index = Math.round((x - paddingLeft) / pointDistance);
     index = Math.max(0, Math.min(index, labels.length - 1));
 
     setSelectedIndex(index);
@@ -120,6 +132,41 @@ const InteractiveLineChart = ({
           </LinearGradient>
         </Defs>
 
+        {/* Y-axis line */}
+        <Line
+          x1={paddingLeft}
+          y1={paddingTop}
+          x2={paddingLeft}
+          y2={chartHeight - paddingBottom}
+          stroke="#444"
+          strokeWidth="1"
+        />
+
+        {/* Y-axis labels and grid lines */}
+        {yAxisValues.map((item, index) => (
+          <React.Fragment key={index}>
+            {/* Grid line */}
+            <Line
+              x1={paddingLeft}
+              y1={item.y}
+              x2={chartWidth - paddingHorizontal}
+              y2={item.y}
+              stroke="#333"
+              strokeWidth="0.5"
+              strokeDasharray="2,2"
+            />
+            {/* Y-axis label */}
+            <SvgText
+              x={paddingLeft - 10}
+              y={item.y + 4}
+              textAnchor="end"
+              fontSize="11"
+              fill="#6b6b6b">
+              {item.value}
+            </SvgText>
+          </React.Fragment>
+        ))}
+
         {/* Fill under the curve */}
         <Path d={fillPath} fill="url(#fillGradient)" />
 
@@ -128,27 +175,20 @@ const InteractiveLineChart = ({
           <Path d={linePath} stroke={strokeColor} strokeWidth={3} fill="none" />
         )}
 
-        {/* Labels - show only every nth label to avoid overcrowding */}
-        {labels.map((label, i) => {
-          // For single point, always show the label
-          // For multiple points, only display certain labels to avoid overcrowding
-          if (labels.length === 1 || i % showEveryNthLabel === 0 || i === labels.length - 1) {
-            return (
-              <SvgText
-                key={i}
-                x={points[i].x}
-                y={chartHeight - 10}
-                textAnchor="middle"
-                fontSize="12"
-                fill="#6b6b6b">
-                {label}
-              </SvgText>
-            );
-          }
-          return null;
-        })}
+        {/* X-axis labels - show all labels */}
+        {labels.map((label, i) => (
+          <SvgText
+            key={i}
+            x={points[i].x}
+            y={chartHeight - 10}
+            textAnchor="middle"
+            fontSize="12"
+            fill="#6b6b6b">
+            {label}
+          </SvgText>
+        ))}
 
-        {/* Vertical dotted line */}
+        {/* Vertical dotted line for selected point */}
         {selectedPoint && (
           <Line
             x1={selectedPoint.x}
