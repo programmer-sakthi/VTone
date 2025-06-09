@@ -15,11 +15,11 @@ import {
 import { db } from '../../firebase/firebaseConfig';
 
 // Interfaces
-interface Client {
+export interface Client {
   points: number;
 }
 
-interface LeaderboardEntry {
+export interface LeaderboardEntry {
   name: string;
   profileImage: string;
   points: number;

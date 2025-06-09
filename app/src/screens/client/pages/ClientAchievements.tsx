@@ -56,8 +56,8 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
         <Header
           onBack={() => navigation.goBack()}
           onLeaderboard={async () => {
-            navigation.navigate('leaderBoard', {
-              data: loadLeaderboard,
+            navigation.navigate('ClientLeaderboard', {
+              Leaderboard: await loadLeaderboard(),
             });
           }}
         />
