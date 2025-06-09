@@ -2,40 +2,38 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 interface WorkoutUnit {
-  [key: string]: number;
+  reps?: number;
+  time?: number;
+  weight?: number;
 }
 
 interface LogWorkoutPopupProps {
-  visible: boolean;
   onClose: () => void;
-  onLog: (data: { weight: string; reps: string }) => void;
-  exerciseType: 'reps' | 'repsAndWeight' | 'time';
-  assignedUnits: WorkoutUnit;
+  onAdd: (data: WorkoutUnit) => void;
+  availableUnits: WorkoutUnit;
 }
 
-const LogWorkoutPopup = ({
-  visible,
-  onClose,
-  onLog,
-  exerciseType,
-  assignedUnits,
-}: LogWorkoutPopupProps) => {
-  const [weight, setWeight] = useState('');
-  const [reps, setReps] = useState('');
+const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProps) => {
+  const [units, setUnits] = useState<WorkoutUnit>({});
 
   const handleSave = () => {
-    if (exerciseType === 'reps' && reps.trim()) {
-      onLog({ weight: '', reps: reps.trim() });
-    } else if (exerciseType === 'repsAndWeight' && weight.trim() && reps.trim()) {
-      onLog({ weight: weight.trim(), reps: reps.trim() });
-    } else if (exerciseType === 'time' && reps.trim()) {
-      onLog({ weight: '', reps: reps.trim() });
+    // Only include units that are available and have values
+    const validUnits: WorkoutUnit = {};
+    if (availableUnits.reps !== undefined && units.reps) {
+      validUnits.reps = Number(units.reps);
     }
-    setWeight('');
-    setReps('');
-  };
+    if (availableUnits.time !== undefined && units.time) {
+      validUnits.time = Number(units.time);
+    }
+    if (availableUnits.weight !== undefined && units.weight) {
+      validUnits.weight = Number(units.weight);
+    }
 
-  if (!visible) return null;
+    if (Object.keys(validUnits).length > 0) {
+      onAdd(validUnits);
+      setUnits({});
+    }
+  };
 
   return (
     <Pressable
@@ -49,37 +47,57 @@ const LogWorkoutPopup = ({
 
         <View className="my-6 h-px bg-gray-600" />
 
-        {exerciseType === 'repsAndWeight' && (
+        {availableUnits.weight !== undefined && (
           <>
             <Text className="mb-2 text-lg font-semibold text-white">
               Enter max weight lifted today
             </Text>
             <TextInput
               className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
-              placeholder={`${assignedUnits.weight || 0} kg`}
+              placeholder="25 kg"
               placeholderTextColor="#9CA3AF"
-              value={weight}
-              onChangeText={setWeight}
+              value={units.weight?.toString() || ''}
+              onChangeText={(value) =>
+                setUnits({ ...units, weight: value ? Number(value) : undefined })
+              }
               keyboardType="numeric"
             />
           </>
         )}
 
-        <Text className="mb-2 mt-4 text-lg font-semibold text-white">
-          {exerciseType === 'time' ? 'Enter time in minutes' : 'Enter number of reps'}
-        </Text>
-        <TextInput
-          className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
-          placeholder={
-            exerciseType === 'time'
-              ? `${assignedUnits.time || 0} minutes`
-              : `${assignedUnits.reps || 0} reps`
-          }
-          placeholderTextColor="#9CA3AF"
-          value={reps}
-          onChangeText={setReps}
-          keyboardType="numeric"
-        />
+        {availableUnits.reps !== undefined && (
+          <>
+            <Text className="mb-2 mt-4 text-lg font-semibold text-white">Enter number of reps</Text>
+            <TextInput
+              className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
+              placeholder="14"
+              placeholderTextColor="#9CA3AF"
+              value={units.reps?.toString() || ''}
+              onChangeText={(value) =>
+                setUnits({ ...units, reps: value ? Number(value) : undefined })
+              }
+              keyboardType="numeric"
+            />
+          </>
+        )}
+
+        {availableUnits.time !== undefined && (
+          <>
+            <Text className="mb-2 mt-4 text-lg font-semibold text-white">
+              Enter time in seconds
+            </Text>
+            <TextInput
+              className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
+              placeholder="30"
+              placeholderTextColor="#9CA3AF"
+              value={units.time?.toString() || ''}
+              onChangeText={(value) =>
+                setUnits({ ...units, time: value ? Number(value) : undefined })
+              }
+              keyboardType="numeric"
+            />
+          </>
+        )}
 
         <TouchableOpacity
           className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"

@@ -1,93 +1,68 @@
-import { arrayUnion, doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 interface WorkoutProgress {
-  workoutPlanId: string;
-  workoutId: string;
-  units: {
-    [key: string]: number;
-  };
+  clientId: string;
+  workoutName: string;
+  setNumber: number;
+  weight: number;
+  reps: number;
 }
 
-const handleAddWorkoutProgress = async (
-  progress: WorkoutProgress
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    // Get the workout details to validate units
-    const workoutRef = doc(db, 'Workouts', progress.workoutId);
-    const workoutDoc = await getDoc(workoutRef);
-    
-    if (!workoutDoc.exists()) {
-      return {
-        success: false,
-        message: 'Workout not found',
-      };
-    }
-
-    const workoutData = workoutDoc.data();
-    const requiredUnits = workoutData.units;
-    
-    // Validate that all required units are provided
-    const missingUnits = requiredUnits.filter(
-      (unit: string) => !(unit in progress.units)
-    );
-
-    if (missingUnits.length > 0) {
-      return {
-        success: false,
-        message: `Missing required units: ${missingUnits.join(', ')}`,
-      };
-    }
-
-    // Validate that no extra units are provided
-    const extraUnits = Object.keys(progress.units).filter(
-      (unit) => !requiredUnits.includes(unit)
-    );
-
-    if (extraUnits.length > 0) {
-      return {
-        success: false,
-        message: `Extra units provided: ${extraUnits.join(', ')}`,
-      };
-    }
-
-    // Get the workout plan assignment
-    const assignmentRef = doc(db, 'WorkoutAssignments', progress.workoutPlanId);
-    const assignmentDoc = await getDoc(assignmentRef);
-    
-    if (!assignmentDoc.exists()) {
-      return {
-        success: false,
-        message: 'Workout plan assignment not found',
-      };
-    }
-
-    const assignment = assignmentDoc.data();
-    const clientId = assignment.clientId;
-
-    // Add the progress to the client's workout history
-    const clientRef = doc(db, 'Clients', clientId);
-    await updateDoc(clientRef, {
-      workoutHistory: arrayUnion({
-        workoutPlanId: progress.workoutPlanId,
-        workoutId: progress.workoutId,
-        units: progress.units,
-        timestamp: new Date().toISOString(),
-      }),
-    });
-
-    return {
-      success: true,
-      message: 'Workout progress recorded successfully',
-    };
-  } catch (error: any) {
-    console.error('Error adding workout progress:', error);
-    return {
-      success: false,
-      message: `Error: ${error.message}`,
-    };
-  }
+const getToday = () => {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
 };
 
-export { handleAddWorkoutProgress };
+const getMonthYearKey = () => {
+  const d = new Date();
+  const month = d.toLocaleString('default', { month: 'long' }).toLowerCase();
+  const year = d.getFullYear();
+  return `${month}_${year}`;
+};
 
+export const addWorkoutProgress = async (progress: WorkoutProgress) => {
+  try {
+    const clientRef = doc(db, 'Clients', progress.clientId);
+    const monthYearKey = getMonthYearKey();
+    const today = getToday();
+    const progressDocId = `${monthYearKey}_${progress.workoutName}`;
+    const progressRef = doc(clientRef, 'WorkoutProgress', progressDocId);
+    
+    // Get existing progress data
+    const progressDoc = await getDoc(progressRef);
+    const existingData = progressDoc.exists() ? progressDoc.data() : {};
+    
+    // Update or create the date entry
+    const dateData = existingData[today] || { sets: [], reps: [] };
+    dateData.sets.push(progress.weight);
+    dateData.reps.push(progress.reps);
+    
+    // Calculate average for the month
+    const allSets = Object.values(existingData)
+      .filter((entry: any) => entry.sets && entry.reps)
+      .flatMap((entry: any) => entry.sets);
+    const allReps = Object.values(existingData)
+      .filter((entry: any) => entry.sets && entry.reps)
+      .flatMap((entry: any) => entry.reps);
+    
+    const average = {
+      sets: allSets.length > 0 ? allSets.reduce((a: number, b: number) => a + b, 0) / allSets.length : 0,
+      reps: allReps.length > 0 ? allReps.reduce((a: number, b: number) => a + b, 0) / allReps.length : 0
+    };
+    
+    // Update the document
+    await setDoc(progressRef, {
+      ...existingData,
+      [today]: dateData,
+      average
+    });
+    
+    return true;
+  } catch (error) {
+    console.error('Error adding workout progress:', error);
+    throw error;
+  }
+}; 
