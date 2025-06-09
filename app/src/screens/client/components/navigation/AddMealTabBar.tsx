@@ -26,7 +26,7 @@ const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) 
           <Ionicons name="search" size={24} color="white" />
         </View>
           <View className="rounded-b-4xl bg-header_bg p-1">
-            <View className="flex-row rounded-2xl bg-transparent p-2">
+            <View className="flex-row rounded-2xl bg-transparent p-2 gap-3">
               {state.routes.map((route: any, index: number) => {
                 const isFocused = state.index === index;
 
@@ -34,7 +34,7 @@ const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) 
                   <TouchableOpacity
                     key={route.key}
                     onPress={() => navigation.navigate(route.name)}
-                    className={`h-14 flex-1 items-center justify-center rounded-xl p-3 ${isFocused ? 'bg-red-500' : 'bg-transparent'}`}>
+                    className={`h-14 flex-1 items-center justify-center rounded-2xl p-3 ${isFocused ? 'bg-red-500' : 'bg-gray-90'}`}>
                     <Text
                       className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
                       {route.name}
