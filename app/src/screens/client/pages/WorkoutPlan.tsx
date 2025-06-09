@@ -27,10 +27,7 @@ const formatDate = (date: string) => {
 };
 
 const formatWorkoutSets = (sets: any[]) => {
-  console.log('[WorkoutPlan] Raw sets before formatting:', JSON.stringify(sets, null, 2));
-
   if (!sets || !Array.isArray(sets)) {
-    console.log('[WorkoutPlan] Invalid sets data, returning empty array');
     return [];
   }
 
@@ -44,7 +41,6 @@ const formatWorkoutSets = (sets: any[]) => {
     return formattedSet;
   });
 
-  console.log('[WorkoutPlan] Formatted sets:', JSON.stringify(formattedSets, null, 2));
   return formattedSets;
 };
 
@@ -59,21 +55,11 @@ const WorkoutPlan = ({ navigation }: any) => {
     const fetchWorkoutData = async () => {
       if (user) {
         const today = getToday();
-        console.log('[WorkoutPlan] Fetching workouts for date:', today);
-
         const assignedWorkoutData = await fetchAssignedWorkouts(user.id, today);
-        console.log(
-          '[WorkoutPlan] Received assigned workout data:',
-          JSON.stringify(assignedWorkoutData, null, 2)
-        );
         setAssignedWorkout(assignedWorkoutData);
 
         if (assignedWorkoutData?.workoutPlanId) {
           const details = await fetchWorkoutPanDetails(assignedWorkoutData.workoutPlanId);
-          console.log(
-            '[WorkoutPlan] Received workout plan details:',
-            JSON.stringify(details, null, 2)
-          );
           setWorkoutPlanDetails(details);
         }
 
