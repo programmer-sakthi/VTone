@@ -4,6 +4,7 @@ import { Animated, Image, Linking, ScrollView, Text, TouchableOpacity, View } fr
 import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 import SetsProgressChart from '~/components/SetsProgress';
 import { UserContext } from '~/context/ClientContext';
+import ProgressiveOverload from './Workouts/ProgressiveOverload';
 
 interface WorkoutSet {
   reps: string;
@@ -59,6 +60,8 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
           />
           <Text style={{ fontSize: 24, fontWeight: 'bold', color: 'white' }}>{workoutName}</Text>
         </View>
+
+        <ProgressiveOverload clientId={clientId} workoutName={workoutName} />
 
         {description && (
           <View style={{ marginBottom: 24 }}>

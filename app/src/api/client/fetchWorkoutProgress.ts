@@ -1,29 +1,39 @@
-import { doc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
-interface WorkoutProgress {
-  clientId: string;
-  workoutName: string;
-  date: string;
-  setNumber: number;
-  weight: number;
-  reps: number;
-  timestamp: any;
+interface WorkoutUnit {
+  reps?: number;
+  time?: number;
+  weight?: number;
+}
+
+interface WorkoutLog {
+  [day: string]: WorkoutUnit;
+  average?: WorkoutUnit;
 }
 
 export const fetchWorkoutProgress = async (clientId: string, workoutName: string) => {
   try {
-    const clientRef = doc(db, 'Clients', clientId);
-    const monthYearKey = getMonthYearKey();
-    const progressDocId = `${monthYearKey}_${workoutName}`;
-    const progressRef = doc(clientRef, 'WorkoutProgress', progressDocId);
+    console.log('Fetching workout progress with params:', { clientId, workoutName });
     
-    const progressDoc = await getDoc(progressRef);
-    if (!progressDoc.exists()) {
+    const monthYear = getMonthYearKey();
+    const docId = `${monthYear}_${workoutName}`;
+    console.log('Generated docId:', docId);
+    
+    const workoutLogRef = doc(db, 'Clients', clientId, 'WorkoutLogs', docId);
+    console.log('Document reference created');
+    
+    const workoutLogDoc = await getDoc(workoutLogRef);
+    console.log('Document exists:', workoutLogDoc.exists());
+    
+    if (!workoutLogDoc.exists()) {
+      console.log('No document found for:', docId);
       return null;
     }
     
-    return progressDoc.data();
+    const data = workoutLogDoc.data() as WorkoutLog;
+    console.log('Retrieved data:', data);
+    return data;
   } catch (error) {
     console.error('Error fetching workout progress:', error);
     throw error;

@@ -15,6 +15,24 @@ interface LogWorkoutProgressParams {
   units: WorkoutUnit;
 }
 
+
+// data format in which it is gonna be sotred in firebase :
+// month_year_workout name - id 
+// {
+//   day : {
+//     reps :
+//     weight :    these units might vary based on workouts 
+//   }
+// }
+
+// eg : 
+//  june_2025_bicepp 
+// {
+      // 1: {
+      //   time: 10
+      // }
+// }
+
 const getMonthYear = (date: string) => {
   const d = new Date(date);
   const month = d.toLocaleString('default', { month: 'long' }).toLowerCase();
