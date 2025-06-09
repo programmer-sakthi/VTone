@@ -8,6 +8,8 @@ import PointsDisplay from '../components/Achievements/PointsDisplay';
 
 import StreakCalendar from '../components/Achievements/StreakCalendar';
 import WeeklyTasks from '../components/Achievements/WeeklyTasks';
+import { useContext, useEffect } from 'react';
+import { UserContext } from '~/context/ClientContext';
 
 const weeklyTasks = [
   {
@@ -30,6 +32,7 @@ type ClientAchievementsProps = {
 };
 
 const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
+  const { user } = useContext(UserContext);
   return (
     <ScrollView className="flex-1 bg-black">
       <LinearGradient
@@ -38,8 +41,8 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
         end={{ x: 0.5, y: 0.4 }}
         className="px-4 pb-8 pt-12">
         <Header onBack={() => navigation.goBack()} />
-        <PointsDisplay />
-        <StreakCalendar />
+        <PointsDisplay points={user?.points || 0} />
+        <StreakCalendar clientId={user?.id} />
         <Text className="mt-4 text-lg font-bold text-white">Weekly Tasks</Text>
         <WeeklyTasks tasks={weeklyTasks} />
         <DailyTasks tasks={normalTasks} />

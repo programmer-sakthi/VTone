@@ -11,6 +11,7 @@ export interface ClientDetails {
   weight: number;
   height: number;
   profileImage?: string;
+  points: number;
   goals: {
     targetWeight: number;
     dailyCalories: number;
@@ -19,6 +20,7 @@ export interface ClientDetails {
   };
   accessories: string[];
   workoutPlanId: string;
+  attendance: any[];
   workoutPlanIdList: Array<{
     date: string;
     workoutPlanId: string;
