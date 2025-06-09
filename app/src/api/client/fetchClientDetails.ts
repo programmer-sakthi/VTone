@@ -26,6 +26,7 @@ interface ClientDetails {
   workoutPlanIdList: any[];
   attendance: any[];
   points: number;
+  trainerRef: any;
 }
 
 export const fetchClientDetails = async (clientId: string): Promise<ClientDetails | null> => {
@@ -63,6 +64,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       workoutPlanIdList: data.workoutPlanIdList || '',
       points: data.points || 0,
       attendance: data.attendance || [],
+      trainerRef: data.trainer || '',
     };
 
     return clientData;

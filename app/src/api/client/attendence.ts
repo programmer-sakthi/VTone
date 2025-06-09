@@ -46,36 +46,42 @@ const buildAttendanceArray = (
 
 // Helper function to normalize attendance data
 const normalizeAttendanceData = (attendanceData: { [key: string]: number[] }, today: Date) => {
-    console.log('Original attendance data:', attendanceData);
-    const normalizedData = { ...attendanceData };
-    
-    Object.keys(normalizedData).forEach(monthKey => {
-        // Parse month and year from key (e.g., "may2024")
-        const monthStr = monthKey.slice(0, 3);
-        const year = parseInt(monthKey.slice(3), 10);
-        
-        // Convert month string to month index (0-11)
-        const monthMap: { [key: string]: number } = {
-            'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5,
-            'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11
-        };
-        const monthIndex = monthMap[monthStr.toLowerCase()];
-        
-        console.log(`Processing month: ${monthKey}, monthIndex: ${monthIndex}, year: ${year}`);
-        
-        normalizedData[monthKey] = normalizedData[monthKey].map((status, dayIndex) => {
-            const currentDate = new Date(year, monthIndex, dayIndex + 1);
-            console.log(`Day ${dayIndex + 1}: status=${status}, date=${currentDate.toISOString()}, isPast=${currentDate < today}`);
-            // If it's a past date and status is 0, convert to -1
-            if (currentDate < today && status === 0) {
-                return ABSENT;
-            }
-            return status;
-        });
+  const normalizedData = { ...attendanceData };
+
+  Object.keys(normalizedData).forEach((monthKey) => {
+    // Parse month and year from key (e.g., "may2024")
+    const monthStr = monthKey.slice(0, 3);
+    const year = parseInt(monthKey.slice(3), 10);
+
+    // Convert month string to month index (0-11)
+    const monthMap: { [key: string]: number } = {
+      jan: 0,
+      feb: 1,
+      mar: 2,
+      apr: 3,
+      may: 4,
+      jun: 5,
+      jul: 6,
+      aug: 7,
+      sep: 8,
+      oct: 9,
+      nov: 10,
+      dec: 11,
+    };
+    const monthIndex = monthMap[monthStr.toLowerCase()];
+
+    normalizedData[monthKey] = normalizedData[monthKey].map((status, dayIndex) => {
+      const currentDate = new Date(year, monthIndex, dayIndex + 1);
+      // If it's a past date and status is 0, convert to -1
+      if (currentDate < today && status === 0) {
+        return ABSENT;
+      }
+      return status;
     });
-    
-    console.log('Normalized attendance data:', normalizedData);
-    return normalizedData;
+  });
+
+  console.log('Normalized attendance data:', normalizedData);
+  return normalizedData;
 };
 
 // Add attendance for today

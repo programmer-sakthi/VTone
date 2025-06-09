@@ -32,6 +32,7 @@ export interface ClientDetails {
       }>;
     }>;
   }>;
+  trainerRef: any;
 }
 
 interface WorkoutPlan {

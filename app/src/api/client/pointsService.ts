@@ -1,14 +1,17 @@
-import { 
-  doc, 
-  getDoc, 
-  setDoc, 
-  updateDoc, 
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
   increment,
   collection,
   query,
   where,
-  getDocs
-} from "firebase/firestore";
+  getDocs,
+  DocumentReference,
+  DocumentSnapshot,
+  QueryDocumentSnapshot,
+} from 'firebase/firestore';
 import { db } from '../../firebase/firebaseConfig';
 
 // Interfaces
@@ -22,7 +25,7 @@ interface LeaderboardEntry {
   points: number;
 }
 
-interface Leaderboard {
+export interface Leaderboard {
   trainerName: string;
   clients: LeaderboardEntry[];
 }
@@ -46,10 +49,7 @@ export const getPoints = async (clientId: string): Promise<number> => {
 };
 
 // 3) Add (increment) points atomically
-export const addPoints = async (
-  clientId: string,
-  amount: number
-): Promise<void> => {
+export const addPoints = async (clientId: string, amount: number): Promise<void> => {
   if (!clientId) throw new Error('Client ID missing');
 
   const clientRef = doc(db, 'Clients', clientId);
@@ -62,31 +62,30 @@ export const addPoints = async (
 };
 
 // 4) Fetch leaderboard for a trainer
-export const fetchLeaderboard = async (
-  trainerId: string
-): Promise<Leaderboard> => {
-  if (!trainerId) throw new Error('Trainer ID missing');
+export const fetchLeaderboard = async (trainerRef: DocumentReference): Promise<Leaderboard> => {
+  if (!trainerRef) throw new Error('Trainer reference missing');
 
-  // Get trainer name
-  const trainerRef = doc(db, 'Trainers', trainerId);
-  const trainerSnap = await getDoc(trainerRef);
+  // Retrieve trainer document
+  const trainerSnap: DocumentSnapshot = await getDoc(trainerRef);
   if (!trainerSnap.exists()) throw new Error('Trainer not found');
-  const trainerData = trainerSnap.data();
-  const trainerName = trainerData?.trainerName || '';
 
-  // Query clients assigned to this trainer
+  const trainerData = trainerSnap.data() as { trainerName?: string };
+  const trainerName = trainerData.trainerName || '';
+
+  // Query clients collection by trainer reference
   const clientsCol = collection(db, 'Clients');
-  // Adjust field name based on your model: 'trainer' if storing ref, or 'trainerId'
   const clientsQuery = query(
     clientsCol,
     where('trainer', '==', trainerRef)
-    // or where('trainerId', '==', trainerId)
+    // Optional: order by points descending
+    // orderBy('points', 'desc')
   );
   const querySnap = await getDocs(clientsQuery);
 
+  // Build clients list
   const clients: LeaderboardEntry[] = [];
-  querySnap.forEach(docSnap => {
-    const data = docSnap.data() as any;
+  querySnap.forEach((docSnap: QueryDocumentSnapshot) => {
+    const data = docSnap.data() as Partial<LeaderboardEntry>;
     clients.push({
       name: data.name || '',
       profileImage: data.profileImage || '',
