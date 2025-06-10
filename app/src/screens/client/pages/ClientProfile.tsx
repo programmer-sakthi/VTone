@@ -301,7 +301,7 @@ const ProfileScreen = ({ navigation }: any) => {
               <Text className="mr-2 text-lg font-semibold text-gray-400">Edit Goals</Text>
             </TouchableOpacity>
           </View>
-          <View className="rounded-4xl bg-gray-90/70 px-4 py-4">
+          <View className="rounded-4xl bg-gray-90/70 px-6 py-8">
             {goalsSectionEnabled ? (
               clientDetails?.goals &&
               (clientDetails.goals.targetWeight > 0 ||
@@ -311,7 +311,7 @@ const ProfileScreen = ({ navigation }: any) => {
                 clientDetails.goals.macros.protein > 0) ? (
                 <>
                   <View className="pb-3">
-                    <Text className="text-lg text-gray-200">Weight</Text>
+                    <Text className="text-lg font-medium text-gray-200">Weight</Text>
                     <Text className="mt-1 text-[35px] font-bold text-white">
                       {clientDetails?.goals.targetWeight || 0} kg
                     </Text>
@@ -325,7 +325,7 @@ const ProfileScreen = ({ navigation }: any) => {
                   </View>
                   <View className="my-3 h-px bg-gray-700" />
                   <View>
-                    <Text className="text-lg text-gray-200">Daily Calories</Text>
+                    <Text className="text-lg font-medium text-gray-200">Daily Calories</Text>
                     <Text className="mt-1 text-[35px] font-bold text-white">
                       {clientDetails?.goals.dailyCalories || 0} kcal
                     </Text>
@@ -422,7 +422,7 @@ const ProfileScreen = ({ navigation }: any) => {
                     <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    className="ml-2 flex-1 items-center rounded-2xl py-3 bg-red-500/60"
+                    className="ml-2 flex-1 items-center rounded-2xl py-3 bg-transparent border-2 border-white"
                     onPress={() => setIsRatingModalVisible(true)}>
                     <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
                   </TouchableOpacity>
@@ -440,9 +440,9 @@ const ProfileScreen = ({ navigation }: any) => {
         </View>
 
         <TouchableOpacity
-          className="mb-6 items-center rounded-xl bg-red-500 py-3 mx-4"
+          className="mb-6 items-center rounded-2xl bg-red-500 py-4 mx-4"
           onPress={logout}>
-            <Text className="text-xl font-semibold text-white">
+            <Text className="text-xl font-bold text-white">
               Logout
             </Text>
           </TouchableOpacity>
