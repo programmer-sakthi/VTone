@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { doc, getDoc } from 'firebase/firestore';
+import { Dumbbell } from 'lucide-react-native';
 import { useContext, useEffect, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import tw from 'twrnc';
@@ -31,6 +32,7 @@ const WorkoutDayCard = ({
         if (assignedWorkoutDoc.exists()) {
           setAssignedWorkout(assignedWorkoutDoc.data());
         } else {
+          x;
           setAssignedWorkout(null);
         }
       } catch (error) {
@@ -71,7 +73,7 @@ const WorkoutDayCard = ({
 
   return (
     <View style={tw`flex-1 p-4`}>
-      <View style={tw`flex-1 bg-[#151619] rounded-2xl p-6 justify-center`}>
+      <View style={tw`flex-1 rounded-2xl p-6 justify-center`}>
         {workout ? (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={tw`items-center`}>
@@ -135,12 +137,17 @@ const WorkoutDayCard = ({
           </View>
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
-            <Text style={tw`text-neutral-400 text-base mb-4`}>{date.format('dddd, MMM D')}</Text>
-            <Text style={tw`text-white text-base mb-4`}>No Workout Assigned</Text>
+            <Dumbbell color={'#393C43'} size={103} />
+            <Text className="mb-4 text-3xl text-[#393C43]">No Workout Assigned</Text>
             {isPast(date.toDate(), new Date()) ? (
-              <Text style={tw`text-white text-base mb-4`}>
-                You can't Assign workouts for the past
-              </Text>
+              <View>
+                <Text style={tw`text-white text-base mb-4`}>
+                  You can't Assign workouts for the past
+                </Text>
+                <Text style={tw`text-white text-base mb-4`}>
+                  You can't Assign workouts for the past
+                </Text>
+              </View>
             ) : (
               <TouchableOpacity
                 style={tw`bg-blue-600 px-6 py-3 rounded-xl w-full`}

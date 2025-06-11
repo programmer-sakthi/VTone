@@ -46,7 +46,7 @@ const Header = ({ navigation, clientData }: any) => {
             source={{
               uri: clientData?.profileImage || 'https://via.placeholder.com/150',
             }}
-            className="h-28 w-28 rounded-4xl"
+            className="h-16 w-16 rounded-2xl"
           />
           <View>
             <Text className="text-3xl font-semibold text-white">Hello, {clientData?.name}</Text>
@@ -112,15 +112,15 @@ export default function ClientHome({ navigation }: any) {
     <ScrollView className="h-full bg-black">
       <Header navigation={navigation} clientData={clientData} />
 
-      <View className="mt-4 px-6">
+      <View className="mt-8 px-6">
         <ClientProgress navigation={navigation} />
       </View>
 
       {workoutPlan && (
         <>
-          <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+          <Text className="mt-6 pl-6 text-xl font-bold text-white">Workout Plan</Text>
           <Pressable
-            className="relative mt-3 px-6"
+            className="relative mt-1 px-6"
             onPress={() => navigation.navigate('WorkoutPlan')}>
             <Image
               source={{
@@ -144,8 +144,8 @@ export default function ClientHome({ navigation }: any) {
         </>
       )}
 
-      <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
-      <Pressable className="relative mt-3 px-6" onPress={() => navigation.navigate('DietPlan')}>
+      <Text className="mt-6 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+      <Pressable className="relative mt-1 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
             uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',

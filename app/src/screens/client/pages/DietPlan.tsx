@@ -274,7 +274,7 @@ export default function DietPlan({ navigation, route }: any) {
   if (!hasGoals) {
     return (
       <ScrollView className="flex-1 bg-black">
-        <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 py-12">
+        <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pt-12 pb-3">
           <TouchableOpacity
             className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
             onPress={() => navigation.goBack()}>
@@ -298,7 +298,7 @@ export default function DietPlan({ navigation, route }: any) {
 
   return (
     <ScrollView className="flex-1 bg-black">
-      <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 py-12">
+      <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pt-12 pb-3">
         <TouchableOpacity
           className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
           onPress={() => navigation.goBack()}>

@@ -13,6 +13,7 @@ import Colors from '~/constants/colors';
 import tw from 'twrnc';
 import { Client, handleFetchClient } from '~/api/admin/fetchClient';
 import { handleTrainerFetch, Trainer } from '~/api/admin/fetchTrainer';
+import OtpPhoneUpdateModal from '~/components/common/OtpPhoneUpdateModal';
 
 const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg';
 
@@ -27,14 +28,13 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
 
   // UI state for modals and edits
   const [accountModalVisible, setAccountModalVisible] = useState(false);
-  const [phoneModalVisible, setPhoneModalVisible] = useState(false);
-  const [editEmail, setEditEmail] = useState('');
-  const [editPassword, setEditPassword] = useState('');
-  const [editPhone, setEditPhone] = useState('');
   const [updating, setUpdating] = useState(false);
   const [removingClientId, setRemovingClientId] = useState<string | null>(null);
 
   const {setClients, setTrainers} = useContext(AdminContext);
+
+  // Add new state for OTP modal
+  const [otpModalVisible, setOtpModalVisible] = useState(false);
 
   // Load trainer and clients from context
   useEffect(() => {
@@ -42,8 +42,6 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
     const foundTrainer = trainers.find((t:Trainer) => t.id === trainerId);
     if (foundTrainer) {
       setTrainer(foundTrainer);
-      setEditEmail(foundTrainer.email || '');
-      setEditPhone(foundTrainer.phone || '');
     }
     // Filter clients assigned to this trainer
     const filteredClients = allClients.filter((c:Client) => c.trainerId === trainerId);
@@ -59,11 +57,11 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
       const auth = getAuth();
       const oldEmail = trainer.email || '';
       const oldPassword = trainer.password || '';
-      const newEmail = editEmail || oldEmail;
-      const newPassword = editPassword || oldPassword;
+      const newEmail = trainer.email || oldEmail;
+      const newPassword = trainer.password || oldPassword;
 
       // Only update Auth if email or password changed
-      if ((editEmail && editEmail !== oldEmail) || (editPassword && editPassword !== oldPassword)) {
+      if ((newEmail && newEmail !== oldEmail) || (newPassword && newPassword !== oldPassword)) {
         // 1. Sign in as the trainer
         await signInWithEmailAndPassword(auth, oldEmail, oldPassword);
 
@@ -72,8 +70,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
           await deleteUser(auth.currentUser);
         }
 
-      await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
-
+        await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
 
         // 3. Create a new user with the new email and password
         await createUserWithEmailAndPassword(auth, newEmail, newPassword);
@@ -90,7 +87,6 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         prev ? { ...prev, email: newEmail, password: newPassword } : prev
       );
       setAccountModalVisible(false);
-      setEditPassword('');
       Alert.alert('Success', 'Account details updated!');
       // Fetch latest data for both clients and trainers
       fetchData && fetchData(handleFetchClient, setClients);
@@ -103,27 +99,10 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
     }
   };
 
-  // Update trainer phone
-  const handleUpdatePhone = async () => {
-    if (!trainer) return;
-    if (!editPhone || editPhone.length !== 10 || isNaN(Number(editPhone))) {
-      Alert.alert('Error', 'Please enter a valid 10-digit phone number.');
-      return;
-    }
-    setUpdating(true);
-    try {
-      const trainerRef = doc(db, 'Trainers', trainer.id);
-      await updateDoc(trainerRef, { phone: editPhone });
-      setTrainer((prev) => (prev ? { ...prev, phone: editPhone } : prev));
-      setPhoneModalVisible(false);
-      Alert.alert('Success', 'Phone number updated!');
-      fetchData && fetchData();
-    } catch (error) {
-      console.error('Error updating phone:', error);
-      Alert.alert('Error', 'Failed to update phone number.');
-    } finally {
-      setUpdating(false);
-    }
+  // Add new handler for phone update success
+  const handlePhoneUpdateSuccess = (newPhone: string) => {
+    setTrainer(prev => prev ? { ...prev, phone: newPhone } : prev);
+    fetchData && fetchData();
   };
 
   // Remove client from trainer
@@ -167,11 +146,11 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         <LinearGradient colors={['#FD555566', '#111214']} locations={[0.2, 0.9]}>
           <View className="relative flex-row items-center justify-center rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
             <TouchableOpacity
-              className="absolute left-4 h-10 w-10 items-center justify-center rounded-lg bg-black/30"
+              className="absolute left-4 h-10 w-10 items-center justify-center rounded-xl bg-black/30"
               onPress={() => navigation.goBack()}>
               <Ionicons name="chevron-back" size={24} color="white" />
             </TouchableOpacity>
-            <Text className="text-lg font-bold text-white">Trainer Profile</Text>
+            <Text className="text-2xl font-bold text-white">Trainer Profile</Text>
           </View>
 
           <View className="mt-6 items-center">
@@ -196,22 +175,22 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View style={tw`bg-gray-90 rounded-4xl p-4 mx-4 mb-4`}>
+        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
           <View style={tw`flex-row justify-between mb-1`}>
-            <Text style={tw`text-white`}>Email:</Text>
-            <Text style={tw`text-white`}>{trainer.email || '-'}</Text>
+            <Text style={tw`text-white font-semibold `}>Email:</Text>
+            <Text style={tw`text-white font-bold`}>{trainer.email || '-'}</Text>
           </View>
         </View>
 
         {/* Phone Number Section */}
         <View style={tw`flex-row justify-between items-center mb-2 px-4`}>
           <Text style={tw`text-lg font-semibold text-white`}>Phone Number</Text>
-          <TouchableOpacity onPress={() => setPhoneModalVisible(true)}>
+          <TouchableOpacity onPress={() => setOtpModalVisible(true)}>
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View style={tw`bg-gray-90 rounded-4xl p-4 mx-4 mb-4`}>
-          <Text style={tw`text-white text-lg`}>{trainer.phone || '-'}</Text>
+        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
+          <Text style={tw`text-white text-lg font-bold`}>{trainer.phone || '-'}</Text>
         </View>
 
         {/* Clients List */}
@@ -267,16 +246,16 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Text style={tw`text-white mb-1`}>Email</Text>
             <TextInput
               style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={editEmail}
-              onChangeText={setEditEmail}
+              value={trainer.email || ''}
+              onChangeText={(text) => setTrainer(prev => prev ? { ...prev, email: text } : prev)}
               autoCapitalize="none"
               keyboardType="email-address"
             />
             <Text style={tw`text-white mb-1`}>Password</Text>
             <TextInput
               style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={editPassword}
-              onChangeText={setEditPassword}
+              value={trainer.password || ''}
+              onChangeText={(text) => setTrainer(prev => prev ? { ...prev, password: text } : prev)}
               secureTextEntry
               placeholder="Leave blank to keep unchanged"
             />
@@ -293,39 +272,16 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         </View>
       </Modal>
 
-      {/* Phone Edit Modal */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={phoneModalVisible}
-        onRequestClose={() => setPhoneModalVisible(false)}>
-        <View style={tw`flex-1 justify-end`}>
-          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
-            <View style={tw`flex-row justify-between items-center mb-4`}>
-              <Text style={tw`text-lg font-semibold text-white`}>Edit Phone Number</Text>
-              <TouchableOpacity onPress={() => setPhoneModalVisible(false)}>
-                <Ionicons name="close" size={24} color={Colors.whiteShade} />
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={editPhone}
-              onChangeText={setEditPhone}
-              keyboardType="phone-pad"
-              maxLength={10}
-            />
-            <TouchableOpacity
-              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
-              onPress={handleUpdatePhone}
-              disabled={updating}
-            >
-              <Text style={tw`text-white text-center font-semibold`}>
-                {updating ? 'Updating...' : 'Save Phone'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {/* Add the OTP Modal */}
+      <OtpPhoneUpdateModal
+        visible={otpModalVisible}
+        onClose={() => setOtpModalVisible(false)}
+        userId={trainer.id}
+        initialPhone={trainer.phone || ''}
+        collection="Trainers"
+        userName={trainer.name}
+        onSuccess={handlePhoneUpdateSuccess}
+      />
     </SafeAreaView>
   );
 }

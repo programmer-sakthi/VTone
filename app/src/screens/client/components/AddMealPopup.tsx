@@ -127,7 +127,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
 
   return (
     <Pressable
-      className="absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center bg-black/50 px-4"
+      className="absolute left-0 top-0 flex items-center justify-center bg-black/50 px-4"
       onPress={onClose}>
       <View className="w-full rounded-3xl bg-[#393C43] p-8">
         <Text className="text-2xl font-semibold text-white">Add Meal</Text>
