@@ -146,11 +146,11 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         <LinearGradient colors={['#FD555566', '#111214']} locations={[0.2, 0.9]}>
           <View className="relative flex-row items-center justify-center rounded-lg bg-gradient-to-r from-blue-800 to-gray-900 p-4">
             <TouchableOpacity
-              className="absolute left-4 h-10 w-10 items-center justify-center rounded-lg bg-black/30"
+              className="absolute left-4 h-10 w-10 items-center justify-center rounded-xl bg-black/30"
               onPress={() => navigation.goBack()}>
               <Ionicons name="chevron-back" size={24} color="white" />
             </TouchableOpacity>
-            <Text className="text-lg font-bold text-white">Trainer Profile</Text>
+            <Text className="text-2xl font-bold text-white">Trainer Profile</Text>
           </View>
 
           <View className="mt-6 items-center">
@@ -175,10 +175,10 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View style={tw`bg-gray-90 rounded-4xl p-4 mx-4 mb-4`}>
+        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
           <View style={tw`flex-row justify-between mb-1`}>
-            <Text style={tw`text-white`}>Email:</Text>
-            <Text style={tw`text-white`}>{trainer.email || '-'}</Text>
+            <Text style={tw`text-white font-semibold `}>Email:</Text>
+            <Text style={tw`text-white font-bold`}>{trainer.email || '-'}</Text>
           </View>
         </View>
 
@@ -189,8 +189,8 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View style={tw`bg-gray-90 rounded-4xl p-4 mx-4 mb-4`}>
-          <Text style={tw`text-white text-lg`}>{trainer.phone || '-'}</Text>
+        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
+          <Text style={tw`text-white text-lg font-bold`}>{trainer.phone || '-'}</Text>
         </View>
 
         {/* Clients List */}

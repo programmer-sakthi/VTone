@@ -1,8 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useState } from 'react';
 import { Animated, Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
 import SetsProgressChart from '~/components/SetsProgress';
 import { UserContext } from '~/context/ClientContext';
+import ProgressiveOverload from './Workouts/ProgressiveOverload';
 
 interface WorkoutSet {
   reps: string;
@@ -37,87 +39,81 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
   }, [clientId, workoutName]);
 
   return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        transform: [{ translateY }],
-        backgroundColor: '#111214',
-        borderTopLeftRadius: 32,
-        borderTopRightRadius: 32,
-        overflow: 'hidden',
-        zIndex: 10,
-      }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 16, paddingTop: 48, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}>
-        <Text
-          style={{
-            marginBottom: 24,
-            textAlign: 'center',
-            fontSize: 24,
-            fontWeight: '700',
-            color: '#fff',
-          }}>
-          {workoutName}
-        </Text>
+    <View style={{ flex: 1, backgroundColor: '#111214' }}>
+      <View
+        style={{
+          height: 16,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+          backgroundColor: '#1a1b1e',
+        }}
+      />
 
-        <View style={{ alignItems: 'center', marginBottom: 24 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+        <View style={{ marginBottom: 24, alignItems: 'center' }}>
           <Image
             source={{ uri: workoutPicture }}
-            style={{ width: 200, height: 200 }}
-            resizeMode="contain"
+            style={{ marginBottom: 16, height: 160, width: 160, borderRadius: 16 }}
+            resizeMode="cover"
           />
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: 'white' }}>{workoutName}</Text>
         </View>
 
-        <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
-          Description
-        </Text>
-        <Text style={{ marginBottom: 16, fontSize: 16, color: '#ccc' }}>{description}</Text>
+        <ProgressiveOverload clientId={clientId} workoutName={workoutName} />
 
-        <View style={{ marginBottom: 16 }}>
-          <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
-            Details
+        {description && (
+          <View style={{ marginBottom: 24 }}>
+            <Text style={{ marginBottom: 8, fontSize: 20, fontWeight: '600', color: 'white' }}>
+              Description:
+            </Text>
+            <Text style={{ fontSize: 16, color: '#9ca3af' }}>{description}</Text>
+          </View>
+        )}
+
+        {targetMuscles && targetMuscles.length > 0 && (
+          <View style={{ marginBottom: 24 }}>
+            <Text style={{ marginBottom: 8, fontSize: 20, fontWeight: '600', color: 'white' }}>
+              Target Muscles:
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {targetMuscles.map((muscle: string, index: number) => (
+                <View
+                  key={index}
+                  style={{
+                    marginBottom: 8,
+                    marginRight: 8,
+                    backgroundColor: '#1f2937',
+                    paddingHorizontal: 12,
+                    paddingVertical: 4,
+                    borderRadius: 20,
+                  }}>
+                  <Text style={{ fontSize: 14, color: '#d1d5db' }}>{muscle}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={{ marginBottom: 24 }}>
+          <Text style={{ marginBottom: 8, fontSize: 20, fontWeight: '600', color: 'white' }}>
+            Sets:
           </Text>
-          {sets?.map((set: WorkoutSet, idx: number) => (
+          {sets?.map((set: WorkoutSet, index: number) => (
             <View
-              key={idx}
-              style={{
-                marginVertical: 4,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <Text style={{ color: '#ccc', fontSize: 16 }}>
-                Set {idx + 1}: {set.reps} reps
-              </Text>
-              <Text style={{ color: '#ccc', fontSize: 16 }}>{set.weight} kg</Text>
+              key={index}
+              style={{ marginBottom: 8, backgroundColor: '#1f2937', padding: 12, borderRadius: 8 }}>
+              <Text style={{ fontSize: 16, color: 'white' }}>Set {index + 1}</Text>
+              {set.reps && <Text style={{ fontSize: 14, color: '#9ca3af' }}>Reps: {set.reps}</Text>}
+              {set.weight && (
+                <Text style={{ fontSize: 14, color: '#9ca3af' }}>Weight: {set.weight}</Text>
+              )}
             </View>
           ))}
         </View>
 
-        <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
-          Target Muscles
-        </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 24 }}>
-          {targetMuscles?.map((muscle: string, i: number) => (
-            <View
-              key={i}
-              style={{
-                margin: 4,
-                paddingVertical: 6,
-                paddingHorizontal: 12,
-                backgroundColor: '#333',
-                borderRadius: 16,
-              }}>
-              <Text style={{ color: '#fff', fontSize: 14 }}>{muscle}</Text>
-            </View>
-          ))}
-        </View>
-
-        <Text style={{ marginBottom: 8, fontSize: 18, fontWeight: '600', color: '#fff' }}>
+        <Text style={{ marginBottom: 8, fontSize: 20, fontWeight: '600', color: 'white' }}>
           Video
         </Text>
         <TouchableOpacity
@@ -125,10 +121,10 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
           style={{
             marginBottom: 24,
             padding: 12,
-            backgroundColor: '#222',
+            backgroundColor: '#1f2937',
             borderRadius: 8,
           }}>
-          <Text style={{ color: '#e33', textAlign: 'center', fontSize: 16 }}>
+          <Text style={{ color: '#ef4444', textAlign: 'center', fontSize: 16 }}>
             Watch on Internet
           </Text>
         </TouchableOpacity>
@@ -136,16 +132,19 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
         {loggedSets.length > 0 && <SetsProgressChart sets={loggedSets} />}
       </ScrollView>
 
-      <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 }}>
-        <TouchableOpacity
-          style={{ backgroundColor: '#e33', paddingVertical: 14, borderRadius: 28 }}
-          onPress={hideModelPanel}>
-          <Text style={{ color: '#fff', fontSize: 18, textAlign: 'center', fontWeight: '600' }}>
-            Close
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </Animated.View>
+      <TouchableOpacity
+        onPress={hideModelPanel}
+        style={{
+          position: 'absolute',
+          right: 16,
+          top: 16,
+          backgroundColor: '#1f2937',
+          padding: 8,
+          borderRadius: 20,
+        }}>
+        <Ionicons name="close" size={24} color="white" />
+      </TouchableOpacity>
+    </View>
   );
 };
 

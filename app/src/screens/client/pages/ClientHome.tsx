@@ -1,4 +1,4 @@
-import { Entypo, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { Entypo } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useContext, useEffect, useState } from 'react';
@@ -11,15 +11,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { fetchClientDetails } from '~/api/client/fetchClientDetails'; // Import the function
+import { fetchAssignedWorkouts } from '~/api/client/fetchAssignedWorkouts';
+import { fetchClientDetails } from '~/api/client/fetchClientDetails';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
 import ClientProgress from '~/components/ClientProgress';
 import StartupScreen from '~/components/StartUpScreen';
 import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
 import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
-import Colors from '~/constants/colors';
-// import WeightLossTracker from '../components/WeightLossTracke';
+
 const screenWidth = Dimensions.get('window').width;
 
 const getToday = () => {
@@ -34,29 +34,8 @@ const Header = ({ navigation, clientData }: any) => {
 
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
-      <View className="flex flex-row items-center justify-between px-6 mt-4">
+      <View className="mt-4 flex flex-row items-center justify-between px-6">
         <Text className="text-3xl font-bold text-white">Fitness</Text>
-        {/* <View className="flex flex-row items-center gap-4 space-x-4">
-          <MaterialCommunityIcons
-            name="bell-ring-outline"
-            size={24}
-            color="white"
-            className="rounded-xl bg-gray-500 p-3"
-          />
-          <MaterialIcons
-            name="edit-note"
-            size={24}
-            color="white"
-            className="rounded-xl bg-gray-500 p-3"
-            onPress={logout}
-          />
-        </View> */}
-        {/* <TouchableOpacity
-          style={{ padding: 8 }}
-          onPress={logout}
-          className="rounded-xl bg-gray-500 p-3">
-          <Ionicons name="log-out-outline" size={26} color={Colors.whiteShade} />
-        </TouchableOpacity> */}
       </View>
 
       <TouchableOpacity
@@ -65,9 +44,9 @@ const Header = ({ navigation, clientData }: any) => {
         <View className="flex flex-row items-center gap-4 space-x-4">
           <Image
             source={{
-              uri: clientData?.profileImage || 'https://via.placeholder.com/150', // Fallback image if profileImage is missing
+              uri: clientData?.profileImage || 'https://via.placeholder.com/150',
             }}
-            className="h-28 w-28 rounded-4xl"
+            className="h-16 w-16 rounded-2xl"
           />
           <View>
             <Text className="text-3xl font-semibold text-white">Hello, {clientData?.name}</Text>
@@ -84,7 +63,7 @@ const Header = ({ navigation, clientData }: any) => {
 
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
-  const [clientData, setClientData] = useState<any>(null); // Store client data in state
+  const [clientData, setClientData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -92,19 +71,31 @@ export default function ClientHome({ navigation }: any) {
       try {
         setLoading(true);
         const clientId = await AsyncStorage.getItem('userId');
+        if (!clientId) {
+          setLoading(false);
+          return;
+        }
+
         const data = await fetchClientDetails(clientId);
+        if (!data) {
+          setLoading(false);
+          return;
+        }
+
         setUser(data);
         setClientData(data);
 
         const today = getToday();
-        const todayEntry = data.workoutPlanIdList?.find((e: any) => e.date === today);
+        const workoutData = await fetchAssignedWorkouts(clientId, today);
 
-        if (todayEntry) {
-          const fetchedPlan = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+        if (workoutData?.workoutPlanId) {
+          const fetchedPlan = await fetchWorkoutPanDetails(workoutData.workoutPlanId);
           setWorkoutPlan(fetchedPlan);
         } else {
           setWorkoutPlan(null);
         }
+      } catch (error) {
+        console.error('Error fetching data:', error);
       } finally {
         setLoading(false);
       }
@@ -121,15 +112,15 @@ export default function ClientHome({ navigation }: any) {
     <ScrollView className="h-full bg-black">
       <Header navigation={navigation} clientData={clientData} />
 
-      <View className="mt-4 px-6">
+      <View className="mt-8 px-6">
         <ClientProgress navigation={navigation} />
       </View>
 
       {workoutPlan && (
         <>
-          <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+          <Text className="mt-6 pl-6 text-xl font-bold text-white">Workout Plan</Text>
           <Pressable
-            className="relative mt-3 px-6"
+            className="relative mt-1 px-6"
             onPress={() => navigation.navigate('WorkoutPlan')}>
             <Image
               source={{
@@ -153,8 +144,8 @@ export default function ClientHome({ navigation }: any) {
         </>
       )}
 
-      <Text className="mt-2 pl-6 text-xl font-bold text-white">Diet Plan</Text>
-      <Pressable className="relative mt-3 px-6" onPress={() => navigation.navigate('DietPlan')}>
+      <Text className="mt-6 pl-6 text-xl font-bold text-white">Diet Plan</Text>
+      <Pressable className="relative mt-1 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
             uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
@@ -176,8 +167,8 @@ export default function ClientHome({ navigation }: any) {
       <Text className="mt-2 pl-6 text-xl font-bold text-white">Progress</Text>
       <Pressable
         className="mx-6 mt-6"
-        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData.id })}>
-        <WeightLossTracker clientId={clientData.id} />
+        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData?.id })}>
+        <WeightLossTracker clientId={clientData?.id} />
       </Pressable>
     </ScrollView>
   );

@@ -54,9 +54,9 @@ const LoginScreen: React.FC = () => {
 
   return (
     <LinearGradient
-      colors={['#4a4345', '#000000']}
-      start={{ x: 0.6, y: 0 }}
-      end={{ x: 0, y: 0.3 }}
+      colors={['#fd5555', '#000000']}
+      start={{ x: 0.6, y: -0.4 }}
+      end={{ x: -0.2, y: 0.3 }}
       className="flex-1 items-center justify-center px-5">
       <Image
         source={require('~/constants/images/logo.png')}

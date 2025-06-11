@@ -3,11 +3,33 @@ import { Image, Text, TouchableOpacity, View } from 'react-native';
 
 interface WorkoutExerciseItemProps {
   workoutName: string;
-  sets: any[];
+  sets: {
+    reps?: number;
+    weight?: number;
+    time?: number;
+  }[];
   isSelected: boolean;
   onPress: () => void;
   imageUrl?: string;
 }
+
+const formatSetDetails = (set: { reps?: number; weight?: number; time?: number }) => {
+  const details = [];
+
+  if (set.weight !== undefined) {
+    details.push(`${set.weight} kg`);
+  }
+
+  if (set.reps !== undefined) {
+    details.push(`${set.reps} reps`);
+  }
+
+  if (set.time !== undefined) {
+    details.push(`${set.time} min`);
+  }
+
+  return details.join(' × ');
+};
 
 const WorkoutExerciseItem = ({
   workoutName,
@@ -16,6 +38,7 @@ const WorkoutExerciseItem = ({
   onPress,
   imageUrl,
 }: WorkoutExerciseItemProps) => {
+  console.log(sets);
   return (
     <TouchableOpacity
       className={`mb-4 overflow-hidden rounded-2xl bg-[#1C1D21] ${isSelected ? 'border-2 border-red-500' : ''}`}
@@ -41,9 +64,7 @@ const WorkoutExerciseItem = ({
           {sets.map((set, index) => (
             <View key={index} className="mb-2 flex-row items-center justify-between">
               <Text className="text-white">Set {index + 1}</Text>
-              <Text className="text-white">
-                {set.weight}kg × {set.reps} reps
-              </Text>
+              <Text className="text-white">{formatSetDetails(set)}</Text>
             </View>
           ))}
         </View>

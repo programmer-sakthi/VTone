@@ -113,11 +113,11 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
                 {searchResults.slice(0, 2).map((item) => (
                   <View
                     key={item.food_id}
-                    className="mb-3 flex-row items-center justify-between rounded-xl bg-[#2f2f35] px-4 py-4">
+                    className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-4">
                     <View className="mr-3 flex-1">
                       <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
                       <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                        {item.food_description}
+                        {item.food_description.split('|')[0]}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -137,11 +137,11 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
                     {searchResults.slice(2).map((item) => (
                       <View
                         key={item.food_id}
-                        className="mb-3 flex-row items-center justify-between rounded-xl bg-[#2f2f35] px-4 py-4">
+                        className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-4">
                         <View className="mr-3 flex-1">
                           <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
                           <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                            {item.food_description}
+                            {item.food_description.split('|')[0]}
                           </Text>
                         </View>
                         <TouchableOpacity
