@@ -36,7 +36,8 @@ export const fetchWorkoutProgress = async (
     if (viewType === 'monthly') {
       return await fetchMonthlyData(clientId, workoutName, monthYear);
     } else {
-      return await fetchYearlyData(clientId, workoutName, monthYear);
+      const year = monthYear ? monthYear.split('_')[1] : new Date().getFullYear().toString();
+      return await fetchYearlyData(clientId, workoutName, year);
     }
   } catch (error) {
     console.error('Error fetching workout progress:', error);
@@ -84,8 +85,7 @@ const fetchMonthlyData = async (clientId: string, workoutName: string, monthYear
   };
 };
 
-const fetchYearlyData = async (clientId: string, workoutName: string, monthYear?: string): Promise<YearlyData> => {
-  const currentYear = monthYear ? monthYear.split('_')[1] : new Date().getFullYear().toString();
+const fetchYearlyData = async (clientId: string, workoutName: string, year: string): Promise<YearlyData> => {
   const workoutLogsRef = collection(db, 'Clients', clientId, 'WorkoutLogs');
   const workoutLogs = await getDocs(workoutLogsRef);
   
@@ -96,8 +96,8 @@ const fetchYearlyData = async (clientId: string, workoutName: string, monthYear?
   ];
   
   workoutLogs.forEach((doc) => {
-    const [month, year, name] = doc.id.split('_');
-    if (year === currentYear && name === workoutName) {
+    const [month, docYear, name] = doc.id.split('_');
+    if (docYear === year && name === workoutName) {
       const data = doc.data() as WorkoutLog;
       if (data.average) {
         const value = data.average.weight || data.average.reps || data.average.time;
@@ -119,7 +119,7 @@ const fetchYearlyData = async (clientId: string, workoutName: string, monthYear?
   return {
     labels,
     values,
-    year: currentYear
+    year
   };
 };
 

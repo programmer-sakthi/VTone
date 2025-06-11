@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import {
   fetchWorkoutProgress,
   getNextMonthYear,
@@ -30,17 +30,21 @@ const ProgressiveOverload = ({ clientId, workoutName }: ProgressiveOverloadProps
   const [unit, setUnit] = useState<'kg' | 'reps' | 'sec'>('kg');
   const [viewType, setViewType] = useState<'monthly' | 'yearly'>('monthly');
   const [currentMonthYear, setCurrentMonthYear] = useState<string>('');
-  const [currentYear, setCurrentYear] = useState<string>('');
+  const [currentYear, setCurrentYear] = useState<string>(new Date().getFullYear().toString());
   const [hasData, setHasData] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const loadProgress = async () => {
+      setIsLoading(true);
       try {
         const progress = await fetchWorkoutProgress(
           clientId,
           workoutName,
           viewType,
-          currentMonthYear
+          viewType === 'monthly'
+            ? currentMonthYear
+            : `${currentMonthYear.split('_')[0]}_${currentYear}`
         );
 
         if (!progress) {
@@ -74,11 +78,13 @@ const ProgressiveOverload = ({ clientId, workoutName }: ProgressiveOverloadProps
         console.error('Error loading workout progress:', error);
         setHasData(false);
         setChartData(null);
+      } finally {
+        setIsLoading(false);
       }
     };
 
     loadProgress();
-  }, [clientId, workoutName, viewType, currentMonthYear]);
+  }, [clientId, workoutName, viewType, currentMonthYear, currentYear]);
 
   const handlePrevious = () => {
     if (viewType === 'monthly') {
@@ -136,7 +142,11 @@ const ProgressiveOverload = ({ clientId, workoutName }: ProgressiveOverloadProps
         </TouchableOpacity>
       </View>
 
-      {hasData && chartData ? (
+      {isLoading ? (
+        <View className="h-[200px] items-center justify-center">
+          <ActivityIndicator size="large" color="#ff5757" />
+        </View>
+      ) : hasData && chartData ? (
         <InteractiveLineChart
           data={chartData}
           unit={unit}
