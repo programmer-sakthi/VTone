@@ -15,7 +15,6 @@ import WorkoutFlowControls from '../components/Workouts/WorkoutFlowControls';
 import WorkoutImage from '../components/Workouts/WorkoutImage';
 import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
 import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
-import LoaderSpinner from '~/components/LoaderSpinner';
 import { addPoints } from '~/api/client/pointsService';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
