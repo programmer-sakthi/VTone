@@ -50,7 +50,7 @@ const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
 
       const data = await fetchWeightProgress(clientId, monthKey);
       if (!data) {
-        console.error('No weight progress data found');
+        // console.error('No weight progress data found');
         return;
       }
       updateMonthData(monthKey, data);

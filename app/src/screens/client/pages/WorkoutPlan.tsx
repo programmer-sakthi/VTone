@@ -1,14 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { fetchAssignedWorkouts } from '~/api/client/fetchAssignedWorkouts';
 import { fetchWorkoutPanDetails } from '~/api/client/fetchWorkoutPlan';
-import StartupScreen from '~/components/StartUpScreen';
+import LoaderSpinner from '~/components/LoaderSpinner';
 import { UserContext } from '~/context/ClientContext';
-import ProgressiveOverloadGraph from '../components/Progress/ProgressiveOverloadGraph';
 import WorkoutExerciseItem from '../components/Workouts/WorkoutExerciseItem';
 import WorkoutHeader from '../components/Workouts/WorkoutHeader';
 import WorkoutStats from '../components/Workouts/WorkoutStats';
-import LoaderSpinner from '~/components/LoaderSpinner';
 
 const getToday = () => {
   const d = new Date();
@@ -27,22 +26,40 @@ const formatDate = (date: string) => {
   });
 };
 
+const formatWorkoutSets = (sets: any[]) => {
+  if (!sets || !Array.isArray(sets)) {
+    return [];
+  }
+
+  const formattedSets = sets.map((set) => {
+    const formattedSet: { reps?: number; weight?: number; time?: number } = {};
+
+    if (set.reps !== undefined) formattedSet.reps = set.reps;
+    if (set.weight !== undefined) formattedSet.weight = set.weight;
+    if (set.time !== undefined) formattedSet.time = set.time;
+
+    return formattedSet;
+  });
+
+  return formattedSets;
+};
+
 const WorkoutPlan = ({ navigation }: any) => {
   const { user } = useContext(UserContext);
   const [selectedWorkout, setSelectedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [todayWorkout, setTodayWorkout] = useState<any>(null);
+  const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
   const [workoutPlanDetails, setWorkoutPlanDetails] = useState<any>(null);
 
   useEffect(() => {
     const fetchWorkoutData = async () => {
       if (user) {
         const today = getToday();
-        const todayEntry = user.workoutPlanIdList?.find((entry: any) => entry.date === today);
-        setTodayWorkout(todayEntry);
+        const assignedWorkoutData = await fetchAssignedWorkouts(user.id, today);
+        setAssignedWorkout(assignedWorkoutData);
 
-        if (todayEntry?.workoutPlanId) {
-          const details = await fetchWorkoutPanDetails(todayEntry.workoutPlanId);
+        if (assignedWorkoutData?.workoutPlanId) {
+          const details = await fetchWorkoutPanDetails(assignedWorkoutData.workoutPlanId);
           setWorkoutPlanDetails(details);
         }
 
@@ -57,7 +74,7 @@ const WorkoutPlan = ({ navigation }: any) => {
     return <LoaderSpinner />;
   }
 
-  if (!todayWorkout || !workoutPlanDetails) {
+  if (!assignedWorkout || !workoutPlanDetails) {
     return (
       <View className="flex-1 items-center justify-center bg-[#111214]">
         <Text className="text-xl text-white">No workout plan available for today</Text>
@@ -86,7 +103,7 @@ const WorkoutPlan = ({ navigation }: any) => {
       <ScrollView className="sticky">
         <View className="pb-20 pt-96">
           <WorkoutHeader
-            exerciseCount={workoutPlanDetails.excercies?.length || 0}
+            exerciseCount={assignedWorkout.exercises?.length || 0}
             date={formatDate(today)}
           />
           <View className="rounded-t-3xl bg-[#111214] px-4 pt-12">
@@ -100,22 +117,20 @@ const WorkoutPlan = ({ navigation }: any) => {
               sets="3 - 4"
             />
 
-            {workoutPlanDetails.excercies?.map((item: any, index: number) => {
-              const exerciseData = todayWorkout.exercises?.find(
-                (e: any) => e.workoutName === item.workoutName
+            {assignedWorkout.exercises?.map((item: any, index: number) => {
+              const exerciseData = workoutPlanDetails.excercies?.find(
+                (e: any) => e.workoutName === item.exerciseId
               );
               return (
                 <WorkoutExerciseItem
                   key={index}
-                  workoutName={item.workoutName}
-                  sets={exerciseData?.sets || []}
-                  isSelected={selectedWorkout === item.workoutName}
+                  workoutName={item.exerciseId}
+                  sets={formatWorkoutSets(item.sets || [])}
+                  isSelected={selectedWorkout === item.exerciseId}
                   onPress={() =>
-                    setSelectedWorkout(
-                      selectedWorkout === item.workoutName ? null : item.workoutName
-                    )
+                    setSelectedWorkout(selectedWorkout === item.exerciseId ? null : item.exerciseId)
                   }
-                  imageUrl={item.workoutPicture}
+                  imageUrl={exerciseData?.workoutPicture}
                 />
               );
             })}

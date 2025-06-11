@@ -1,6 +1,6 @@
+import axios from 'axios';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
-import axios from 'axios';
 
 interface WorkoutData {
   workoutName: string;
@@ -8,6 +8,8 @@ interface WorkoutData {
   targetMuscles: string[];
   workoutPicture: string; // Local image URI or existing URL
   workoutVideo: string; // Local image URI or existing URL
+  exerciseType: 'reps' | 'repsAndWeight' | 'time'; // New field for exercise type
+  units: string[]; // Array of units based on exercise type
 }
 
 const BACKEND_URL = process.env.BACKEND_URL;
@@ -91,6 +93,5 @@ const handleAddExercise = async (
   }
 };
 
-
-
 export { handleAddExercise };
+

@@ -1,10 +1,22 @@
-import React, { useContext, useState } from 'react';
-import { View, Text, TextInput, Image, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator } from 'react-native';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
-import Colors from '~/constants/colors';
 import * as ImagePicker from 'expo-image-picker';
-import { HandleUpdateExercise } from '~/api/trainer/EditExercise';
+import { useContext, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { handleDeleteExercise } from '~/api/trainer/DeleteExercise';
+import { HandleUpdateExercise } from '~/api/trainer/EditExercise';
+import Colors from '~/constants/colors';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 export default function ExerciseDetails({ route, navigation }: any) {
   const { exerciseData } = route.params;
@@ -53,45 +65,37 @@ export default function ExerciseDetails({ route, navigation }: any) {
 
   // Delete handler
   const handleDelete = async () => {
-    Alert.alert(
-      "Delete Exercise",
-      "Are you sure you want to delete this exercise?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            setSaving(true);
-            try {
-              await handleDeleteExercise(exerciseData.workoutName);
-              await fetchData();
-              Alert.alert('Deleted', 'Exercise deleted!');
-              navigation.goBack();
-            } catch (error: any) {
-              Alert.alert('Error', error.message || 'Failed to delete exercise');
-            } finally {
-              setSaving(false);
-            }
+    Alert.alert('Delete Exercise', 'Are you sure you want to delete this exercise?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          setSaving(true);
+          try {
+            await handleDeleteExercise(exerciseData.workoutName);
+            await fetchData();
+            Alert.alert('Deleted', 'Exercise deleted!');
+            navigation.goBack();
+          } catch (error: any) {
+            Alert.alert('Error', error.message || 'Failed to delete exercise');
+          } finally {
+            setSaving(false);
           }
-        }
-      ]
-    );
+        },
+      },
+    ]);
   };
 
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: Colors.black }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={80}
-    >
+      keyboardVerticalOffset={80}>
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <Text style={styles.label}>Exercise Image</Text>
         <TouchableOpacity onPress={pickImage} disabled={saving}>
-          <Image
-            source={{ uri: workoutPicture }}
-            style={styles.image}
-          />
+          <Image source={{ uri: workoutPicture }} style={styles.image} />
           <Text style={styles.changeImg}>Change Image</Text>
         </TouchableOpacity>
 
@@ -103,6 +107,28 @@ export default function ExerciseDetails({ route, navigation }: any) {
           placeholder="Exercise Name"
           placeholderTextColor={Colors.gray}
         />
+
+        <Text style={styles.label}>Exercise Type</Text>
+        <View style={styles.infoContainer}>
+          <Text style={styles.infoText}>
+            {exerciseData.exerciseType === 'reps'
+              ? 'Reps Only'
+              : exerciseData.exerciseType === 'repsAndWeight'
+                ? 'Reps and Weight'
+                : exerciseData.exerciseType === 'time'
+                  ? 'Time Based'
+                  : 'Not specified'}
+          </Text>
+        </View>
+
+        <Text style={styles.label}>Units</Text>
+        <View style={styles.unitsContainer}>
+          {exerciseData.units?.map((unit: string, index: number) => (
+            <View key={index} style={styles.unitTag}>
+              <Text style={styles.unitText}>{unit}</Text>
+            </View>
+          )) || <Text style={styles.infoText}>No units specified</Text>}
+        </View>
 
         <Text style={styles.label}>Description</Text>
         <TextInput
@@ -126,8 +152,7 @@ export default function ExerciseDetails({ route, navigation }: any) {
         <TouchableOpacity
           style={[styles.saveBtn, saving && { opacity: 0.6 }]}
           onPress={handleSave}
-          disabled={saving}
-        >
+          disabled={saving}>
           {saving ? (
             <ActivityIndicator color="#fff" />
           ) : (
@@ -138,8 +163,7 @@ export default function ExerciseDetails({ route, navigation }: any) {
         <TouchableOpacity
           style={[styles.deleteBtn, saving && { opacity: 0.6 }]}
           onPress={handleDelete}
-          disabled={saving}
-        >
+          disabled={saving}>
           <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Delete Exercise</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -190,5 +214,35 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 16,
+  },
+  infoContainer: {
+    backgroundColor: '#24262BB2',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 4,
+  },
+  infoText: {
+    color: Colors.whiteShade,
+    fontSize: 15,
+  },
+  unitsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    backgroundColor: '#24262BB2',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 4,
+  },
+  unitTag: {
+    backgroundColor: '#3688F7',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  unitText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '500',
   },
 });
