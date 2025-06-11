@@ -16,6 +16,7 @@ import { signInWithEmailAndPassword, signOut, getAuth, updateEmail, updatePasswo
 import { AdminContext } from '~/navigation/admin/AdminStack';
 import { handleFetchClient } from '~/api/admin/fetchClient';
 import { updateClientAuth } from '~/api/admin/updateClientAuth';
+import OtpPhoneUpdateModal from '~/components/common/OtpPhoneUpdateModal';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 
@@ -38,7 +39,7 @@ interface ClientData {
   password?: string;
 }
 
-const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1746973389/11539820_o9fxo4.png';
+const DEFAULT_PROFILE_IMAGE = process.env.PUBLIC_DEFAULT_PROFILE_PIC;
 
 const ClientProfile = ({ navigation, route }: any) => {
   const { clientId, clientData: initialClientData, fetchClients } = route.params;
@@ -61,10 +62,10 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [newPhone, setNewPhone] = useState(clientData?.phone || '');
   const [accountModalVisible, setAccountModalVisible] = useState(false);
   const [phoneModalVisible, setPhoneModalVisible] = useState(false);
+  const [otpModalVisible, setOtpModalVisible] = useState(false);
 
   const { fetchData, setClients } = useContext(AdminContext);
 
-  // Function to refresh client data
   const refreshClientData = async () => {
     try {
       const clientRef = doc(db, 'Clients', clientId);
@@ -98,7 +99,6 @@ const ClientProfile = ({ navigation, route }: any) => {
         feeDetails: newFeeDetails,
       });
 
-      // Refresh both local and parent screen data
       await refreshClientData();
       if (fetchClients) {
         await fetchClients();
@@ -140,7 +140,6 @@ const ClientProfile = ({ navigation, route }: any) => {
                             
               if (result.success) {
                 setDeleteStatus('Updating data...');
-                // Update parent screen if fetchClients exists
                 if (fetchClients) {
                   await fetchClients();
                 }
@@ -163,7 +162,6 @@ const ClientProfile = ({ navigation, route }: any) => {
     );
   };
 
-  // Update only email and password in Firestore and Auth
   const handleUpdateAccountDetails = async () => {
     setUpdating(true);
     try {
@@ -191,7 +189,6 @@ const ClientProfile = ({ navigation, route }: any) => {
     }
   };
 
-  // Update only phone number in Firestore
   const handleUpdatePhone = async () => {
     if (!newPhone || newPhone.length !== 10 || isNaN(Number(newPhone))) {
       Alert.alert('Error', 'Please enter a valid 10-digit phone number.');
@@ -218,19 +215,20 @@ const ClientProfile = ({ navigation, route }: any) => {
   return (
     <View style={tw`flex-1 bg-black`}>
       <ScrollView>
+        {/* Header Section */}
         <LinearGradient
           colors={['rgba(253,85,85,0.4)', 'rgba(17,18,20,0)']}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={tw`px-4 pt-12 pb-4`}>
           <View style={tw`flex-row justify-between items-center`}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Ionicons name="arrow-back" size={24} color={Colors.whiteShade} />
+            <TouchableOpacity onPress={() => navigation.goBack()} className='mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]'>
+              <Ionicons name="chevron-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
             <TouchableOpacity 
               onPress={confirmDeleteClient}
               disabled={isDeleting}
-              style={tw`bg-red-500/20 p-2 rounded-full`}>
+              className='mb-4 h-10 w-10 items-center justify-center rounded-xl bg-red-400/30'>
               <Ionicons 
                 name="trash-outline" 
                 size={20} 
@@ -243,11 +241,11 @@ const ClientProfile = ({ navigation, route }: any) => {
               source={{ 
                 uri: clientData?.profileImage || DEFAULT_PROFILE_IMAGE 
               }} 
-              style={tw`w-40 h-40 rounded-3xl`} 
+              className='w-32 h-32 rounded-2xl'
             />
-            <Text style={textStyle(16, '600', Colors.whiteShade)}>{clientData?.name}</Text>
+            <Text style={textStyle(18, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             {clientData?.trainerName ? (
-              <Text style={textStyle(12, '400', Colors.whiteShade)}>
+              <Text style={textStyle(14, '400', Colors.whiteShade)}>
                 Trainer: {clientData.trainerName}
               </Text>
             ) : null}
@@ -263,15 +261,16 @@ const ClientProfile = ({ navigation, route }: any) => {
                 <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
               </TouchableOpacity>
             </View>
-            <View style={tw`bg-gray-90 rounded-4xl p-4`}>
-              <View style={tw`flex-row justify-between items-center mb-2`}>
-                <Text style={textStyle(14, '500', Colors.whiteShade)}>Plan Type</Text>
+            <View style={tw`bg-[#24262BB2] rounded-2xl p-4`}> {/* Updated background and rounding */}
+              <View style={tw`flex-row justify-between items-center`}>
+                <Text style={textStyle(16, '600', Colors.whiteShade)}>Plan Type</Text>
                 <Text style={textStyle(14, '600', '#22C55E')}>
                   {clientData?.feeDetails?.plan ? formatPlanName(clientData.feeDetails.plan) : 'Not Set'}
                 </Text>
               </View>
+              <View className='w-full h-px bg-gray-700 my-3' />
               <View style={tw`flex-row justify-between items-center`}>
-                <Text style={textStyle(14, '500', Colors.whiteShade)}>Last Payment</Text>
+                <Text style={textStyle(16, '600', Colors.whiteShade)}>Last Payment</Text>
                 <Text style={textStyle(14, '500', Colors.whiteShade)}>
                   {clientData?.feeDetails?.lastFeeDate 
                     ? new Date(clientData.feeDetails.lastFeeDate).toLocaleDateString() 
@@ -288,52 +287,52 @@ const ClientProfile = ({ navigation, route }: any) => {
               <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
-          <View style={tw`bg-gray-90 rounded-4xl p-4 mb-4`}>
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}> {/* Updated background and rounding */}
             <View style={tw`flex-row justify-between mb-1`}>
-              <Text style={tw`text-white`}>Email:</Text>
-              <Text style={tw`text-white`}>{clientData?.email || '-'}</Text>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Email:</Text> {/* Adjusted text style */}
+              <Text style={textStyle(14, '500', Colors.whiteShade)}>{clientData?.email || '-'}</Text>
             </View>
           </View>
 
           {/* Phone Number Section */}
           <View style={tw`flex-row justify-between items-center mb-2`}>
             <Text style={textStyle(16, '600', Colors.whiteShade)}>Phone Number</Text>
-            <TouchableOpacity onPress={() => setPhoneModalVisible(true)}>
+            <TouchableOpacity onPress={() => setOtpModalVisible(true)}>
               <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
-          <View style={tw`bg-gray-90 rounded-4xl p-4 mb-4`}>
-            <Text style={tw`text-white text-lg`}>{clientData?.phone || '-'}</Text>
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}> {/* Updated background and rounding */}
+            <Text style={textStyle(17, '600', Colors.whiteShade)}>{clientData?.phone || '-'}</Text> {/* Adjusted text style */}
           </View>
 
           {/* Personal Metrics Section */}
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View style={tw`bg-gray-90 rounded-4xl p-4 mt-2 gap-2`}>
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mt-2 gap-2`}> {/* Updated background and rounding */}
             {[
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw`mb pb-1 gap-5`}>
+              <View key={index} style={tw`mb-1 pb-1 gap-5`}> {/* Adjusted spacing */}
                 <View style={tw`flex-1 flex-row justify-between`}>
-                  <Text style={textStyle(14, '500', Colors.whiteShade)}>{label}:</Text>
+                  <Text style={textStyle(16, '500', Colors.whiteShade)}>{label}:</Text>
                   <Text style={textStyle(14, '600', Colors.whiteShade)}>{value}</Text>
                 </View>
-                {index < 3 && <View style={tw`w-full h-px bg-gray-800`} />}
+                {index < 2 && <View style={tw`w-full h-px bg-gray-800`} />} {/* Adjusted divider */}
               </View>
             ))}
           </View>
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
-          <View style={tw`bg-neutral-900 rounded-xl p-4 mt-2`}>
-          <WeightLossTracker clientId={clientId} />
+          <View style={tw`bg-transparent rounded-2xl py-4 mt-2`}> {/* Updated background and rounding */}
+            <WeightLossTracker clientId={clientId} />
           </View>
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
-          <View style={tw`bg-transparent rounded-xl mt-2 mb-4`}>
+          <View style={tw`bg-transparent rounded-2xl mt-2 mb-4`}> {/* Updated background and rounding */}
             <AttendanceCalendar clientId={clientId} />
           </View>
-        </View> {/* <-- Add this closing tag! */}
+        </View>
 
       </ScrollView>
 
@@ -344,7 +343,7 @@ const ClientProfile = ({ navigation, route }: any) => {
         animationType="fade"
         onRequestClose={() => {}}>
         <View style={tw`flex-1 bg-black/50 justify-center items-center`}>
-          <View style={tw`bg-[#1D1E24] p-6 rounded-3xl min-w-[200px] items-center`}>
+          <View style={tw`bg-[#1D1E24] p-6 rounded-2xl min-w-[200px] items-center`}>
             <ActivityIndicator size="large" color="#FD5555" />
             <Text style={tw`text-white font-medium mt-4 text-center`}>
               {deleteStatus}
@@ -375,8 +374,8 @@ const ClientProfile = ({ navigation, route }: any) => {
                   key={plan}
                   onPress={() => setSelectedPlan(plan)}
                   style={tw`px-4 py-2 rounded-full ${
-                    selectedPlan === plan ? 'bg-red-500' : 'bg-gray-800'
-                  }`}>
+                    selectedPlan === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
+                  }`}> {/* Updated button color */}
                   <Text
                     style={textStyle(14, '500', selectedPlan === plan ? '#FFFFFF' : Colors.whiteShade)}>
                     {plan.charAt(0).toUpperCase() + plan.slice(1)}
@@ -388,7 +387,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             <Text style={[textStyle(14, '500', Colors.whiteShade), tw`mt-4 mb-2`]}>Last Payment Date</Text>
             <TouchableOpacity
               onPress={() => setShowDatePicker(true)}
-              style={tw`bg-gray-800 p-4 rounded-xl mb-4`}>
+              style={tw`bg-gray-800 p-4 rounded-2xl mb-4`}> {/* Updated rounding */}
               <Text style={textStyle(14, '500', Colors.whiteShade)}>
                 {selectedDate.toLocaleDateString()}
               </Text>
@@ -446,7 +445,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             <TouchableOpacity
               onPress={handleUpdateFeeDetails}
               disabled={updating}
-              style={tw`bg-red-500 p-4 rounded-xl mt-4`}>
+              style={tw`bg-[#FD5555] p-4 rounded-2xl mt-4`}> {/* Updated button color and rounding */}
               <Text style={tw`text-white text-center font-semibold`}>
                 {updating ? 'Updating...' : 'Update Fee Details'}
               </Text>
@@ -469,24 +468,24 @@ const ClientProfile = ({ navigation, route }: any) => {
                 <Ionicons name="close" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
             </View>
-            <Text style={tw`text-white mb-1`}>Email</Text>
+            <Text style={textStyle(14, '500', Colors.whiteShade)}>Email</Text> {/* Adjusted text style */}
             <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
+              style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
               value={editEmail}
               onChangeText={setEditEmail}
               autoCapitalize="none"
               keyboardType="email-address"
             />
-            <Text style={tw`text-white mb-1`}>Password</Text>
+            <Text style={textStyle(14, '500', Colors.whiteShade)}>Password</Text> {/* Adjusted text style */}
             <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
+              style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
               value={editPassword}
               onChangeText={setEditPassword}
               secureTextEntry
               placeholder="Leave blank to keep unchanged"
             />
             <TouchableOpacity
-              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
+              style={tw`bg-[#FD5555] p-3 rounded-2xl mt-2`}
               onPress={async () => {
                 await handleUpdateAccountDetails();
                 setAccountModalVisible(false);
@@ -502,41 +501,18 @@ const ClientProfile = ({ navigation, route }: any) => {
       </Modal>
 
       {/* Phone Edit Modal */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={phoneModalVisible}
-        onRequestClose={() => setPhoneModalVisible(false)}>
-        <View style={tw`flex-1 justify-end`}>
-          <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
-            <View style={tw`flex-row justify-between items-center mb-4`}>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Phone Number</Text>
-              <TouchableOpacity onPress={() => setPhoneModalVisible(false)}>
-                <Ionicons name="close" size={24} color={Colors.whiteShade} />
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={newPhone}
-              onChangeText={setNewPhone}
-              keyboardType="phone-pad"
-              maxLength={10}
-            />
-            <TouchableOpacity
-              style={tw`bg-red-500 p-3 rounded-xl mt-2`}
-              onPress={async () => {
-                await handleUpdatePhone();
-                setPhoneModalVisible(false);
-              }}
-              disabled={updating}
-            >
-              <Text style={tw`text-white text-center font-semibold`}>
-                {updating ? 'Updating...' : 'Save Phone'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <OtpPhoneUpdateModal
+        visible={otpModalVisible}
+        onClose={() => setOtpModalVisible(false)}
+        userId={clientId}
+        initialPhone={clientData?.phone || ''}
+        collection="Clients"
+        userName={clientData?.name || ''}
+        onSuccess={(phone) => {
+          setClientData((prev) => ({ ...prev, phone }));
+          setOtpModalVisible(false);
+        }}
+      />
     </View>
   );
 };

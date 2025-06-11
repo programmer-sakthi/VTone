@@ -282,8 +282,8 @@ const ClientProfile = ({ navigation, route }: any) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate('Workout Plan', {
-                plan: workoutPlan,
-                planType: 'workout',
+                // plan: workoutPlan,
+                // planType: 'workout',
                 clientId,
               })
             }>

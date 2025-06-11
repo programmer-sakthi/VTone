@@ -10,7 +10,7 @@ import BottleProgressBar from './BottleProgressBar';
 
 export default function ClientProgress({ navigation }: any) {
   return (
-    <View className="flex-row justify-between">
+    <View className="flex-row justify-around gap-6">
       <HydrationCard navigation={navigation} />
       <CalorieCard navigation={navigation} />
     </View>
@@ -76,7 +76,7 @@ function HydrationCard({ navigation }: any) {
 
   return (
     <TouchableOpacity
-      className="w-[48%] rounded-3xl bg-[#4A90E2] p-4"
+      className="w-[43%] rounded-3xl bg-[#4A90E2] p-4"
       onPress={() => navigation.navigate('HydrationTracker')}>
       <Text className="mb-2 text-sm font-semibold text-white">Hydration</Text>
 
@@ -177,7 +177,7 @@ function CalorieCard({ navigation }: any) {
 
   if (!hasGoals) {
     return (
-      <View className="w-[50%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+      <View className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4">
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-base font-semibold text-white">Calorie</Text>
           <Flame size={20} color="#fff" />
@@ -205,7 +205,7 @@ function CalorieCard({ navigation }: any) {
   const progressStroke = (progress / 100) * circumference;
 
   return (
-    <View className="w-[50%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+    <View className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4">
       {/* Header */}
       <View className="mb-4 flex-row items-center justify-between">
         <Text className="text-base font-semibold text-white">Calorie</Text>
