@@ -36,6 +36,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
       const entries = await getWorkoutEntries(clientId, workoutName);
       setLoggedSets(entries);
     })();
+    console.log(loggedSets)
   }, [clientId, workoutName]);
 
   return (
