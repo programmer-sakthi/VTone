@@ -8,6 +8,9 @@ import PointsDisplay from '../components/Achievements/PointsDisplay';
 
 import StreakCalendar from '../components/Achievements/StreakCalendar';
 import WeeklyTasks from '../components/Achievements/WeeklyTasks';
+import { useContext, useEffect, useMemo } from 'react';
+import { UserContext } from '~/context/ClientContext';
+import { fetchLeaderboard, Leaderboard } from '~/api/client/pointsService';
 
 const weeklyTasks = [
   {
@@ -30,6 +33,19 @@ type ClientAchievementsProps = {
 };
 
 const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
+  const { user } = useContext(UserContext);
+  const loadLeaderboard = useMemo(() => {
+    return async (): Promise<Leaderboard> => {
+      try {
+        const trainer = user?.trainerRef;
+        return await fetchLeaderboard(trainer);
+      } catch (error) {
+        console.error(error);
+        return { clients: [], trainerName: '' };
+      }
+    };
+  }, [user?.trainerRef]);
+
   return (
     <ScrollView className="flex-1 bg-black">
       <LinearGradient
@@ -37,9 +53,16 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.4 }}
         className="px-4 pb-8 pt-12">
-        <Header onBack={() => navigation.goBack()} />
-        <PointsDisplay />
-        <StreakCalendar />
+        <Header
+          onBack={() => navigation.goBack()}
+          onLeaderboard={async () => {
+            navigation.navigate('ClientLeaderboard', {
+              Leaderboard: await loadLeaderboard(),
+            });
+          }}
+        />
+        <PointsDisplay points={user?.points || 0} />
+        <StreakCalendar clientId={user?.id} />
         <Text className="mt-4 text-lg font-bold text-white">Weekly Tasks</Text>
         <WeeklyTasks tasks={weeklyTasks} />
         <DailyTasks tasks={normalTasks} />

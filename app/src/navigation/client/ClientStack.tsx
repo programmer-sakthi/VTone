@@ -15,7 +15,7 @@ import WorkoutFlow from '~/screens/client/pages/WorkoutFlow';
 import WorkoutPlan from '~/screens/client/pages/WorkoutPlan';
 import AddMealTabNavigation from './AddMealTabNavigation';
 import OnboardingNavigation from './OnboardingNavigation';
-
+import ClientLeaderboard from '~/screens/client/pages/ClientLeaderBoard';
 const Stack = createStackNavigator();
 
 const ClientStack = () => {
@@ -65,6 +65,7 @@ const ClientStack = () => {
       <Stack.Screen name="ClientProfile" component={ClientProfileScreen} />
       <Stack.Screen name="ClientProgress" component={ClientProgress} />
       <Stack.Screen name="ClientAchievements" component={ClientAchievements} />
+      <Stack.Screen name="ClientLeaderboard" component={ClientLeaderboard} />
       <Stack.Screen name="HydrationTracker" component={HydrationTracker} />
       <Stack.Screen name="ClientOnboarding" component={OnboardingNavigation} />
       <Stack.Screen name="RecipeDetails" component={RecipeDetails} />
