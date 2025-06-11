@@ -13,7 +13,7 @@ const SelectInput = ({
 }) => {
 
   return (
-    <View className="w-52 rounded-3xl">
+    <View className="flex-1 rounded-3xl">
       <RNPickerSelect
         onValueChange={(value) => onChange(value)}
         value={selectedValue}

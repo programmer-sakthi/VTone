@@ -19,24 +19,49 @@ const AddExercises = ({ navigation, route }: any) => {
 
   const handleToggleSelect = (selected: boolean, exercise: { workoutName: string }) => {
     if (selected) {
-      setSelectedExercises((prev) => [
-        ...prev,
-        { workoutName: exercise.workoutName }
-      ]);
+      setSelectedExercises((prev) => [...prev, { workoutName: exercise.workoutName }]);
     } else {
-      setSelectedExercises((prev) =>
-        prev.filter((ex) => ex.workoutName !== exercise.workoutName)
-      );
+      setSelectedExercises((prev) => prev.filter((ex) => ex.workoutName !== exercise.workoutName));
     }
   };
 
   useEffect(() => {
-    setSelectedExercises(exercises);
-  }, []);
+    setSelectedExercises(exercises?.map((ex: any) => ({ workoutName: ex.workoutName })) || []);
+  }, [exercises]);
 
   const handleSaveExercises = () => {
     setExercises(selectedExercises);
     navigation.goBack();
+  };
+
+  const ExerciseCard = ({ exercise, isSelected, onToggle }: any) => {
+    const workout = workoutData.find((w) => w.workoutName === exercise.workoutName);
+
+    return (
+      <TouchableOpacity
+        className="mb-4 flex-row items-center justify-between rounded-xl bg-gray-90 p-4"
+        onPress={() => onToggle(!isSelected)}>
+        <View className="flex-1 flex-row items-center">
+          <Image
+            source={{ uri: workout?.workoutPicture }}
+            className="mr-4 h-16 w-16 rounded-lg"
+            resizeMode="cover"
+          />
+          <View className="flex-1">
+            <Text className="text-lg font-semibold text-white">{exercise.workoutName}</Text>
+            {workout?.targetMuscles && (
+              <Text className="text-sm text-gray-400">{workout.targetMuscles.join(', ')}</Text>
+            )}
+          </View>
+        </View>
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-md ${
+            isSelected ? 'bg-red-500' : 'bg-gray-500'
+          }`}>
+          {isSelected && <Ionicons name="checkmark" size={18} color="white" />}
+        </View>
+      </TouchableOpacity>
+    );
   };
 
   return (
@@ -54,86 +79,48 @@ const AddExercises = ({ navigation, route }: any) => {
         </View>
       </View>
 
-      <ScrollView className="space-y-4 px-4">
+      <ScrollView className="space-y-4 px-4"
+        contentContainerStyle={{ paddingBottom: 180 }}
+        showsVerticalScrollIndicator={false}>
         <Text className="text-xl font-semibold text-white">Added Exercises</Text>
         {selectedExercises.length > 0 ? (
-          selectedExercises.map((exercise) => {
-            const workoutDetails = workoutData.find(w => w.workoutName === exercise.workoutName);
-            return (
-              <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-                <View className="flex-row gap-4 items-center">
-                  <Image 
-                    source={{ uri: workoutDetails?.workoutPicture }} 
-                    className="h-20 w-20 rounded-lg"
-                  />
-                  <View className="flex-1">
-                    <View className="flex-row justify-between items-center">
-                      <View className="flex-1">
-                        <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                        {workoutDetails?.targetMuscles && (
-                          <Text className="text-sm text-gray-400">{workoutDetails.targetMuscles.join(', ')}</Text>
-                        )}
-                      </View>
-                      <TouchableOpacity
-                        onPress={() => handleToggleSelect(false, exercise)}
-                        className="bg-red-600 px-4 py-2 rounded-lg"
-                      >
-                        <Text className="text-white font-semibold">Remove</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            );
-          })
+          selectedExercises.map((exercise) => (
+            <ExerciseCard
+              key={exercise.workoutName}
+              exercise={exercise}
+              isSelected={true}
+              onToggle={(selected: boolean) => handleToggleSelect(selected, exercise)}
+            />
+          ))
         ) : (
           <Text className="text-gray-500">No exercises added yet.</Text>
         )}
 
         <Text className="mt-6 text-xl font-semibold text-white">Other Exercises</Text>
         {filteredExercises
-          .filter(
-            (ex) =>
-              !selectedExercises.some(
-                (sel) => sel.workoutName === ex.workoutName
-              )
-          )
+          .filter((ex) => !selectedExercises.some((sel) => sel.workoutName === ex.workoutName))
           .map((exercise) => (
-            <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-              <View className="flex-row gap-4 items-center">
-                <Image 
-                  source={{ uri: exercise.workoutPicture }} 
-                  className="h-20 w-20 rounded-lg"
-                />
-                <View className="flex-1 items-center">
-                  <View className="flex-row justify-between items-center">
-                    <View className="flex-1">
-                      <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                      <Text className="text-sm text-gray-400">{exercise.targetMuscles.join(', ')}</Text>
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => handleToggleSelect(true, exercise)}
-                      className="bg-red-500 px-4 py-2 rounded-lg"
-                    >
-                      <Text className="text-white font-semibold">Add</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </View>
+            <ExerciseCard
+              key={exercise.workoutName}
+              exercise={{ workoutName: exercise.workoutName }}
+              isSelected={false}
+              onToggle={(selected: boolean) => handleToggleSelect(selected, exercise)}
+            />
           ))}
-
+      </ScrollView>
+      <View className="absolute left-0 right-0 bottom-0 bg-transparent p-4">
         <TouchableOpacity
           className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
           onPress={() => navigation.navigate('CreateWorkout')}>
           <Text className="text-xl font-bold text-white">Create new Exercise</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
-          className="mt-4 mb-10 h-14 items-center justify-center rounded-xl bg-red-500"
+          className="mb-10 mt-4 h-14 items-center justify-center rounded-xl bg-red-500"
           onPress={handleSaveExercises}>
           <Text className="text-xl font-bold text-white">Save Exercises</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </View>
     </View>
   );
 };

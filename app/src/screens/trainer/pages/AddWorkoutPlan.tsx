@@ -150,18 +150,18 @@ const AddWorkoutPlan = ({ navigation }: any) => {
             onChangeText={(text) => setWorkoutPlanName(text)}
             className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
-
           <Text className="mb-1 text-xl font-semibold text-white">Enter Date</Text>
-          <DateInput value={selectedDate} onChange={(date: string) => setSelectedDate(date)} /> {/* Pass the date to state */}
+          <DateInput value={selectedDate} onChange={(date: string) => setSelectedDate(date)} />{' '}
+          {/* Pass the date to state */}
           <Text className="mb-1 text-xl font-semibold text-white">Minimum Time to Complete</Text>
-          <View className="mb-6 flex-row items-center flex-1 gap-6 py-3">
+          <View className="mb-6 flex-1 flex-row items-center gap-6 py-3">
             <TextInput
               placeholder="eg: 55"
               value={timeDuration}
               placeholderTextColor="#A1A1AA"
               onChangeText={setTimeDuration}
               keyboardType="numeric"
-              className="h-16 rounded-3xl w-52 bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+              className="h-16 w-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
             />
             <SelectInput
               selectedValue={timeUnit}
@@ -172,19 +172,26 @@ const AddWorkoutPlan = ({ navigation }: any) => {
               ]}
             />
           </View>
-
           <Text className="mb-1 text-xl font-semibold text-white">Add Thumbnail</Text>
           <ImageUploadBox imageUri={selectedImageUri} setImageUri={setSelectedImageUri} />
-          <TouchableOpacity
-            className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
-            onPress={handleAddExercise}>
-            <Text className="text-xl font-bold text-white">{plan ? `Edit Exercises` : `Add Exercise +`} </Text>
-          </TouchableOpacity>
+          <View className="mb-6 rounded-3xl bg-gray-800 p-4">
+            {exercises.map((exercise, index) => (
+              <View key={index} className="mb-2 rounded-xl bg-gray-700 p-4">
+                <Text className="text-white">{exercise.workoutName}</Text>
+              </View>
+            ))}
+            <TouchableOpacity
+              onPress={handleAddExercise}
+              className="mt-2 items-center justify-center rounded-xl bg-gray-700 p-4">
+              <Text className="text-xl font-semibold text-red-500">
+                {exercises.length > 0 ? 'Add More Exercises' : 'Add Exercise +'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"
             onPress={handleSaveWorkoutPlan}
-            disabled={saving}
-          >
+            disabled={saving}>
             <Text className="text-xl font-bold text-white">
               {saving ? 'Saving...' : 'Save Plan'}
             </Text>
