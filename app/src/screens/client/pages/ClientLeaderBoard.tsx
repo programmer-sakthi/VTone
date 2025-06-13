@@ -1,84 +1,223 @@
-import React, { useContext, useMemo } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
-import { RouteProp } from '@react-navigation/native';
+// ClientLeaderboard.tsx
+
+import React, { useContext, useState, useEffect, useMemo } from 'react';
+import { View, Text, Image, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FontAwesome5 } from '@expo/vector-icons';
 
 import { UserContext } from '~/context/ClientContext';
-import { Leaderboard, LeaderboardEntry } from '~/api/client/pointsService';
+import {
+  fetchLeaderboard,
+  LeaderboardEntry,
+  getPublicStatus,
+  setPublicStatus,
+} from '~/api/client/pointsService';
 
 type ClientLeaderboardProps = {
   navigation: StackNavigationProp<any>;
-  route: RouteProp<any>;
 };
 
 const crownConfigs = [
-  { color: '#FFB133' /* gold */ },
-  { color: '#C0C0C0' /* silver */ },
-  { color: '#906323' /* bronze */ },
+  { color: '#FFB133' }, // gold
+  { color: '#C0C0C0' }, // silver
+  { color: '#906323' }, // bronze
 ];
 
-const ClientLeaderboard = ({ navigation, route }: ClientLeaderboardProps) => {
+export default function ClientLeaderboard({ navigation }: ClientLeaderboardProps) {
   const { user } = useContext(UserContext);
-  const { Leaderboard } = route.params;
+  const trainerRef = user?.trainerRef;
+  const clientId = user?.id ?? '';
 
-  // sort descending by points
-  const sortedClients = useMemo(() => {
-    return [...Leaderboard?.clients].sort((a, b) => b.points - a.points);
-  }, [Leaderboard?.clients]);
+  // ① State to hold leaderboard entries
+  const [clients, setClients] = useState<LeaderboardEntry[]>([]);
+
+  // ② State & effect for public flag
+  const [isPublic, setIsPublic] = useState<boolean>(false);
+  useEffect(() => {
+    if (!clientId) return;
+    getPublicStatus(clientId)
+      .then((pub) => setIsPublic(pub))
+      .catch(console.error);
+  }, [clientId]);
+
+  // ③ Fetch leaderboard once when trainerRef is available
+  useEffect(() => {
+    if (!trainerRef) return;
+
+    let cancelled = false;
+    fetchLeaderboard(trainerRef)
+      .then((board) => {
+        if (!cancelled) setClients(board.clients);
+      })
+      .catch(console.error);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [trainerRef]);
+
+  // ④ Sort clients by points desc
+  const sortedClients = useMemo(() => [...clients].sort((a, b) => b.points - a.points), [clients]);
+
+  // ⑤ Handler to flip public status
+  const handleMakePublic = () => {
+    if (!clientId) return;
+    setPublicStatus(clientId, true)
+      .then(() => setIsPublic(true))
+      .catch(console.error);
+  };
 
   return (
-    <ScrollView className="flex-1 " style={{ backgroundColor: '#111214' }}>
-      {/* Header Gradient + Back Button + Title */}
+    <ScrollView style={styles.container}>
+      {/* Header */}
       <LinearGradient
         colors={['#FD555566', '#111214']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.5 }}
-        className="px-4 pb-8 pt-12">
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          className="mb-4 h-8 w-8 items-center justify-center rounded-full bg-white/20">
+        style={styles.headerGradient}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <FontAwesome5 name="chevron-left" size={16} color="white" />
         </TouchableOpacity>
 
-        <Text className="mb-6 text-center text-3xl font-medium text-white">Achievements</Text>
+        <Text style={styles.title}>Achievements</Text>
 
-        {/* Current User Card */}
-        <View className="mb-8 items-center">
-          <Image source={{ uri: user?.profileImage }} className="mb-4 h-48 w-48 rounded-2xl" />
-          <Text className="mb-1 text-3xl font-semibold text-white">{user?.name}</Text>
-          <Text className="text-4xl font-bold text-white">{user?.points ? user?.points : ''}</Text>
+        <View style={styles.userCard}>
+          <Image source={{ uri: user?.profileImage }} style={styles.userImage} />
+          <Text style={styles.userName}>{user?.name}</Text>
+          <Text style={styles.userPoints}>{user?.points ?? ''}</Text>
         </View>
+
+        {/* ⑥ Make Profile Public Button */}
+        {!isPublic && (
+          <TouchableOpacity style={styles.publicButton} onPress={handleMakePublic}>
+            <Text style={styles.publicButtonText}>Make Profile Public</Text>
+          </TouchableOpacity>
+        )}
       </LinearGradient>
 
-      {/* Leaderboard List */}
-      <View className="mt-4 px-4">
-        <Text className="mb-4 text-2xl font-semibold text-white">LeaderBoard</Text>
+      {/* Leaderboard */}
+      <View style={styles.leaderboardContainer}>
+        <Text style={styles.leaderboardTitle}>LeaderBoard</Text>
+        {sortedClients.map((entry, idx) => (
+          <View key={`${entry.name}_${idx}`} style={styles.entryRow}>
+            <Image source={{ uri: entry.profileImage }} style={styles.entryImage} />
 
-        {sortedClients.map((entry: LeaderboardEntry, idx: number) => (
-          <View
-            key={entry.name + idx}
-            className="mb-3 flex-row items-center rounded-xl px-5 py-6"
-            style={{ backgroundColor: '#24262BB2' }}>
-            <Image source={{ uri: entry.profileImage }} className="mr-4 h-12 w-12 rounded-full" />
-
-            <View className="flex-1">
-              <Text className="text-base font-medium text-white">{entry.name}</Text>
-              <Text className="text-sm text-gray-300">{entry.points}</Text>
+            <View style={styles.entryText}>
+              <Text style={styles.entryName}>{entry.name}</Text>
+              <Text style={styles.entryPoints}>{entry.points}</Text>
             </View>
 
-            {/* Crown for top 3, rank number otherwise */}
             {idx < 3 ? (
               <FontAwesome5 name="crown" size={24} color={crownConfigs[idx].color} />
             ) : (
-              <Text className="text-sm text-gray-400">{idx + 1}</Text>
+              <Text style={styles.entryRank}>{idx + 1}</Text>
             )}
           </View>
         ))}
       </View>
     </ScrollView>
   );
-};
+}
 
-export default ClientLeaderboard;
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#111214',
+  },
+  headerGradient: {
+    paddingTop: 48,
+    paddingBottom: 32,
+    paddingHorizontal: 16,
+  },
+  backButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    color: 'white',
+    fontSize: 28,
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  userCard: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  userImage: {
+    width: 160,
+    height: 160,
+    borderRadius: 16,
+    marginBottom: 16,
+  },
+  userName: {
+    color: 'white',
+    fontSize: 24,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  userPoints: {
+    color: 'white',
+    fontSize: 36,
+    fontWeight: '700',
+  },
+  publicButton: {
+    marginTop: 16,
+    alignSelf: 'center',
+    backgroundColor: '#FD5555',
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 20,
+  },
+  publicButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  leaderboardContainer: {
+    marginTop: 16,
+    paddingHorizontal: 16,
+  },
+  leaderboardTitle: {
+    color: 'white',
+    fontSize: 22,
+    fontWeight: '600',
+    marginBottom: 16,
+  },
+  entryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(36,38,43,0.7)',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+  },
+  entryImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    marginRight: 12,
+  },
+  entryText: {
+    flex: 1,
+  },
+  entryName: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  entryPoints: {
+    color: '#CCCCCC',
+    fontSize: 14,
+  },
+  entryRank: {
+    color: '#888888',
+    fontSize: 14,
+  },
+});
