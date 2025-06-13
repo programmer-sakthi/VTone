@@ -62,22 +62,45 @@ const WorkoutPlans = ({ navigation, route }: any) => {
           keyExtractor={(item) => item.format('YYYY-MM-DD')}
           horizontal
           renderItem={({ item }) => (
-            <TouchableOpacity
-              key={item.format('YYYY-MM-DD')}
-              style={tw`mx-1 h-16 w-12 items-center justify-center rounded-xl ${
-                dayjs(item).isSame(selectedDate, 'day')
-                  ? 'bg-blue-400'
-                  : dayjs().isSame(item, 'day')
-                  ? 'border-2 border-white bg-black'
-                  : item.isoWeekday() === 7 ? 'bg-red-500' : 'border border-gray-700 bg-black'
-              }`}
-              onPress={() => setSelectedDate(item)}
-            >
-              <Text className="text-white">{item.format('ddd')}</Text>
-              <Text className="text-white">{item.format('D')}</Text>
-            </TouchableOpacity>
-          )}
-          contentContainerStyle={tw`pb-0 px-4`}
+        <TouchableOpacity
+          key={item.format('YYYY-MM-DD')}
+          style={tw`mx-1 h-14 w-12 items-center justify-center rounded-xl ${
+            dayjs(item).isSame(selectedDate, 'day')
+              ? 'bg-white'
+              : dayjs().isSame(item, 'day')
+              ? 'border-2 border-white bg-black'
+              : item.isoWeekday() === 7 ? 'bg-red-500' : 'border border-gray-700 bg-black'
+          }`}
+          onPress={() => setSelectedDate(item)}
+        >
+          <Text
+            style={tw`${
+              dayjs(item).isSame(selectedDate, 'day')
+                ? 'text-black'
+                : dayjs().isSame(item, 'day')
+                ? 'text-white'
+                : item.isoWeekday() === 7
+                ? 'text-red-400'
+                : 'text-gray-400'
+            }`}
+          >
+            {item.format('ddd')}
+          </Text>
+          <Text
+            style={tw`${
+              dayjs(item).isSame(selectedDate, 'day')
+                ? 'text-black'
+                : dayjs().isSame(item, 'day')
+                ? 'text-white'
+                : item.isoWeekday() === 7
+                ? 'text-red-400'
+                : 'text-gray-400'
+            } font-bold`}
+          >
+            {item.format('D')}
+          </Text>
+        </TouchableOpacity>
+      )}
         />
       </View>
 
