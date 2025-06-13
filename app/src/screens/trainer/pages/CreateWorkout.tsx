@@ -1,6 +1,5 @@
 import { Picker } from '@react-native-picker/picker';
 import { useRoute } from '@react-navigation/native';
-import { ResizeMode, Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
 import { useContext, useEffect, useState } from 'react';
 import {
@@ -16,34 +15,10 @@ import {
   View,
 } from 'react-native';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
+import VideoPreviewer from '~/components/VideoPreviewer';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import ImageUploadBox from '../components/ImageUploadBox';
-
-const MUSCLE_OPTIONS = [
-  'trapezius',
-  'triceps',
-  'forearm',
-  'adductors',
-  'calves',
-  'hair',
-  'neck',
-  'deltoids',
-  'hands',
-  'feet',
-  'head',
-  'ankles',
-  'tibialis',
-  'obliques',
-  'chest',
-  'biceps',
-  'abs',
-  'quadriceps',
-  'knees',
-  'upper-back',
-  'lower-back',
-  'hamstring',
-  'gluteal',
-];
+import { MUSCLE_OPTIONS } from '../utils/muscles';
 
 const CreateWorkout = ({ navigation }: any) => {
   const route = useRoute();
@@ -142,10 +117,6 @@ const CreateWorkout = ({ navigation }: any) => {
     }
   };
 
-  useEffect(() => {
-    console.log(route.name);
-  }, []);
-
   const pickVideo = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Videos,
@@ -234,16 +205,8 @@ const CreateWorkout = ({ navigation }: any) => {
             </Text>
           </TouchableOpacity>
           {workoutVideoUri && (
-            <View className="mb-6 overflow-hidden rounded-xl bg-gray-900 p-4">
-              <Video
-                source={{ uri: workoutVideoUri }}
-                style={{ width: '100%', height: 400 }}
-                className="rounded-2xl"
-                useNativeControls
-                resizeMode={ResizeMode.CONTAIN}
-                shouldPlay={true}
-                isLooping={true}
-              />
+            <View className="mb-6 h-[400px] overflow-hidden rounded-xl bg-gray-900">
+              <VideoPreviewer videoUrl={workoutVideoUri} />
             </View>
           )}
 
@@ -270,27 +233,10 @@ const CreateWorkout = ({ navigation }: any) => {
                   key={idx}
                   className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
                   <Text className="text-lg font-semibold text-white">{unit}</Text>
-                  {/* <TouchableOpacity onPress={() => setUnits((u) => u.filter((_, i) => i !== idx))}>
-                    <Text className="text-lg font-semibold text-red-600">X</Text>
-                  </TouchableOpacity> */}
                 </View>
               ))}
             </View>
           )}
-          {/* <View className="mb-6 flex-row items-center gap-4 py-3">
-            <TextInput
-              placeholder="eg: Weight"
-              placeholderTextColor="#A1A1AA"
-              value={muscleName}
-              onChangeText={setMuscleName}
-              className="h-16 flex-1 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
-            />
-            <TouchableOpacity
-              className="h-16 items-center justify-center rounded-xl bg-red-600 px-10"
-              onPress={() => setUnits((u) => [...u, muscleName.trim()])}>
-              <Text className="text-lg font-semibold text-white">Add</Text>
-            </TouchableOpacity>
-          </View> */}
 
           {/* Save Button */}
           <TouchableOpacity
