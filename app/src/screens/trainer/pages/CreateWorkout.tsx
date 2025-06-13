@@ -237,7 +237,8 @@ const CreateWorkout = ({ navigation }: any) => {
             <Picker
               selectedValue={exerciseType}
               onValueChange={(value) => handleExerciseTypeChange(value)}
-              style={{ flex: 1 }}>
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
               <Picker.Item label="Reps Only" value="reps" />
               <Picker.Item label="Reps and Weight" value="repsAndWeight" />
               <Picker.Item label="Time Based" value="time" />
@@ -253,14 +254,14 @@ const CreateWorkout = ({ navigation }: any) => {
                   key={idx}
                   className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
                   <Text className="text-lg font-semibold text-white">{unit}</Text>
-                  <TouchableOpacity onPress={() => setUnits((u) => u.filter((_, i) => i !== idx))}>
+                  {/* <TouchableOpacity onPress={() => setUnits((u) => u.filter((_, i) => i !== idx))}>
                     <Text className="text-lg font-semibold text-red-600">X</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                 </View>
               ))}
             </View>
           )}
-          <View className="mb-6 flex-row items-center gap-4 py-3">
+          {/* <View className="mb-6 flex-row items-center gap-4 py-3">
             <TextInput
               placeholder="eg: Weight"
               placeholderTextColor="#A1A1AA"
@@ -273,7 +274,7 @@ const CreateWorkout = ({ navigation }: any) => {
               onPress={() => setUnits((u) => [...u, muscleName.trim()])}>
               <Text className="text-lg font-semibold text-white">Add</Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
 
           {/* Save Button */}
           <TouchableOpacity
