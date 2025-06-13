@@ -33,6 +33,7 @@ export interface ClientDetails {
     }>;
   }>;
   trainerRef: any;
+  isPublic: boolean;
 }
 
 interface WorkoutPlan {

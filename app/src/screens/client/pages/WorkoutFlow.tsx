@@ -16,6 +16,7 @@ import WorkoutImage from '../components/Workouts/WorkoutImage';
 import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
 import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
 import { addPoints } from '~/api/client/pointsService';
+import { addAttendance } from '~/api/client/attendence';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
@@ -585,6 +586,7 @@ const WorkoutFlow = ({ navigation }: any) => {
       {isCompleted && (
         <WorkoutCompletionOverlay
           onContinue={async () => {
+            await addAttendance();
             await addPoints(user?.id, 10);
             navigation.navigate('ClientHome');
           }}

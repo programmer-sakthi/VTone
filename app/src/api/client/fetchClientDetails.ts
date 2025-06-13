@@ -1,33 +1,6 @@
 import { doc, getDoc } from 'firebase/firestore';
+import { ClientDetails } from '~/context/ClientContext';
 import { db } from '~/firebase/firebaseConfig';
-
-interface ClientDetails {
-  id: string;
-  name: string;
-  phone: string;
-  gender: string;
-  weight: number;
-  height: number;
-  profileImage?: string;
-  goals: {
-    targetWeight: number;
-    dailyCalories: number;
-    timeframe: {
-      weeks: number;
-    };
-    macros: {
-      carbs: number;
-      fat: number;
-      protein: number;
-    };
-  };
-  accessories: string[];
-  workoutPlanId: string;
-  workoutPlanIdList: any[];
-  attendance: any[];
-  points: number;
-  trainerRef: any;
-}
 
 export const fetchClientDetails = async (clientId: string): Promise<ClientDetails | null> => {
   try {
@@ -65,6 +38,7 @@ export const fetchClientDetails = async (clientId: string): Promise<ClientDetail
       points: data.points || 0,
       attendance: data.attendance || [],
       trainerRef: data.trainer || '',
+      isPublic: data.isPublic ? data.isPublic : false,
     };
 
     return clientData;
