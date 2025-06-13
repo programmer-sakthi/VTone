@@ -576,6 +576,8 @@ const WorkoutFlow = ({ navigation }: any) => {
               workoutName: workout.workoutName || workoutDetails?.workoutName || 'Unknown Workout',
               workoutPicture: workoutImage,
               workoutVideo: workoutVideo,
+              primaryMuscle: workoutDetails?.primaryMuscle,
+              secondaryMuscle: workoutDetails?.secondaryMuscle,
             }}
           />
         </Animated.View>

@@ -1,6 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useContext, useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 interface Exercise {
@@ -21,9 +21,7 @@ const AddNewExercises = ({ navigation, route }: any) => {
     if (selected) {
       setSelectedExercises((prev) => [...prev, { workoutName: exercise.workoutName }]);
     } else {
-      setSelectedExercises((prev) =>
-        prev.filter((ex) => ex.workoutName !== exercise.workoutName)
-      );
+      setSelectedExercises((prev) => prev.filter((ex) => ex.workoutName !== exercise.workoutName));
     }
   };
 
@@ -40,22 +38,27 @@ const AddNewExercises = ({ navigation, route }: any) => {
   const ExerciseCard = ({ exercise, isSelected, onToggle }: any) => (
     <TouchableOpacity
       className="mb-4 flex-row items-center justify-between rounded-xl bg-gray-90 p-4"
-      onPress={() => onToggle(!isSelected)}
-    >
-      <View className="flex-row items-center flex-1">
+      onPress={() => onToggle(!isSelected)}>
+      <View className="flex-1 flex-row items-center">
         <Image
-          source={{ uri: workoutData.find(w => w.workoutName === exercise.workoutName)?.workoutPicture }}
-          className="h-16 w-16 rounded-lg mr-4"
+          source={{
+            uri: workoutData.find((w) => w.workoutName === exercise.workoutName)?.workoutPicture,
+          }}
+          className="mr-4 h-16 w-16 rounded-lg"
           resizeMode="cover"
         />
         <View className="flex-1">
           <Text className="text-lg font-semibold text-white">{exercise.workoutName}</Text>
           <Text className="text-sm text-gray-400">
-            {workoutData.find(w => w.workoutName === exercise.workoutName)?.targetMuscles.join(', ')}
+            {workoutData.find((w) => w.workoutName === exercise.workoutName)?.primaryMuscle}
+            {workoutData.find((w) => w.workoutName === exercise.workoutName)?.secondaryMuscle
+              ? `, ${workoutData.find((w) => w.workoutName === exercise.workoutName)?.secondaryMuscle}`
+              : ''}
           </Text>
         </View>
       </View>
-      <View className={`h-6 w-6 items-center justify-center rounded-md ${isSelected ? 'bg-red-500' : 'bg-gray-500'}`}>
+      <View
+        className={`h-6 w-6 items-center justify-center rounded-md ${isSelected ? 'bg-red-500' : 'bg-gray-500'}`}>
         {isSelected && <Ionicons name="checkmark" size={18} color="white" />}
       </View>
     </TouchableOpacity>
@@ -109,7 +112,7 @@ const AddNewExercises = ({ navigation, route }: any) => {
           <Text className="text-xl font-bold text-white">Create new Exercise</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="mt-4 mb-10 h-14 items-center justify-center rounded-xl bg-red-500"
+          className="mb-10 mt-4 h-14 items-center justify-center rounded-xl bg-red-500"
           onPress={handleSaveExercises}>
           <Text className="text-xl font-bold text-white">Save Exercises</Text>
         </TouchableOpacity>

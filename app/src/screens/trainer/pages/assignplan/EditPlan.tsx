@@ -29,11 +29,13 @@ interface ExerciseWithSets {
   exerciseType: 'reps' | 'repsAndWeight' | 'time';
 }
 
-interface WorkoutData {
+interface Workout {
   workoutName: string;
   workoutPicture: string;
-  targetMuscles: string[];
+  primaryMuscle: string;
+  secondaryMuscle: string;
   exerciseType: 'reps' | 'repsAndWeight' | 'time';
+  units: string[];
 }
 
 interface RouteParams {
@@ -76,9 +78,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   ]);
   const [workoutDetails, setWorkoutDetails] = useState<{
     workoutPicture: string;
-    targetMuscles: string[];
+    primaryMuscle: string;
+    secondaryMuscle: string;
     exerciseType: 'reps' | 'repsAndWeight' | 'time';
-  }>({ workoutPicture: '', targetMuscles: [], exerciseType: 'reps' });
+  }>({ workoutPicture: '', primaryMuscle: '', secondaryMuscle: '', exerciseType: 'reps' });
   const [searchQuery, setSearchQuery] = useState('');
   const [emergencyExercises, setEmergencyExercises] = useState<string[]>(() => {
     // Initialize emergency exercises only if this is the currently assigned plan
@@ -185,8 +188,9 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
     if (workout) {
       setWorkoutDetails({
         workoutPicture: workout.workoutPicture,
-        targetMuscles: workout.targetMuscles,
-        exerciseType: workout.exerciseType || 'reps',
+        primaryMuscle: workout.primaryMuscle,
+        secondaryMuscle: workout.secondaryMuscle,
+        exerciseType: workout.exerciseType,
       });
     }
     setModalVisible(true);
@@ -429,9 +433,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                       <View className="flex-1">
                         <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
                         <Text className="text-sm text-gray-400">Type: {exerciseType}</Text>
-                        {workout?.targetMuscles && (
+                        {workout?.primaryMuscle && (
                           <Text className="text-sm text-gray-400">
-                            {workout.targetMuscles.join(', ')}
+                            {workout.primaryMuscle}
+                            {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                           </Text>
                         )}
                       </View>
@@ -502,9 +507,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                           <View className="flex-row items-center justify-between">
                             <View className="flex-1">
                               <Text className="text-lg font-bold text-white">{workoutName}</Text>
-                              {workout?.targetMuscles && (
+                              {workout?.primaryMuscle && (
                                 <Text className="text-sm text-gray-400">
-                                  {workout.targetMuscles.join(', ')}
+                                  {workout.primaryMuscle}
+                                  {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                                 </Text>
                               )}
                             </View>
@@ -584,7 +590,8 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                               {workout.workoutName}
                             </Text>
                             <Text className="text-sm text-gray-400">
-                              {workout.targetMuscles.join(', ')}
+                              {workout.primaryMuscle}
+                              {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                             </Text>
                           </View>
                           <TouchableOpacity

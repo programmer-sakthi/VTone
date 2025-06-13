@@ -5,8 +5,12 @@ interface WorkoutData {
   workoutId: string;
   workoutName: string;
   description: string;
-  targetMuscles: string[];
+  primaryMuscle: string;
+  secondaryMuscle: string;
   workoutPicture: string;
+  workoutVideo: string;
+  exerciseType: 'reps' | 'repsAndWeight' | 'time';
+  units: string[];
 }
 
 /**

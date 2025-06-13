@@ -1,6 +1,6 @@
-import { useState, useContext, useEffect } from 'react';
-import { Image, Text, TextInput, TouchableOpacity, View, Modal } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useContext, useEffect, useState } from 'react';
+import { Image, Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack'; // Import TrainerContext
 
 // Define the Exercise and Set interfaces
@@ -32,16 +32,20 @@ export default function ExerciseCard({
   const [sets, setSets] = useState<Set[]>(exercise.sets || [{ weight: '', reps: '' }]);
   const [workoutDetails, setWorkoutDetails] = useState<{
     workoutPicture: string;
-    targetMuscles: string[];
-  }>({ workoutPicture: '', targetMuscles: [] });
+    primaryMuscle: string;
+    secondaryMuscle: string;
+  }>({ workoutPicture: '', primaryMuscle: '', secondaryMuscle: '' });
 
   useEffect(() => {
     // Fetch workout details from TrainerContext based on workoutName
-    const workout = workoutData.find((w: { workoutName: string }) => w.workoutName === exercise.workoutName);
+    const workout = workoutData.find(
+      (w: { workoutName: string }) => w.workoutName === exercise.workoutName
+    );
     if (workout) {
       setWorkoutDetails({
         workoutPicture: workout.workoutPicture,
-        targetMuscles: workout.targetMuscles,
+        primaryMuscle: workout.primaryMuscle,
+        secondaryMuscle: workout.secondaryMuscle,
       });
     }
   }, [exercise.workoutName, workoutData]);
@@ -90,9 +94,10 @@ export default function ExerciseCard({
 
         <View className="flex-1">
           <Text className="text-xl font-bold text-white">{exercise.workoutName}</Text>
-          {workoutDetails.targetMuscles.length > 0 && (
-            <Text className="text-sm text-gray-400">{workoutDetails.targetMuscles.join(', ')}</Text>
-          )}
+          <Text className="text-sm text-gray-400">
+            {workoutDetails.primaryMuscle}
+            {workoutDetails.secondaryMuscle ? `, ${workoutDetails.secondaryMuscle}` : ''}
+          </Text>
         </View>
       </TouchableOpacity>
 
@@ -101,9 +106,14 @@ export default function ExerciseCard({
           <View className="flex-1 justify-center rounded-3xl bg-black/90 p-4">
             <View className="rounded-3xl bg-gray-90 p-4">
               <View className="mb-4 flex-row items-center gap-4 space-x-4">
-                <Image source={{ uri: workoutDetails.workoutPicture }} className="h-36 w-36 rounded-xl" />
+                <Image
+                  source={{ uri: workoutDetails.workoutPicture }}
+                  className="h-36 w-36 rounded-xl"
+                />
                 <View className="flex-1">
-                  <Text className="mb-2 text-xl font-semibold text-white">{exercise.workoutName}</Text>
+                  <Text className="mb-2 text-xl font-semibold text-white">
+                    {exercise.workoutName}
+                  </Text>
 
                   {sets.map((set, index) => (
                     <View key={index} className="mb-2 flex-row gap-2">

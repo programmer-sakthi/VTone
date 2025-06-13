@@ -1,6 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useContext, useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 type Exercise = {
@@ -19,14 +19,9 @@ const AddExercises = ({ navigation, route }: any) => {
 
   const handleToggleSelect = (selected: boolean, exercise: { workoutName: string }) => {
     if (selected) {
-      setSelectedExercises((prev) => [
-        ...prev,
-        { workoutName: exercise.workoutName }
-      ]);
+      setSelectedExercises((prev) => [...prev, { workoutName: exercise.workoutName }]);
     } else {
-      setSelectedExercises((prev) =>
-        prev.filter((ex) => ex.workoutName !== exercise.workoutName)
-      );
+      setSelectedExercises((prev) => prev.filter((ex) => ex.workoutName !== exercise.workoutName));
     }
   };
 
@@ -58,27 +53,29 @@ const AddExercises = ({ navigation, route }: any) => {
         <Text className="text-xl font-semibold text-white">Added Exercises</Text>
         {selectedExercises.length > 0 ? (
           selectedExercises.map((exercise) => {
-            const workoutDetails = workoutData.find(w => w.workoutName === exercise.workoutName);
+            const workoutDetails = workoutData.find((w) => w.workoutName === exercise.workoutName);
             return (
               <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-                <View className="flex-row gap-4 items-center">
-                  <Image 
-                    source={{ uri: workoutDetails?.workoutPicture }} 
+                <View className="flex-row items-center gap-4">
+                  <Image
+                    source={{ uri: workoutDetails?.workoutPicture }}
                     className="h-20 w-20 rounded-lg"
                   />
                   <View className="flex-1">
-                    <View className="flex-row justify-between items-center">
+                    <View className="flex-row items-center justify-between">
                       <View className="flex-1">
                         <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                        {workoutDetails?.targetMuscles && (
-                          <Text className="text-sm text-gray-400">{workoutDetails.targetMuscles.join(', ')}</Text>
-                        )}
+                        <Text className="text-sm text-gray-400">
+                          {workoutDetails?.primaryMuscle}
+                          {workoutDetails?.secondaryMuscle
+                            ? `, ${workoutDetails.secondaryMuscle}`
+                            : ''}
+                        </Text>
                       </View>
                       <TouchableOpacity
                         onPress={() => handleToggleSelect(false, exercise)}
-                        className="bg-red-600 px-4 py-2 rounded-lg"
-                      >
-                        <Text className="text-white font-semibold">Remove</Text>
+                        className="rounded-lg bg-red-600 px-4 py-2">
+                        <Text className="font-semibold text-white">Remove</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -92,30 +89,24 @@ const AddExercises = ({ navigation, route }: any) => {
 
         <Text className="mt-6 text-xl font-semibold text-white">Other Exercises</Text>
         {filteredExercises
-          .filter(
-            (ex) =>
-              !selectedExercises.some(
-                (sel) => sel.workoutName === ex.workoutName
-              )
-          )
+          .filter((ex) => !selectedExercises.some((sel) => sel.workoutName === ex.workoutName))
           .map((exercise) => (
             <View key={exercise.workoutName} className="mb-6 rounded-2xl bg-gray-90 p-4">
-              <View className="flex-row gap-4 items-center">
-                <Image 
-                  source={{ uri: exercise.workoutPicture }} 
-                  className="h-20 w-20 rounded-lg"
-                />
-                <View className="flex-1 items-center">
-                  <View className="flex-row justify-between items-center">
+              <View className="flex-row items-center gap-4">
+                <Image source={{ uri: exercise.workoutPicture }} className="h-20 w-20 rounded-lg" />
+                <View className="flex-1">
+                  <View className="flex-row items-center justify-between">
                     <View className="flex-1">
                       <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                      <Text className="text-sm text-gray-400">{exercise.targetMuscles.join(', ')}</Text>
+                      <Text className="text-sm text-gray-400">
+                        {exercise.primaryMuscle}
+                        {exercise.secondaryMuscle ? `, ${exercise.secondaryMuscle}` : ''}
+                      </Text>
                     </View>
                     <TouchableOpacity
                       onPress={() => handleToggleSelect(true, exercise)}
-                      className="bg-red-500 px-4 py-2 rounded-lg"
-                    >
-                      <Text className="text-white font-semibold">Add</Text>
+                      className="rounded-lg bg-red-500 px-4 py-2">
+                      <Text className="font-semibold text-white">Add</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -129,7 +120,7 @@ const AddExercises = ({ navigation, route }: any) => {
           <Text className="text-xl font-bold text-white">Create new Exercise</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="mt-4 mb-10 h-14 items-center justify-center rounded-xl bg-red-500"
+          className="mb-10 mt-4 h-14 items-center justify-center rounded-xl bg-red-500"
           onPress={handleSaveExercises}>
           <Text className="text-xl font-bold text-white">Save Exercises</Text>
         </TouchableOpacity>

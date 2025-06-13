@@ -1,7 +1,31 @@
 import { StyleSheet, View } from 'react-native';
-import Body from 'react-native-body-highlighter';
+import Body, { Slug } from 'react-native-body-highlighter';
 
-const BodyHighlighter = ({ scale = 1, border = '#dfdfdf' }) => {
+interface BodyHighlighterProps {
+  scale?: number;
+  border?: string;
+  primaryMuscle?: string;
+  secondaryMuscle?: string;
+}
+
+const BodyHighlighter = ({
+  scale = 1,
+  border = '#dfdfdf',
+  primaryMuscle,
+  secondaryMuscle,
+}: BodyHighlighterProps) => {
+  if (!primaryMuscle && !secondaryMuscle) {
+    return null;
+  }
+
+  const data = [];
+  if (primaryMuscle) {
+    data.push({ slug: primaryMuscle.toLowerCase() as Slug, intensity: 1 });
+  }
+  if (secondaryMuscle) {
+    data.push({ slug: secondaryMuscle.toLowerCase() as Slug, intensity: 2 });
+  }
+
   return (
     <View
       className="flex-row items-center justify-center p-4"
@@ -9,13 +33,10 @@ const BodyHighlighter = ({ scale = 1, border = '#dfdfdf' }) => {
       {/* front body */}
       <View style={styles.container}>
         <Body
-          data={[
-            { slug: 'chest', intensity: 1 },
-            { slug: 'biceps', intensity: 2 },
-          ]}
+          data={data}
           gender="male"
           side="front"
-          colors={['#ff5757', '#ffadad']} // chest: red, biceps: light red
+          colors={['#ff5757', '#ffadad']} // primary: red, secondary: light red
           scale={scale}
           border={border}
         />
@@ -24,10 +45,7 @@ const BodyHighlighter = ({ scale = 1, border = '#dfdfdf' }) => {
       {/* back body */}
       <View style={styles.container}>
         <Body
-          data={[
-            { slug: 'chest', intensity: 1 },
-            { slug: 'biceps', intensity: 0.5 },
-          ]}
+          data={data}
           gender="male"
           side="back"
           colors={['#ff5757', '#24262B']}

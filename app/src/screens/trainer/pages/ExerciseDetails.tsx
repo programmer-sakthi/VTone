@@ -1,3 +1,4 @@
+import { Picker } from '@react-native-picker/picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useContext, useState } from 'react';
 import {
@@ -18,13 +19,44 @@ import { HandleUpdateExercise } from '~/api/trainer/EditExercise';
 import Colors from '~/constants/colors';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
+const MUSCLE_OPTIONS = [
+  'trapezius',
+  'triceps',
+  'forearm',
+  'adductors',
+  'calves',
+  'hair',
+  'neck',
+  'deltoids',
+  'hands',
+  'feet',
+  'head',
+  'ankles',
+  'tibialis',
+  'obliques',
+  'chest',
+  'biceps',
+  'abs',
+  'quadriceps',
+  'knees',
+  'upper-back',
+  'lower-back',
+  'hamstring',
+  'gluteal',
+];
+
 export default function ExerciseDetails({ route, navigation }: any) {
   const { exerciseData } = route.params;
   const { fetchData } = useContext(TrainerContext);
 
+  const [exerciseName, setExerciseName] = useState(exerciseData.workoutName);
   const [description, setDescription] = useState(exerciseData.description);
-  const [targetMuscles, setTargetMuscles] = useState(exerciseData.targetMuscles.join(', '));
-  const [workoutPicture, setWorkoutPicture] = useState(exerciseData.workoutPicture);
+  const [primaryMuscle, setPrimaryMuscle] = useState(exerciseData.primaryMuscle);
+  const [secondaryMuscle, setSecondaryMuscle] = useState(exerciseData.secondaryMuscle || '');
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(
+    exerciseData.workoutPicture
+  );
+  const [workoutVideoUri, setWorkoutVideoUri] = useState<string | null>(exerciseData.workoutVideo);
   const [saving, setSaving] = useState(false);
 
   // Pick image from gallery
@@ -37,27 +69,57 @@ export default function ExerciseDetails({ route, navigation }: any) {
     });
 
     if (!result.canceled && result.assets && result.assets.length > 0) {
-      setWorkoutPicture(result.assets[0].uri);
+      setSelectedImageUri(result.assets[0].uri);
     }
   };
 
   // Save changes handler
   const handleSave = async () => {
-    setSaving(true);
-    const updatedExercise = {
-      ...exerciseData,
-      description,
-      targetMuscles: targetMuscles.split(',').map((m: string) => m.trim()),
-      workoutPicture,
-    };
+    if (!exerciseName.trim()) {
+      Alert.alert('Error', 'Workout name is required.');
+      return;
+    }
+    if (!description.trim()) {
+      Alert.alert('Error', 'Description is required.');
+      return;
+    }
+    if (!primaryMuscle) {
+      Alert.alert('Error', 'Please select a primary muscle.');
+      return;
+    }
+    if (!selectedImageUri) {
+      Alert.alert('Error', 'Please upload a workout thumbnail.');
+      return;
+    }
+    if (!workoutVideoUri) {
+      Alert.alert('Error', 'Please add a workout video or URL.');
+      return;
+    }
 
+    setSaving(true);
     try {
-      await HandleUpdateExercise(updatedExercise);
-      await fetchData();
-      Alert.alert('Success', 'Exercise updated!');
-      navigation.goBack();
-    } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to update exercise');
+      const workoutData = {
+        workoutName: exerciseName.trim(),
+        description: description.trim(),
+        primaryMuscle,
+        secondaryMuscle,
+        workoutPicture: selectedImageUri,
+        workoutVideo: workoutVideoUri,
+        exerciseType: exerciseData.exerciseType,
+        units: exerciseData.units,
+      };
+      const result = await HandleUpdateExercise(workoutData);
+      if (result.success) {
+        Alert.alert('Success', result.message, [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]);
+        fetchData();
+      } else {
+        Alert.alert('Error', result.message);
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -95,15 +157,15 @@ export default function ExerciseDetails({ route, navigation }: any) {
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <Text style={styles.label}>Exercise Image</Text>
         <TouchableOpacity onPress={pickImage} disabled={saving}>
-          <Image source={{ uri: workoutPicture }} style={styles.image} />
+          <Image source={{ uri: selectedImageUri }} style={styles.image} />
           <Text style={styles.changeImg}>Change Image</Text>
         </TouchableOpacity>
 
         <Text style={styles.label}>Exercise Name (Cannot be Edited)</Text>
         <TextInput
           style={styles.input}
-          value={exerciseData.workoutName}
-          editable={false}
+          value={exerciseName}
+          onChangeText={setExerciseName}
           placeholder="Exercise Name"
           placeholderTextColor={Colors.gray}
         />
@@ -140,14 +202,33 @@ export default function ExerciseDetails({ route, navigation }: any) {
           multiline
         />
 
-        <Text style={styles.label}>Target Muscles (comma separated)</Text>
-        <TextInput
-          style={styles.input}
-          value={targetMuscles}
-          onChangeText={setTargetMuscles}
-          placeholder="e.g. Chest, Triceps"
-          placeholderTextColor={Colors.gray}
-        />
+        <Text style={styles.label}>Primary Muscle</Text>
+        <View className="mb-6 flex-row items-center gap-4 py-3">
+          <Picker
+            selectedValue={primaryMuscle}
+            onValueChange={(value) => setPrimaryMuscle(value)}
+            style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+            className="rounded-xl bg-gray-900">
+            <Picker.Item label="Select Primary Muscle" value="" />
+            {MUSCLE_OPTIONS.map((muscle) => (
+              <Picker.Item key={muscle} label={muscle} value={muscle} />
+            ))}
+          </Picker>
+        </View>
+
+        <Text style={styles.label}>Secondary Muscle</Text>
+        <View className="mb-6 flex-row items-center gap-4 py-3">
+          <Picker
+            selectedValue={secondaryMuscle}
+            onValueChange={(value) => setSecondaryMuscle(value)}
+            style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+            className="rounded-xl bg-gray-900">
+            <Picker.Item label="Select Secondary Muscle" value="" />
+            {MUSCLE_OPTIONS.map((muscle) => (
+              <Picker.Item key={muscle} label={muscle} value={muscle} />
+            ))}
+          </Picker>
+        </View>
 
         <TouchableOpacity
           style={[styles.saveBtn, saving && { opacity: 0.6 }]}

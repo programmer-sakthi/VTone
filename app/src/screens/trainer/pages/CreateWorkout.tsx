@@ -19,12 +19,38 @@ import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import ImageUploadBox from '../components/ImageUploadBox';
 
+const MUSCLE_OPTIONS = [
+  'trapezius',
+  'triceps',
+  'forearm',
+  'adductors',
+  'calves',
+  'hair',
+  'neck',
+  'deltoids',
+  'hands',
+  'feet',
+  'head',
+  'ankles',
+  'tibialis',
+  'obliques',
+  'chest',
+  'biceps',
+  'abs',
+  'quadriceps',
+  'knees',
+  'upper-back',
+  'lower-back',
+  'hamstring',
+  'gluteal',
+];
+
 const CreateWorkout = ({ navigation }: any) => {
   const route = useRoute();
   const [exerciseName, setExerciseName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [targetMuscles, setTargetMuscles] = useState<string[]>([]);
-  const [muscleName, setMuscleName] = useState<string>('');
+  const [primaryMuscle, setPrimaryMuscle] = useState<string>('');
+  const [secondaryMuscle, setSecondaryMuscle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -50,15 +76,6 @@ const CreateWorkout = ({ navigation }: any) => {
     })();
   }, []);
 
-  const handleAddMuscle = () => {
-    if (muscleName.trim()) {
-      setTargetMuscles([...targetMuscles, muscleName.trim()]);
-      setMuscleName('');
-    } else {
-      Alert.alert('Error', 'Muscle name cannot be empty.');
-    }
-  };
-
   const handleExerciseTypeChange = (type: 'reps' | 'repsAndWeight' | 'time') => {
     setExerciseType(type);
     switch (type) {
@@ -83,8 +100,8 @@ const CreateWorkout = ({ navigation }: any) => {
       Alert.alert('Error', 'Description is required.');
       return;
     }
-    if (!targetMuscles.length) {
-      Alert.alert('Error', 'Add at least one target muscle.');
+    if (!primaryMuscle) {
+      Alert.alert('Error', 'Please select a primary muscle.');
       return;
     }
     if (!selectedImageUri) {
@@ -101,7 +118,8 @@ const CreateWorkout = ({ navigation }: any) => {
       const workoutData = {
         workoutName: exerciseName.trim(),
         description: description.trim(),
-        targetMuscles,
+        primaryMuscle,
+        secondaryMuscle,
         workoutPicture: selectedImageUri,
         workoutVideo: workoutVideoUri,
         exerciseType,
@@ -172,36 +190,34 @@ const CreateWorkout = ({ navigation }: any) => {
             className="mb-6 h-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
 
-          {/* Target Muscles */}
-          <Text className="mb-1 text-xl font-semibold text-white">Target Muscles</Text>
-          {targetMuscles.length > 0 && (
-            <View className="flex-row flex-wrap items-center gap-6 py-3">
-              {targetMuscles.map((muscle, idx) => (
-                <View
-                  key={idx}
-                  className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
-                  <Text className="text-lg font-semibold text-white">{muscle}</Text>
-                  <TouchableOpacity
-                    onPress={() => setTargetMuscles((t) => t.filter((_, i) => i !== idx))}>
-                    <Text className="text-lg font-semibold text-red-600">X</Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          )}
+          {/* Primary Muscle */}
+          <Text className="mb-1 text-xl font-semibold text-white">Primary Muscle</Text>
           <View className="mb-6 flex-row items-center gap-4 py-3">
-            <TextInput
-              placeholder="eg: Forearms"
-              placeholderTextColor="#A1A1AA"
-              value={muscleName}
-              onChangeText={setMuscleName}
-              className="h-16 flex-1 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
-            />
-            <TouchableOpacity
-              className="h-16 items-center justify-center rounded-xl bg-red-600 px-10"
-              onPress={handleAddMuscle}>
-              <Text className="text-lg font-semibold text-white">Add</Text>
-            </TouchableOpacity>
+            <Picker
+              selectedValue={primaryMuscle}
+              onValueChange={(value) => setPrimaryMuscle(value)}
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
+              <Picker.Item label="Select Primary Muscle" value="" />
+              {MUSCLE_OPTIONS.map((muscle) => (
+                <Picker.Item key={muscle} label={muscle} value={muscle} />
+              ))}
+            </Picker>
+          </View>
+
+          {/* Secondary Muscle */}
+          <Text className="mb-1 text-xl font-semibold text-white">Secondary Muscle</Text>
+          <View className="mb-6 flex-row items-center gap-4 py-3">
+            <Picker
+              selectedValue={secondaryMuscle}
+              onValueChange={(value) => setSecondaryMuscle(value)}
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
+              <Picker.Item label="Select Secondary Muscle" value="" />
+              {MUSCLE_OPTIONS.map((muscle) => (
+                <Picker.Item key={muscle} label={muscle} value={muscle} />
+              ))}
+            </Picker>
           </View>
 
           {/* Thumbnail Upload */}
