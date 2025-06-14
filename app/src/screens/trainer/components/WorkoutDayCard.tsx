@@ -14,11 +14,11 @@ const isPast = (d1: Date, d2: Date): boolean => {
 const WorkoutDayCard = ({
   date, // dayjs object
   clientId,
-  planEntry, // { date: string, workoutPlanId: string, exercises: Exercise[] } | null
   navigation,
 }: any) => {
   const isSunday = date.day() === 0;
-  const { workoutPlans, clients } = useContext(TrainerContext);
+  const { workoutPlans } = useContext(TrainerContext);
+
   const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -32,7 +32,6 @@ const WorkoutDayCard = ({
         if (assignedWorkoutDoc.exists()) {
           setAssignedWorkout(assignedWorkoutDoc.data());
         } else {
-          x;
           setAssignedWorkout(null);
         }
       } catch (error) {
@@ -46,7 +45,6 @@ const WorkoutDayCard = ({
     fetchAssignedWorkout();
   }, [clientId, date]);
 
-  // Find the workout plan details using workoutPlanId from assignedWorkout
   const workout = assignedWorkout?.workoutPlanId
     ? workoutPlans.find((plan: any) => plan.workoutPlanId === assignedWorkout.workoutPlanId)
     : null;
@@ -77,45 +75,69 @@ const WorkoutDayCard = ({
         {workout ? (
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={tw`items-center`}>
-              <Text style={tw`text-neutral-400 text-base mb-1`}>{date.format('dddd, MMM D')}</Text>
-              <Image
-                source={{
-                  uri:
-                    workout.workoutPlanPicture ||
-                    'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
-                }}
-                style={tw`w-96 h-48 rounded-xl mb-4`}
-                resizeMode="cover"
-              />
-              <Text style={tw`text-white font-bold text-xl mb-2`}>{workout.workoutPlanName}</Text>
+              <View style={tw`relative items-center`}>
+                <Image
+                  source={{
+                    uri:
+                      workout.workoutPlanPicture ||
+                      'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
+                  }}
+                  className="mb-4 h-52 w-96 rounded-3xl"
+                  resizeMode="cover"
+                />
+                <Text className="absolute bottom-4 left-4 mb-2 text-2xl font-bold text-white">
+                  {workout.workoutPlanName}
+                </Text>
+              </View>
 
-              {/* Display exercises with sets and reps */}
               {assignedWorkout?.exercises && assignedWorkout.exercises.length > 0 ? (
                 <View style={tw`w-full mb-6`}>
                   <Text style={tw`text-white font-semibold text-lg mb-4`}>Exercises:</Text>
                   {assignedWorkout.exercises.map((exercise: any, index: number) => (
-                    <View key={index} style={tw`bg-[#1E2024] rounded-xl p-4 mb-3`}>
-                      <Text style={tw`text-white font-semibold text-base mb-2`}>
-                        {exercise.exerciseId}
+                    <View key={index} className="mb-3 rounded-2xl bg-gray-90 p-4">
+                      <Text className="mb-2 text-2xl font-semibold text-white">
+                        {exercise.workoutName || exercise.exerciseId}
                       </Text>
-                      {exercise.sets && exercise.sets.length > 0 ? (
-                        <View>
-                          {exercise.sets.map((set: any, setIndex: number) => (
-                            <View
-                              key={setIndex}
-                              style={tw`flex-row justify-between items-center mb-1 bg-[#2A2D35] rounded-lg p-2`}>
-                              <Text style={tw`text-neutral-300`}>Set {setIndex + 1}</Text>
-                              <Text style={tw`text-neutral-300`}>
-                                {set.reps ? `${set.reps} reps` : ''}
-                                {set.weight ? ` × ${set.weight} kg` : ''}
-                                {set.time ? ` × ${set.time} sec` : ''}
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-                      ) : (
-                        <Text style={tw`text-neutral-400`}>No sets defined</Text>
-                      )}
+                      <View className="flex-1 flex-row items-center justify-between gap-4">
+                        <Image
+                          source={{
+                            uri:
+                              exercise.exercisePicture ||
+                              'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
+                          }}
+                          className="mb-2 h-32 w-32 rounded-xl"
+                          resizeMode="cover"
+                          style={{ borderRadius: 16 }}
+                        />
+                        {exercise.sets && exercise.sets.length > 0 ? (
+                          <View className="flex-1 gap-2">
+                            {exercise.sets.map((set: any, setIndex: number) => (
+                              <View key={setIndex} style={tw`flex-row justify-around items-center`}>
+                                <Text className="mr-2 text-lg font-semibold text-white">
+                                  {setIndex + 1}
+                                </Text>
+                                {set.weight !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.weight} Kg
+                                  </Text>
+                                )}
+                                {set.reps !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.reps} reps
+                                  </Text>
+                                )}
+                                {set.time !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.time} sec
+                                  </Text>
+                                )}
+                              </View>
+                            ))}
+                          </View>
+                        ) : (
+                          <Text style={tw`text-neutral-400`}>No sets defined</Text>
+                        )}
+                      </View>
                     </View>
                   ))}
                 </View>
@@ -123,11 +145,13 @@ const WorkoutDayCard = ({
                 <Text style={tw`text-neutral-400 text-base mb-6`}>No exercises defined</Text>
               )}
 
-              <TouchableOpacity
-                style={tw`bg-yellow-600 px-6 py-3 rounded-xl w-full`}
-                onPress={handleNavigate}>
-                <Text style={tw`text-white font-semibold text-base text-center`}>Edit Plan</Text>
-              </TouchableOpacity>
+              {!isPast(date.toDate(), new Date()) && (
+                <TouchableOpacity
+                  style={tw`bg-red-500 px-6 py-3 rounded-xl w-full`}
+                  onPress={handleNavigate}>
+                  <Text style={tw`text-white font-semibold text-base text-center`}>Edit Plan</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </ScrollView>
         ) : isSunday ? (
@@ -140,17 +164,12 @@ const WorkoutDayCard = ({
             <Dumbbell color={'#393C43'} size={103} />
             <Text className="mb-4 text-3xl text-[#393C43]">No Workout Assigned</Text>
             {isPast(date.toDate(), new Date()) ? (
-              <View>
-                <Text style={tw`text-white text-base mb-4`}>
-                  You can't Assign workouts for the past
-                </Text>
-                <Text style={tw`text-white text-base mb-4`}>
-                  You can't Assign workouts for the past
-                </Text>
-              </View>
+              <Text style={tw`text-white text-base mb-4`}>
+                You can't assign workouts for the past
+              </Text>
             ) : (
               <TouchableOpacity
-                style={tw`bg-blue-600 px-6 py-3 rounded-xl w-full`}
+                style={tw`bg-red-500 px-6 py-3 rounded-xl w-full mt-2`}
                 onPress={handleNavigate}>
                 <Text style={tw`text-white font-semibold text-base text-center`}>
                   Assign Workout
