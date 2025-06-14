@@ -29,6 +29,7 @@ const Weekcalender: React.FC<WeekcalenderProps> = ({
   const scrollViewRef = useRef<ScrollView>(null);
 
   const fetchMealStatus = async (date: string) => {
+
     try {
       const clientId = await AsyncStorage.getItem('userId');
       if (!clientId) return 'inactive';

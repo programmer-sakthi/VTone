@@ -148,7 +148,7 @@ const CreatePlan = ({ navigation, route }: any) => {
           </View>
         </View>
       )}
-      <View className="mb-4 h-4 rounded-b-4xl bg-header_bg px-4" />
+      {/* <View className="mb-4 h-4 rounded-b-4xl bg-header_bg px-4" /> */}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1">
