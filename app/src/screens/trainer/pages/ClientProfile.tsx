@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import { LinearGradient } from 'expo-linear-gradient';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
@@ -30,23 +30,47 @@ const PlanCard = ({
   onOptionsPress,
   navigation,
   clientId,
-  workoutPlanIdList,
   selectedDate,
   workoutPlans,
 }: any) => {
-  let displayPlan = plan;
-  if (title === 'Workout Plan' && Array.isArray(workoutPlanIdList) && selectedDate) {
-    const entry = workoutPlanIdList.find((e: any) => e.date === selectedDate);
-    if (entry && workoutPlans) {
-      const foundPlan = workoutPlans.find((wp: any) => wp.workoutPlanId === entry.workoutPlanId);
-      if (foundPlan) {
-        displayPlan = foundPlan;
+  const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAssignedWorkout = async () => {
+      if (title !== 'Workout Plan') {
+        setLoading(false);
+        return;
       }
-    }
-  }
+
+      try {
+        const dateStr = selectedDate;
+        const assignedWorkoutRef = doc(db, 'Clients', clientId, 'AssignedWorkouts', dateStr);
+        const assignedWorkoutDoc = await getDoc(assignedWorkoutRef);
+
+        if (assignedWorkoutDoc.exists()) {
+          setAssignedWorkout(assignedWorkoutDoc.data());
+        } else {
+          setAssignedWorkout(null);
+        }
+      } catch (error) {
+        console.error('Error fetching assigned workout:', error);
+        setAssignedWorkout(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAssignedWorkout();
+  }, [clientId, selectedDate, title]);
+
+  const workout = assignedWorkout?.workoutPlanId
+    ? workoutPlans.find((plan: any) => plan.workoutPlanId === assignedWorkout.workoutPlanId)
+    : null;
+
   const hasPlan =
     title === 'Workout Plan'
-      ? Boolean(displayPlan?.workoutPlanId)
+      ? Boolean(workout?.workoutPlanId)
       : Boolean(plan?.workoutPlanName || plan?.dietPlanName);
 
   const handleCardPress = () => {
@@ -79,7 +103,7 @@ const PlanCard = ({
                 source={{
                   uri:
                     title === 'Workout Plan'
-                      ? displayPlan.workoutPlanPicture || displayPlan.imageUri
+                      ? workout?.workoutPlanPicture || workout?.imageUri
                       : plan.imageUri || plan.workoutPlanPicture || plan.dietPlanPicture,
                 }}
                 style={tw`w-full h-50 rounded-xl`}
@@ -91,9 +115,7 @@ const PlanCard = ({
                 style={tw`absolute bottom-0 left-0 right-0 h-[30%] rounded-b-xl`}
               />
               <Text style={tw`absolute bottom-3 left-4 text-white text-lg font-bold`}>
-                {title === 'Workout Plan'
-                  ? displayPlan.workoutPlanName || displayPlan.name
-                  : plan.name}
+                {title === 'Workout Plan' ? workout?.workoutPlanName || workout?.name : plan.name}
               </Text>
             </>
           ) : (
@@ -298,7 +320,6 @@ const ClientProfile = ({ navigation, route }: any) => {
             onOptionsPress={() => openPlanSheet('workout')}
             navigation={navigation}
             clientId={clientId}
-            workoutPlanIdList={clientData?.workoutPlanIdList ?? []}
             selectedDate={selectedDate}
             workoutPlans={workoutPlans}
           />
