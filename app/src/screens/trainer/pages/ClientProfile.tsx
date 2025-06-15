@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import dayjs from 'dayjs';
 import { LinearGradient } from 'expo-linear-gradient';
+import { doc, updateDoc } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
 import {
   Alert,
@@ -13,16 +15,14 @@ import {
 } from 'react-native';
 import tw from 'twrnc';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
+import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
 import textStyle from '~/components/textStyle';
 import Colors from '~/constants/colors';
+import { db } from '~/firebase/firebaseConfig';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import CustomBottomSheet from '~/screens/admin/components/CustomBottomSheet';
 import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
-import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
-import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '~/firebase/firebaseConfig';
-import dayjs from 'dayjs';
 
 const PlanCard = ({
   title,
@@ -32,10 +32,10 @@ const PlanCard = ({
   clientId,
   workoutPlanIdList,
   selectedDate,
-  workoutPlans
+  workoutPlans,
 }: any) => {
   let displayPlan = plan;
-  if (title === "Workout Plan" && Array.isArray(workoutPlanIdList) && selectedDate) {
+  if (title === 'Workout Plan' && Array.isArray(workoutPlanIdList) && selectedDate) {
     const entry = workoutPlanIdList.find((e: any) => e.date === selectedDate);
     if (entry && workoutPlans) {
       const foundPlan = workoutPlans.find((wp: any) => wp.workoutPlanId === entry.workoutPlanId);
@@ -45,9 +45,23 @@ const PlanCard = ({
     }
   }
   const hasPlan =
-    title === "Workout Plan"
+    title === 'Workout Plan'
       ? Boolean(displayPlan?.workoutPlanId)
       : Boolean(plan?.workoutPlanName || plan?.dietPlanName);
+
+  const handleCardPress = () => {
+    if (title === 'Workout Plan') {
+      navigation.navigate('Workout Plan', {
+        clientId,
+      });
+    } else {
+      navigation.navigate('Assign Plan', {
+        plan: plan,
+        planType: 'diet',
+        clientId,
+      });
+    }
+  };
 
   return (
     <View style={tw`mt-4`}>
@@ -58,15 +72,14 @@ const PlanCard = ({
             <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
           </Pressable>
         )}
-        <Pressable>
+        <Pressable onPress={handleCardPress}>
           {hasPlan ? (
             <>
               <Image
                 source={{
                   uri:
-                    title === "Workout Plan"
-                      ? displayPlan.workoutPlanPicture ||
-                        displayPlan.imageUri 
+                    title === 'Workout Plan'
+                      ? displayPlan.workoutPlanPicture || displayPlan.imageUri
                       : plan.imageUri || plan.workoutPlanPicture || plan.dietPlanPicture,
                 }}
                 style={tw`w-full h-50 rounded-xl`}
@@ -78,7 +91,7 @@ const PlanCard = ({
                 style={tw`absolute bottom-0 left-0 right-0 h-[30%] rounded-b-xl`}
               />
               <Text style={tw`absolute bottom-3 left-4 text-white text-lg font-bold`}>
-                {title === "Workout Plan"
+                {title === 'Workout Plan'
                   ? displayPlan.workoutPlanName || displayPlan.name
                   : plan.name}
               </Text>
@@ -143,7 +156,7 @@ const ClientProfile = ({ navigation, route }: any) => {
       if (isWorkout) {
         // Remove the entry for the selectedDate from workoutPlanIdList
         if (!selectedDate) {
-          Alert.alert("Error", "No date selected for workout plan removal.");
+          Alert.alert('Error', 'No date selected for workout plan removal.');
           setShowSheet(false);
           return;
         }
@@ -155,13 +168,13 @@ const ClientProfile = ({ navigation, route }: any) => {
           await updateDoc(userRef, { workoutPlanIdList: newList });
           setShowSheet(false);
           setTimeout(() => {
-            Alert.alert("Plan Unassigned", "Workout plan removed for this date.");
+            Alert.alert('Plan Unassigned', 'Workout plan removed for this date.');
             fetchData();
           }, 300);
         } catch (err: any) {
           setShowSheet(false);
           setTimeout(() => {
-            Alert.alert("Error", err.message || "Failed to remove workout plan.");
+            Alert.alert('Error', err.message || 'Failed to remove workout plan.');
           }, 300);
         }
       } else {
@@ -170,14 +183,14 @@ const ClientProfile = ({ navigation, route }: any) => {
           .then((res) => {
             setShowSheet(false);
             setTimeout(() => {
-              Alert.alert("Plan Unassigned", res.message);
+              Alert.alert('Plan Unassigned', res.message);
               fetchData();
             }, 300);
           })
           .catch((err) => {
             setShowSheet(false);
             setTimeout(() => {
-              Alert.alert("Error", err.message);
+              Alert.alert('Error', err.message);
             }, 300);
           });
       }
@@ -225,7 +238,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             </TouchableOpacity>
             {/* <TouchableOpacity>
               <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
-            </TouchableOpacity>  vertical three dots*/} 
+            </TouchableOpacity>  vertical three dots*/}
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
             <Image source={{ uri: clientData?.profilePicture }} style={tw`w-40 h-40 rounded-3xl`} />
@@ -252,17 +265,17 @@ const ClientProfile = ({ navigation, route }: any) => {
             ))}
           </View>
 
-          <View className='fleax-1 bg-gray-90 flex-row p-4 gap-4 mt-4 rounded-xl'>
+          <View className="fleax-1 mt-4 flex-row gap-4 rounded-xl bg-gray-90 p-4">
             <TextInput
-              className='flex-1 p-4 bg-black rounded-xl mt-2 color-white'
-              placeholder='Calorie Goal'
+              className="mt-2 flex-1 rounded-xl bg-black p-4 color-white"
+              placeholder="Calorie Goal"
               value={caloriGoal}
               placeholderTextColor={Colors.whiteShade}
               keyboardType="numeric"
-              onChangeText={text => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
+              onChangeText={(text) => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
             />
             <TouchableOpacity
-              className='p-4 bg-red-500 rounded-xl mt-2'
+              className="mt-2 rounded-xl bg-red-500 p-4"
               onPress={async () => {
                 if (!caloriGoal) {
                   Alert.alert('Error', 'Please enter a calorie goal');
@@ -279,50 +292,31 @@ const ClientProfile = ({ navigation, route }: any) => {
               <Text style={textStyle(16, '600', Colors.whiteShade)}>Set Calorie Goal</Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Workout Plan', {
-                // plan: workoutPlan,
-                // planType: 'workout',
-                clientId,
-              })
-            }>
-            <PlanCard
-              title="Workout Plan"
-              plan={workoutPlan}
-              onOptionsPress={() => openPlanSheet('workout')}
-              navigation={navigation}
-              clientId={clientId}
-              workoutPlanIdList={clientData?.workoutPlanIdList ?? []}
-              selectedDate={selectedDate}
-              workoutPlans={workoutPlans}
-            />
-          </TouchableOpacity>
+          <PlanCard
+            title="Workout Plan"
+            plan={workoutPlan}
+            onOptionsPress={() => openPlanSheet('workout')}
+            navigation={navigation}
+            clientId={clientId}
+            workoutPlanIdList={clientData?.workoutPlanIdList ?? []}
+            selectedDate={selectedDate}
+            workoutPlans={workoutPlans}
+          />
 
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('Assign Plan', {
-                plan: dietPlan,
-                planType: 'diet',
-                clientId,
-              });
-              console.log('pressed');
-            }}>
-            <PlanCard
-              title="Diet Plan"
-              plan={dietPlan}
-              onOptionsPress={() => openPlanSheet('diet')}
-              navigation={navigation}
-              clientId={clientId}
-            />
-          </TouchableOpacity>
+          <PlanCard
+            title="Diet Plan"
+            plan={dietPlan}
+            onOptionsPress={() => openPlanSheet('diet')}
+            navigation={navigation}
+            clientId={clientId}
+          />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
           <WeightLossTracker clientId={clientId} />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
           <View style={tw`bg-transparent rounded-xl mt-2 mb-4`}>
-            <AttendanceCalendar clientId={clientId}/>
+            <AttendanceCalendar clientId={clientId} />
           </View>
         </View>
       </ScrollView>
