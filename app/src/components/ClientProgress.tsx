@@ -196,7 +196,7 @@ function CalorieCard({ navigation }: any) {
     );
   }
 
-  const remainingCalories = totalCalories - consumedCalories;
+  const remainingCalories = totalCalories > consumedCalories ? totalCalories - consumedCalories : 0;
   const progress = ((totalCalories - remainingCalories) / totalCalories) * 100;
 
   const radius = 50;
@@ -245,9 +245,12 @@ function CalorieCard({ navigation }: any) {
             {/* Text inside circle */}
             <View className="absolute items-center">
               <Text className="text-xl font-bold text-white">
-                {remainingCalories.toLocaleString()}
+                {(totalCalories < consumedCalories
+                  ? consumedCalories
+                  : remainingCalories
+                ).toLocaleString()}
               </Text>
-              <Text className="mt-1 text-sm text-white">left {totalCalories} kcal</Text>
+              <Text className="mt-1 text-sm text-white">left {remainingCalories} kcal</Text>
             </View>
           </>
         )}

@@ -12,20 +12,14 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { UserContext } from '~/context/ClientContext';
 import { getPublicStatus, getClientPosition } from '~/api/client/pointsService';
 
-const weeklyTasks = [
+
+const normalTasks = [
   {
-    title: 'Lose 500g this week from body weight',
-    value: '0/500',
-    image: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1',
-  },
-  {
-    title: "Complete this week's calorie goal",
+    title: "Complete today's calorie goal",
     value: '0/11,900',
-    image: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1',
+    image: '../../../../assets/ac78810e3c582153cec0d7ac784b1ba1544e4736.jpg',
   },
 ];
-
-const normalTasks = [...weeklyTasks];
 
 type ClientAchievementsProps = {
   navigation: StackNavigationProp<any>;
@@ -44,12 +38,10 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
     // 1) fetch public flag
     getPublicStatus(user.id)
       .then(async (pub) => {
-        console.log(pub);
         setIsPublic(pub);
         if (pub) {
           // 2) only if public, fetch position
           const pos = await getClientPosition(user.trainerRef, user.id);
-          console.log(pos);
           if (pos) {
             setPosition(pos);
           }
@@ -93,9 +85,9 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
           </View>
         )}
 
-        <Text className="mt-4 text-lg font-bold text-white">Weekly Tasks</Text>
-        <WeeklyTasks tasks={weeklyTasks} />
         <DailyTasks tasks={normalTasks} />
+        <Text className="mt-4 text-lg font-bold text-white">Weekly Tasks</Text>
+        <WeeklyTasks />
       </LinearGradient>
     </ScrollView>
   );

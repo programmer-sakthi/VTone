@@ -24,6 +24,7 @@ const CaloriesAndMacrosProgress = ({ clientId }: CaloriesAndMacrosProgressProps)
         if (!clientId) return;
 
         const meals = await getMeals(clientId, selectedDate);
+        console.log(selectedDate, clientId);
         if (meals) {
           let totalMacros = { carbs: 0, fat: 0, protein: 0 };
           let totalCalories = 0;
