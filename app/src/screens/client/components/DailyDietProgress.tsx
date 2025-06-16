@@ -1,17 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { getCaloriesBurned } from '~/api/client/caloriesBurned';
 
 interface DailyDietProgressProps {
   currentCalories: number;
   targetCalories: number;
+  clientId: string;
+  selectedDate: string;
 }
 
 const DailyDietProgress: React.FC<DailyDietProgressProps> = ({
   currentCalories,
   targetCalories,
+  clientId,
+  selectedDate,
 }) => {
-  const remainingCalories = targetCalories - currentCalories;
-  const burnedCalories = 0; // This could be fetched from a different source if needed
+  const [burnedCalories, setBurnedCalories] = useState(0);
+
+  useEffect(() => {
+    const fetchCaloriesBurned = async () => {
+      if (!clientId || !selectedDate) {
+        setBurnedCalories(0);
+        return;
+      }
+
+      try {
+        const calories = await getCaloriesBurned(clientId, selectedDate);
+        setBurnedCalories(calories);
+      } catch (error) {
+        console.error('Error fetching calories burned:', error);
+        setBurnedCalories(0);
+      }
+    };
+
+    fetchCaloriesBurned();
+  }, [clientId, selectedDate]);
+
+  const remainingCalories = Math.max(0, targetCalories - currentCalories);
 
   return (
     <View className="mb-4 flex-row items-center justify-between rounded-3xl bg-gray-80 py-8">

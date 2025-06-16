@@ -2,6 +2,7 @@
 import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { CalendarDays } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,7 +19,6 @@ import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
 import { ViewDietPlan } from '../components/ViewDietPlan';
-import { CalendarDays } from 'lucide-react-native';
 
 interface MealItem {
   food_name: string;
@@ -51,6 +51,7 @@ export default function DietPlan({ navigation, route }: any) {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set()); // Track deleting items
+  const [userId, setUserId] = useState<string>('');
   const [goals, setGoals] = useState({
     dailyCalories: 0,
     macros: {
@@ -123,11 +124,12 @@ export default function DietPlan({ navigation, route }: any) {
 
   const fetchData = async () => {
     try {
-      const userId = await AsyncStorage.getItem('userId');
-      if (!userId) return;
+      const storedUserId = await AsyncStorage.getItem('userId');
+      if (!storedUserId) return;
+      setUserId(storedUserId);
 
       // Fetch client goals
-      const clientDetails = await fetchClientDetails(userId);
+      const clientDetails = await fetchClientDetails(storedUserId);
       if (clientDetails) {
         if (
           clientDetails.goals?.dailyCalories &&
@@ -161,7 +163,7 @@ export default function DietPlan({ navigation, route }: any) {
 
       // Fetch meals for selected date
       const selectedDate = date.toISOString().split('T')[0];
-      const mealsData = await getMeals(userId, selectedDate);
+      const mealsData = await getMeals(storedUserId, selectedDate);
       if (mealsData) {
         // Ensure default meals are always present
         const updatedMeals = {
@@ -274,7 +276,7 @@ export default function DietPlan({ navigation, route }: any) {
   if (!hasGoals) {
     return (
       <ScrollView className="flex-1 bg-black">
-        <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pt-12 pb-3">
+        <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pb-3 pt-12">
           <TouchableOpacity
             className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
             onPress={() => navigation.goBack()}>
@@ -298,7 +300,7 @@ export default function DietPlan({ navigation, route }: any) {
 
   return (
     <ScrollView className="flex-1 bg-black">
-      <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pt-12 pb-3">
+      <View className="mb-4 flex-1 rounded-b-4xl bg-header_bg px-4 pb-3 pt-12">
         <TouchableOpacity
           className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
           onPress={() => navigation.goBack()}>
@@ -317,7 +319,7 @@ export default function DietPlan({ navigation, route }: any) {
             onPress={() => setShowDatePicker(true)}
             className="mb-10 flex h-16 flex-row items-center justify-between rounded-xl bg-gray-700 px-4  ">
             <Text className="text-lg text-white">{formatDate(date)}</Text>
-            <CalendarDays  size={24} color="white" />
+            <CalendarDays size={24} color="white" />
           </TouchableOpacity>
           {showDatePicker && (
             <DateTimePicker
@@ -332,6 +334,8 @@ export default function DietPlan({ navigation, route }: any) {
           <DailyDietProgress
             currentCalories={totals.calories}
             targetCalories={goals.dailyCalories}
+            clientId={userId}
+            selectedDate={date.toISOString().split('T')[0]}
           />
         </View>
 
@@ -355,9 +359,8 @@ export default function DietPlan({ navigation, route }: any) {
                   color="white"
                   className="rounded-lg bg-gray-80 p-1.5"
                 /> */}
-                <View className='h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]'>
-
-                <Text className="text-3xl font-bold text-white">+</Text>
+                <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]">
+                  <Text className="text-3xl font-bold text-white">+</Text>
                 </View>
               </TouchableOpacity>
 
@@ -403,7 +406,7 @@ export default function DietPlan({ navigation, route }: any) {
         <TouchableOpacity
           className="mb-12 items-center rounded-2xl border border-gray-400 py-4"
           onPress={() => setIsModalVisible(true)}>
-          <Text className="font-semibold text-white/80 text-xl">Add Extra Meal +</Text>
+          <Text className="text-xl font-semibold text-white/80">Add Extra Meal +</Text>
         </TouchableOpacity>
       </View>
       {isModalVisible && (

@@ -2,6 +2,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
+import { getCaloriesBurned } from '~/api/client/caloriesBurned';
 import { getMeals } from '../../../../api/client/meals';
 import { db } from '../../../../firebase/firebaseConfig';
 import DietMacroProgress from './DietMacroProgress';
@@ -17,11 +18,16 @@ const CaloriesAndMacrosProgress = ({ clientId }: CaloriesAndMacrosProgressProps)
   const [goals, setGoals] = useState({ carbs: 0, fat: 0, protein: 0 });
   const [caloriesEaten, setCaloriesEaten] = useState(0);
   const [caloriesGoal, setCaloriesGoal] = useState(0);
+  const [caloriesBurned, setCaloriesBurned] = useState(0);
 
   useEffect(() => {
-    const fetchMacrosAndGoals = async () => {
+    const fetchData = async () => {
       try {
         if (!clientId) return;
+
+        // Fetch calories burned
+        const burned = await getCaloriesBurned(clientId, selectedDate);
+        setCaloriesBurned(burned);
 
         const meals = await getMeals(clientId, selectedDate);
         if (meals) {
@@ -51,11 +57,11 @@ const CaloriesAndMacrosProgress = ({ clientId }: CaloriesAndMacrosProgressProps)
           if (clientData.goals?.dailyCalories) setCaloriesGoal(clientData.goals.dailyCalories);
         }
       } catch (error) {
-        console.error('Error fetching macros and goals:', error);
+        console.error('Error fetching data:', error);
       }
     };
 
-    fetchMacrosAndGoals();
+    fetchData();
   }, [selectedDate, clientId]);
 
   return (
@@ -74,7 +80,7 @@ const CaloriesAndMacrosProgress = ({ clientId }: CaloriesAndMacrosProgressProps)
           goals={goals}
           caloriesEaten={caloriesEaten}
           caloriesGoal={caloriesGoal}
-          caloriesBurned={0}
+          caloriesBurned={caloriesBurned}
         />
       </View>
     </View>
