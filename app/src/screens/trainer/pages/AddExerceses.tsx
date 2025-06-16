@@ -7,6 +7,13 @@ type Exercise = {
   workoutName: string;
 };
 
+type WorkoutData = {
+  workoutName: string;
+  workoutPicture: string;
+  primaryMuscle?: string;
+  secondaryMuscle?: string;
+};
+
 const AddExercises = ({ navigation, route }: any) => {
   const { exercises, setExercises } = route.params;
   const { workoutData } = useContext(TrainerContext);
@@ -35,7 +42,7 @@ const AddExercises = ({ navigation, route }: any) => {
   };
 
   const ExerciseCard = ({ exercise, isSelected, onToggle }: any) => {
-    const workout = workoutData.find((w) => w.workoutName === exercise.workoutName);
+    const workout = workoutData.find((w: WorkoutData) => w.workoutName === exercise.workoutName);
 
     return (
       <TouchableOpacity
@@ -49,8 +56,12 @@ const AddExercises = ({ navigation, route }: any) => {
           />
           <View className="flex-1">
             <Text className="text-lg font-semibold text-white">{exercise.workoutName}</Text>
-            {workout?.targetMuscles && (
-              <Text className="text-sm text-gray-400">{workout.targetMuscles.join(', ')}</Text>
+            {(workout?.primaryMuscle || workout?.secondaryMuscle) && (
+              <Text className="text-sm text-gray-400">
+                {workout.primaryMuscle}
+                {workout.primaryMuscle && workout.secondaryMuscle ? ' • ' : ''}
+                {workout.secondaryMuscle}
+              </Text>
             )}
           </View>
         </View>
@@ -79,7 +90,8 @@ const AddExercises = ({ navigation, route }: any) => {
         </View>
       </View>
 
-      <ScrollView className="space-y-4 px-4"
+      <ScrollView
+        className="space-y-4 px-4"
         contentContainerStyle={{ paddingBottom: 180 }}
         showsVerticalScrollIndicator={false}>
         <Text className="text-xl font-semibold text-white">Added Exercises</Text>
@@ -108,7 +120,7 @@ const AddExercises = ({ navigation, route }: any) => {
             />
           ))}
       </ScrollView>
-      <View className="absolute left-0 right-0 bottom-0 bg-transparent p-4">
+      <View className="absolute bottom-0 left-0 right-0 bg-transparent p-4">
         <TouchableOpacity
           className="mt-10 h-14 items-center justify-center rounded-xl bg-gray-500"
           onPress={() => navigation.navigate('CreateWorkout')}>
