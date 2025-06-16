@@ -1,6 +1,6 @@
-import React, { useContext } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useContext } from 'react';
+import { Alert, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { handleDeleteWorkoutPlan } from '~/api/trainer/DeleteWorkoutPlan';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
@@ -26,8 +26,8 @@ const WorkoutDetails = ({ navigation, route }: any) => {
             } else {
               Alert.alert('Error', res.message);
             }
-          }
-        }
+          },
+        },
       ]
     );
   };
@@ -67,9 +67,12 @@ const WorkoutDetails = ({ navigation, route }: any) => {
                 )}
                 <View className="flex-1">
                   <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                  {exerciseDetails?.targetMuscles && (
-                    <Text className="mt-1 text-sm text-gray-400">
-                      Target: {exerciseDetails.targetMuscles.join(', ')}
+                  {exerciseDetails?.primaryMuscle && (
+                    <Text className="text-sm text-gray-400">
+                      Target: {exerciseDetails.primaryMuscle}
+                      {exerciseDetails.secondaryMuscle
+                        ? `, ${exerciseDetails.secondaryMuscle}`
+                        : ''}
                     </Text>
                   )}
                 </View>
@@ -80,15 +83,13 @@ const WorkoutDetails = ({ navigation, route }: any) => {
 
         <TouchableOpacity
           onPress={() => navigation.navigate('Edit Workout Plan', { plan })}
-          className="mt-6 h-14 items-center justify-center rounded-xl bg-red-500"
-        >
+          className="mt-6 h-14 items-center justify-center rounded-xl bg-red-500">
           <Text className="text-xl font-bold text-white">Edit Plan</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={handleDelete}
-          className="mt-4 h-14 flex-row items-center justify-center rounded-xl bg-gray-800"
-        >
+          className="mt-4 h-14 flex-row items-center justify-center rounded-xl bg-gray-800">
           <Ionicons name="trash-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
           <Text className="text-lg font-bold text-red-500">Delete Plan</Text>
         </TouchableOpacity>

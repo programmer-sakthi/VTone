@@ -1,7 +1,6 @@
+import axios from 'axios';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
-import axios from 'axios';
-import { Alert } from 'react-native';
 
 // Update with your actual backend server IP and port
 const BACKEND_URL = process.env.BACKEND_URL;  
@@ -20,7 +19,7 @@ export const addWorkoutPlan = async (workoutPlanData: {
     let workoutPlanPictureUrl = workoutPlanData.workoutPlanPicture;
 
     // Step 1: Check if the workoutPlanPicture is a local URI or an existing Cloudinary URL
-    console.log(BACKEND_URL);
+    console.log("url" + BACKEND_URL);
     if (workoutPlanPictureUrl.startsWith('file://')) {
       try {
         console.log('Starting image upload to server:', {

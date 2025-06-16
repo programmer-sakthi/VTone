@@ -1,9 +1,11 @@
-import React, { useContext, useEffect } from 'react';
 import dayjs from 'dayjs';
-import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
-import tw from 'twrnc';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
+import { doc, getDoc } from 'firebase/firestore';
 import { Dumbbell } from 'lucide-react-native';
+import { useContext, useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import tw from 'twrnc';
+import { db } from '~/firebase/firebaseConfig';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const isPast = (d1: Date, d2: Date): boolean => {
   return dayjs(d1).isBefore(dayjs(d2), 'day');
@@ -12,35 +14,60 @@ const isPast = (d1: Date, d2: Date): boolean => {
 const WorkoutDayCard = ({
   date, // dayjs object
   clientId,
-  planEntry, // { date: string, workoutPlanId: string, exercises: Exercise[] } | null
   navigation,
 }: any) => {
   const isSunday = date.day() === 0;
-  const { workoutPlans, clients } = useContext(TrainerContext);
+  const { workoutPlans } = useContext(TrainerContext);
 
-  // Find the client data to get workoutPlanIdList
-  const clientData = clients.find((client) => client.id === clientId);
-  const workoutPlanEntry = clientData?.workoutPlanIdList?.find(
-    (entry) => entry.date === date.format('YYYY-MM-DD')
-  );
+  const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Find the workout plan details using workoutPlanId from planEntry
-  const workout =
-    planEntry && planEntry.workoutPlanId
-      ? workoutPlans.find((plan: any) => plan.workoutPlanId === planEntry.workoutPlanId)
-      : null;
-useEffect(() => {
-  console.log(workout)
-}, [workout]);
+  useEffect(() => {
+    const fetchAssignedWorkout = async () => {
+      try {
+        const dateStr = date.format('YYYY-MM-DD');
+        const assignedWorkoutRef = doc(db, 'Clients', clientId, 'AssignedWorkouts', dateStr);
+        const assignedWorkoutDoc = await getDoc(assignedWorkoutRef);
+
+        if (assignedWorkoutDoc.exists()) {
+          setAssignedWorkout(assignedWorkoutDoc.data());
+        } else {
+          setAssignedWorkout(null);
+        }
+      } catch (error) {
+        console.error('Error fetching assigned workout:', error);
+        setAssignedWorkout(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAssignedWorkout();
+  }, [clientId, date]);
+
+  const workout = assignedWorkout?.workoutPlanId
+    ? workoutPlans.find((plan: any) => plan.workoutPlanId === assignedWorkout.workoutPlanId)
+    : null;
+
   const handleNavigate = () => {
     navigation.navigate('Client Workout Plan', {
       clientId,
       selectedDate: date.format('YYYY-MM-DD'),
-      workoutPlanId: workoutPlanEntry?.workoutPlanId || null,
-      exercises: workoutPlanEntry?.exercises || [],
-      isExisting: !!workoutPlanEntry, // Flag to indicate if this is an existing plan
+      workoutPlanId: assignedWorkout?.workoutPlanId || null,
+      exercises: assignedWorkout?.exercises || [],
+      isExisting: !!assignedWorkout,
     });
   };
+
+  if (loading) {
+    return (
+      <View style={tw`flex-1 p-4`}>
+        <View style={tw`flex-1 bg-[#151619] rounded-2xl p-6 justify-center items-center`}>
+          <Text style={tw`text-white`}>Loading...</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={tw`flex-1 p-4`}>
@@ -49,49 +76,61 @@ useEffect(() => {
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={tw`items-center`}>
               <View style={tw`relative items-center`}>
-
-              {/* <Text style={tw`text-neutral-400 text-base mb-1`}>{date.format('dddd, MMM D')}</Text> */}
-              <Image
-                source={{
-                  uri:
-                  workout.workoutPlanPicture ||
-                  'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
-                }}
-                className='w-96 h-52 rounded-3xl mb-4'
-                resizeMode="cover"
+                <Image
+                  source={{
+                    uri:
+                      workout.workoutPlanPicture ||
+                      'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
+                  }}
+                  className="mb-4 h-52 w-96 rounded-3xl"
+                  resizeMode="cover"
                 />
-              <Text className='text-white font-bold text-2xl mb-2 absolute left-4 bottom-4'>{workout.workoutPlanName}</Text>
-                </View>
+                <Text className="absolute bottom-4 left-4 mb-2 text-2xl font-bold text-white">
+                  {workout.workoutPlanName}
+                </Text>
+              </View>
 
-              {workoutPlanEntry?.exercises && workoutPlanEntry.exercises.length > 0 ? (
+              {assignedWorkout?.exercises && assignedWorkout.exercises.length > 0 ? (
                 <View style={tw`w-full mb-6`}>
                   <Text style={tw`text-white font-semibold text-lg mb-4`}>Exercises:</Text>
-                  {workoutPlanEntry.exercises.map((exercise, index) => (
-                    <View key={index} className='bg-gray-90 rounded-2xl p-4 mb-3'>
-                      <Text className='text-white font-semibold text-2xl mb-2'>
-                        {exercise.workoutName}
+                  {assignedWorkout.exercises.map((exercise: any, index: number) => (
+                    <View key={index} className="mb-3 rounded-2xl bg-gray-90 p-4">
+                      <Text className="mb-2 text-2xl font-semibold text-white">
+                        {exercise.workoutName || exercise.exerciseId}
                       </Text>
-                      <View className='flex-1 flex-row justify-between items-center gap-4'>
+                      <View className="flex-1 flex-row items-center justify-between gap-4">
                         <Image
                           source={{
                             uri:
                               exercise.exercisePicture ||
                               'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
                           }}
-                          className='w-32 h-32 rounded-xl mb-2'
+                          className="mb-2 h-32 w-32 rounded-xl"
                           resizeMode="cover"
-                          style={{borderRadius: 16}}
+                          style={{ borderRadius: 16 }}
                         />
                         {exercise.sets && exercise.sets.length > 0 ? (
-                          <View className='flex-1 gap-2'>
-                            {exercise.sets.map((set, setIndex) => (
-                              <View
-                                key={setIndex}
-                                style={tw`flex-row justify-around items-center`}>
-                                <Text className='text-white bg-[#111214] py-2 rounded-lg px-4 text-lg font-semibold'>{set.weight} Kg</Text>
-                                <Text className='text-white bg-[#111214] py-2 rounded-lg px-4 text-lg font-semibold'>
-                                  {set.reps} reps
+                          <View className="flex-1 gap-2">
+                            {exercise.sets.map((set: any, setIndex: number) => (
+                              <View key={setIndex} style={tw`flex-row justify-around items-center`}>
+                                <Text className="mr-2 text-lg font-semibold text-white">
+                                  {setIndex + 1}
                                 </Text>
+                                {set.weight !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.weight} Kg
+                                  </Text>
+                                )}
+                                {set.reps !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.reps} reps
+                                  </Text>
+                                )}
+                                {set.time !== undefined && (
+                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                    {set.time} sec
+                                  </Text>
+                                )}
                               </View>
                             ))}
                           </View>
@@ -105,13 +144,14 @@ useEffect(() => {
               ) : (
                 <Text style={tw`text-neutral-400 text-base mb-6`}>No exercises defined</Text>
               )}
-              {!isPast(date.toDate(), new Date()) &&
-              <TouchableOpacity
-                style={tw`bg-red-500 px-6 py-3 rounded-xl w-full`}
-                onPress={handleNavigate}>
-                <Text style={tw`text-white font-semibold text-base text-center`}>Edit Plan</Text>
-              </TouchableOpacity>
-}
+
+              {!isPast(date.toDate(), new Date()) && (
+                <TouchableOpacity
+                  style={tw`bg-red-500 px-6 py-3 rounded-xl w-full`}
+                  onPress={handleNavigate}>
+                  <Text style={tw`text-white font-semibold text-base text-center`}>Edit Plan</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </ScrollView>
         ) : isSunday ? (
@@ -121,11 +161,11 @@ useEffect(() => {
           </View>
         ) : (
           <View style={tw`flex-1 justify-center items-center`}>
-            <Dumbbell color={'#393C43'}  size={103}/>
-            <Text className='text-[#393C43] text-3xl mb-4'>No Workout Assigned</Text>
+            <Dumbbell color={'#393C43'} size={103} />
+            <Text className="mb-4 text-3xl text-[#393C43]">No Workout Assigned</Text>
             {isPast(date.toDate(), new Date()) ? (
               <Text style={tw`text-white text-base mb-4`}>
-                You can't Assign workouts for the past
+                You can't assign workouts for the past
               </Text>
             ) : (
               <TouchableOpacity

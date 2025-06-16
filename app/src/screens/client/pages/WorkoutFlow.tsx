@@ -3,9 +3,12 @@ import { ResizeMode, Video } from 'expo-av';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { addAttendance } from '~/api/client/attendence';
+import { saveCaloriesBurned } from '~/api/client/caloriesBurned';
 import { fetchAssignedWorkouts } from '~/api/client/fetchAssignedWorkouts';
 import { fetchWorkoutDetails } from '~/api/client/fetchWorkoutDetails';
 import { logWorkoutProgress } from '~/api/client/logWorkoutProgress';
+import { addPoints } from '~/api/client/pointsService';
 import LoaderSpinner from '~/components/LoaderSpinner';
 import { UserContext } from '~/context/ClientContext';
 import LogWorkoutPopup from '../components/LogWorkoutPopup';
@@ -15,8 +18,6 @@ import WorkoutFlowControls from '../components/Workouts/WorkoutFlowControls';
 import WorkoutImage from '../components/Workouts/WorkoutImage';
 import WorkoutInfoPanel from '../components/Workouts/WorkoutInfoPanel';
 import WorkoutSwipeHint from '../components/Workouts/WorkoutSwipeHint';
-import { addPoints } from '~/api/client/pointsService';
-import { addAttendance } from '~/api/client/attendence';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const HALF_SCREEN = SCREEN_HEIGHT / 2;
@@ -442,6 +443,38 @@ const WorkoutFlow = ({ navigation }: any) => {
     setVideoError(true);
   };
 
+  const handleWorkoutCompletion = async () => {
+    try {
+      const clientId = await AsyncStorage.getItem('userId');
+      if (!clientId) {
+        console.error('No client ID found');
+        return;
+      }
+
+      const today = getToday();
+
+      // Get calories burned from the workout plan
+      const caloriesBurned = todayWorkout?.caloriesBurned || 0;
+
+      // Save calories burned
+      const result = await saveCaloriesBurned(clientId, today, caloriesBurned);
+      if (!result.success) {
+        console.error('Failed to save calories burned:', result.message);
+      }
+
+      // Add attendance and points
+      await addAttendance();
+      await addPoints(user?.id, 10);
+
+      // Navigate back to home
+      navigation.navigate('ClientHome');
+    } catch (error) {
+      console.error('Error in handleWorkoutCompletion:', error);
+      // Still navigate back to home even if there's an error
+      navigation.navigate('ClientHome');
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Background container for image and video - only upper half */}
@@ -578,20 +611,14 @@ const WorkoutFlow = ({ navigation }: any) => {
               workoutName: workout.workoutName || workoutDetails?.workoutName || 'Unknown Workout',
               workoutPicture: workoutImage,
               workoutVideo: workoutVideo,
+              primaryMuscle: workoutDetails?.primaryMuscle,
+              secondaryMuscle: workoutDetails?.secondaryMuscle,
             }}
           />
         </Animated.View>
       )}
 
-      {isCompleted && (
-        <WorkoutCompletionOverlay
-          onContinue={async () => {
-            await addAttendance();
-            await addPoints(user?.id, 10);
-            navigation.navigate('ClientHome');
-          }}
-        />
-      )}
+      {isCompleted && <WorkoutCompletionOverlay onContinue={handleWorkoutCompletion} />}
     </View>
   );
 };
