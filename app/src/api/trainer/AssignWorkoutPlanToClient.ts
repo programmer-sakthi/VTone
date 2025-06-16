@@ -15,6 +15,7 @@ interface ExerciseWithSets {
 
 interface WorkoutPlanData {
   workoutPlanId: string;
+  caloriesBurned: number;
   exercises: {
     exerciseId: string;
     sets: {
@@ -29,11 +30,12 @@ const handleAssignWorkoutPlan = async (
   clientId: string,
   selectedDate: string,
   workoutPlanId: string,
-  exercises: ExerciseWithSets[]
+  exercises: ExerciseWithSets[],
+  caloriesBurned: number
 ): Promise<{ success: boolean; message: string }> => {
   try {
     // Basic validation
-    if (!clientId || !selectedDate || !workoutPlanId || !exercises) {
+    if (!clientId || !selectedDate || !workoutPlanId || !exercises || caloriesBurned === undefined) {
       return {
         success: false,
         message: 'Missing required data for workout plan assignment',
@@ -119,6 +121,7 @@ const handleAssignWorkoutPlan = async (
     // Prepare the data for Firestore
     const workoutPlanData: WorkoutPlanData = {
       workoutPlanId,
+      caloriesBurned,
       exercises: exercises.map(exercise => {
         console.log('Processing exercise for storage:', {
           name: exercise.workoutName,
