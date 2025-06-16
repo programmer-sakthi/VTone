@@ -1,8 +1,8 @@
-import React, { useContext } from 'react';
-import { View, Text, FlatList, Pressable, Image, StyleSheet } from 'react-native';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack';
-import Colors from '~/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
+import { useContext } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Colors from '~/constants/colors';
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 export default function ExerciseList({ navigation }: any) {
   const { workoutData } = useContext(TrainerContext);
@@ -10,20 +10,18 @@ export default function ExerciseList({ navigation }: any) {
   const renderItem = ({ item }: any) => (
     <Pressable
       style={styles.card}
-      onPress={() => navigation.navigate('ExerciseDetails', { exerciseData: item })}
-    >
-      <Image
-        source={{ uri: item.workoutPicture }}
-        style={styles.image}
-        resizeMode="cover"
-      />
+      onPress={() => navigation.navigate('ExerciseDetails', { exerciseData: item })}>
+      <Image source={{ uri: item.workoutPicture }} style={styles.image} resizeMode="cover" />
       <View style={styles.info}>
         <Text style={styles.title}>{item.workoutName}</Text>
-        <Text style={styles.desc} numberOfLines={2}>{item.description}</Text>
+        <Text style={styles.desc} numberOfLines={2}>
+          {item.description}
+        </Text>
         <View style={styles.muscleRow}>
           <Ionicons name="barbell" size={16} color={Colors.whiteShade} />
           <Text style={styles.muscles} numberOfLines={1}>
-            {item.targetMuscles.join(', ')}
+            {item.primaryMuscle}
+            {item.secondaryMuscle ? `, ${item.secondaryMuscle}` : ''}
           </Text>
         </View>
       </View>
@@ -33,12 +31,13 @@ export default function ExerciseList({ navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: Colors.black, padding: 16 }}>
-      <Text style={{ color: Colors.whiteShade, fontSize: 22, fontWeight: 'bold', marginBottom: 16 }}>
+      <Text
+        style={{ color: Colors.whiteShade, fontSize: 22, fontWeight: 'bold', marginBottom: 16 }}>
         All Exercises
       </Text>
       <FlatList
         data={workoutData}
-        keyExtractor={item => item.workoutId}
+        keyExtractor={(item) => item.workoutId}
         renderItem={renderItem}
         contentContainerStyle={{ paddingBottom: 24 }}
         ListEmptyComponent={

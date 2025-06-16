@@ -90,10 +90,8 @@ function HydrationCard({ navigation }: any) {
           <Text className="mb-2 text-xs text-white/70">
             {hydrationData.glassCount}/{hydrationData.targetGlassCount} glasses ({targetLiters}L)
           </Text>
-          <View className="flex-1 w-full overflow-hidden ">
-            <BottleProgressBar
-              progress={hydrationProgress}
-            />
+          <View className="w-full flex-1 overflow-hidden ">
+            <BottleProgressBar progress={hydrationProgress} />
           </View>
         </View>
       )}
@@ -196,7 +194,7 @@ function CalorieCard({ navigation }: any) {
     );
   }
 
-  const remainingCalories = totalCalories > consumedCalories ? totalCalories - consumedCalories : 0;
+  const remainingCalories = Math.max(0, totalCalories - consumedCalories);
   const progress = ((totalCalories - remainingCalories) / totalCalories) * 100;
 
   const radius = 50;

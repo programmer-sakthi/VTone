@@ -113,7 +113,7 @@ const WorkoutPlan = ({ navigation }: any) => {
             <View className="mb-4 h-px w-full bg-gray-400" />
             <WorkoutStats
               minutes={parseInt(workoutPlanDetails.workoutPlanTime) || 45}
-              calories={190}
+              calories={assignedWorkout.caloriesBurned || 0}
               sets="3 - 4"
             />
 

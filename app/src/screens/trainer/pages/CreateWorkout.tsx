@@ -1,6 +1,5 @@
 import { Picker } from '@react-native-picker/picker';
 import { useRoute } from '@react-navigation/native';
-import { ResizeMode, Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
 import { useContext, useEffect, useState } from 'react';
 import {
@@ -16,15 +15,17 @@ import {
   View,
 } from 'react-native';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
+import VideoPreviewer from '~/components/VideoPreviewer';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import ImageUploadBox from '../components/ImageUploadBox';
+import { MUSCLE_OPTIONS } from '../utils/muscles';
 
 const CreateWorkout = ({ navigation }: any) => {
   const route = useRoute();
   const [exerciseName, setExerciseName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [targetMuscles, setTargetMuscles] = useState<string[]>([]);
-  const [muscleName, setMuscleName] = useState<string>('');
+  const [primaryMuscle, setPrimaryMuscle] = useState<string>('');
+  const [secondaryMuscle, setSecondaryMuscle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -50,15 +51,6 @@ const CreateWorkout = ({ navigation }: any) => {
     })();
   }, []);
 
-  const handleAddMuscle = () => {
-    if (muscleName.trim()) {
-      setTargetMuscles([...targetMuscles, muscleName.trim()]);
-      setMuscleName('');
-    } else {
-      Alert.alert('Error', 'Muscle name cannot be empty.');
-    }
-  };
-
   const handleExerciseTypeChange = (type: 'reps' | 'repsAndWeight' | 'time') => {
     setExerciseType(type);
     switch (type) {
@@ -83,8 +75,8 @@ const CreateWorkout = ({ navigation }: any) => {
       Alert.alert('Error', 'Description is required.');
       return;
     }
-    if (!targetMuscles.length) {
-      Alert.alert('Error', 'Add at least one target muscle.');
+    if (!primaryMuscle) {
+      Alert.alert('Error', 'Please select a primary muscle.');
       return;
     }
     if (!selectedImageUri) {
@@ -101,7 +93,8 @@ const CreateWorkout = ({ navigation }: any) => {
       const workoutData = {
         workoutName: exerciseName.trim(),
         description: description.trim(),
-        targetMuscles,
+        primaryMuscle,
+        secondaryMuscle,
         workoutPicture: selectedImageUri,
         workoutVideo: workoutVideoUri,
         exerciseType,
@@ -123,10 +116,6 @@ const CreateWorkout = ({ navigation }: any) => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    console.log(route.name);
-  }, []);
 
   const pickVideo = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -172,36 +161,34 @@ const CreateWorkout = ({ navigation }: any) => {
             className="mb-6 h-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
           />
 
-          {/* Target Muscles */}
-          <Text className="mb-1 text-xl font-semibold text-white">Target Muscles</Text>
-          {targetMuscles.length > 0 && (
-            <View className="flex-row flex-wrap items-center gap-6 py-3">
-              {targetMuscles.map((muscle, idx) => (
-                <View
-                  key={idx}
-                  className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
-                  <Text className="text-lg font-semibold text-white">{muscle}</Text>
-                  <TouchableOpacity
-                    onPress={() => setTargetMuscles((t) => t.filter((_, i) => i !== idx))}>
-                    <Text className="text-lg font-semibold text-red-600">X</Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          )}
+          {/* Primary Muscle */}
+          <Text className="mb-1 text-xl font-semibold text-white">Primary Muscle</Text>
           <View className="mb-6 flex-row items-center gap-4 py-3">
-            <TextInput
-              placeholder="eg: Forearms"
-              placeholderTextColor="#A1A1AA"
-              value={muscleName}
-              onChangeText={setMuscleName}
-              className="h-16 flex-1 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
-            />
-            <TouchableOpacity
-              className="h-16 items-center justify-center rounded-xl bg-red-600 px-10"
-              onPress={handleAddMuscle}>
-              <Text className="text-lg font-semibold text-white">Add</Text>
-            </TouchableOpacity>
+            <Picker
+              selectedValue={primaryMuscle}
+              onValueChange={(value) => setPrimaryMuscle(value)}
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
+              <Picker.Item label="Select Primary Muscle" value="" />
+              {MUSCLE_OPTIONS.map((muscle) => (
+                <Picker.Item key={muscle} label={muscle} value={muscle} />
+              ))}
+            </Picker>
+          </View>
+
+          {/* Secondary Muscle */}
+          <Text className="mb-1 text-xl font-semibold text-white">Secondary Muscle</Text>
+          <View className="mb-6 flex-row items-center gap-4 py-3">
+            <Picker
+              selectedValue={secondaryMuscle}
+              onValueChange={(value) => setSecondaryMuscle(value)}
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
+              <Picker.Item label="Select Secondary Muscle" value="" />
+              {MUSCLE_OPTIONS.map((muscle) => (
+                <Picker.Item key={muscle} label={muscle} value={muscle} />
+              ))}
+            </Picker>
           </View>
 
           {/* Thumbnail Upload */}
@@ -218,16 +205,8 @@ const CreateWorkout = ({ navigation }: any) => {
             </Text>
           </TouchableOpacity>
           {workoutVideoUri && (
-            <View className="mb-6 overflow-hidden rounded-xl bg-gray-900 p-4">
-              <Video
-                source={{ uri: workoutVideoUri }}
-                style={{ width: '100%', height: 400 }}
-                className="rounded-2xl"
-                useNativeControls
-                resizeMode={ResizeMode.CONTAIN}
-                shouldPlay={true}
-                isLooping={true}
-              />
+            <View className="mb-6 h-[400px] overflow-hidden rounded-xl bg-gray-900">
+              <VideoPreviewer videoUrl={workoutVideoUri} />
             </View>
           )}
 
@@ -237,7 +216,8 @@ const CreateWorkout = ({ navigation }: any) => {
             <Picker
               selectedValue={exerciseType}
               onValueChange={(value) => handleExerciseTypeChange(value)}
-              style={{ flex: 1 }}>
+              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
+              className="rounded-xl bg-gray-900">
               <Picker.Item label="Reps Only" value="reps" />
               <Picker.Item label="Reps and Weight" value="repsAndWeight" />
               <Picker.Item label="Time Based" value="time" />
@@ -253,27 +233,10 @@ const CreateWorkout = ({ navigation }: any) => {
                   key={idx}
                   className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
                   <Text className="text-lg font-semibold text-white">{unit}</Text>
-                  <TouchableOpacity onPress={() => setUnits((u) => u.filter((_, i) => i !== idx))}>
-                    <Text className="text-lg font-semibold text-red-600">X</Text>
-                  </TouchableOpacity>
                 </View>
               ))}
             </View>
           )}
-          <View className="mb-6 flex-row items-center gap-4 py-3">
-            <TextInput
-              placeholder="eg: Weight"
-              placeholderTextColor="#A1A1AA"
-              value={muscleName}
-              onChangeText={setMuscleName}
-              className="h-16 flex-1 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
-            />
-            <TouchableOpacity
-              className="h-16 items-center justify-center rounded-xl bg-red-600 px-10"
-              onPress={() => setUnits((u) => [...u, muscleName.trim()])}>
-              <Text className="text-lg font-semibold text-white">Add</Text>
-            </TouchableOpacity>
-          </View>
 
           {/* Save Button */}
           <TouchableOpacity

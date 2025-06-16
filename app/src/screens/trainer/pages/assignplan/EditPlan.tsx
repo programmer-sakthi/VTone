@@ -29,11 +29,13 @@ interface ExerciseWithSets {
   exerciseType: 'reps' | 'repsAndWeight' | 'time';
 }
 
-interface WorkoutData {
+interface Workout {
   workoutName: string;
   workoutPicture: string;
-  targetMuscles: string[];
+  primaryMuscle: string;
+  secondaryMuscle: string;
   exerciseType: 'reps' | 'repsAndWeight' | 'time';
+  units: string[];
 }
 
 interface RouteParams {
@@ -57,6 +59,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   const [modalVisible, setModalVisible] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
+  const [caloriesBurned, setCaloriesBurned] = useState<string>('');
   const [exerciseSets, setExerciseSets] = useState<{ [key: string]: ExerciseSet[] }>(() => {
     // Initialize with existing exercises only if this is the currently assigned plan
     const initialSets: { [key: string]: ExerciseSet[] } = {};
@@ -76,9 +79,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
   ]);
   const [workoutDetails, setWorkoutDetails] = useState<{
     workoutPicture: string;
-    targetMuscles: string[];
+    primaryMuscle: string;
+    secondaryMuscle: string;
     exerciseType: 'reps' | 'repsAndWeight' | 'time';
-  }>({ workoutPicture: '', targetMuscles: [], exerciseType: 'reps' });
+  }>({ workoutPicture: '', primaryMuscle: '', secondaryMuscle: '', exerciseType: 'reps' });
   const [searchQuery, setSearchQuery] = useState('');
   const [emergencyExercises, setEmergencyExercises] = useState<string[]>(() => {
     // Initialize emergency exercises only if this is the currently assigned plan
@@ -185,8 +189,9 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
     if (workout) {
       setWorkoutDetails({
         workoutPicture: workout.workoutPicture,
-        targetMuscles: workout.targetMuscles,
-        exerciseType: workout.exerciseType || 'reps',
+        primaryMuscle: workout.primaryMuscle,
+        secondaryMuscle: workout.secondaryMuscle,
+        exerciseType: workout.exerciseType,
       });
     }
     setModalVisible(true);
@@ -208,10 +213,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
   const handleAssignPlan = async () => {
     // Check if required data exists
-    if (!clientId || !selectedDate || !plan?.workoutPlanId) {
+    if (!clientId || !selectedDate || !plan?.workoutPlanId || !caloriesBurned) {
       Alert.alert(
         'Error',
-        'Missing required information. Please ensure client and date are selected.',
+        'Missing required information. Please ensure client, date, and calories are entered.',
         [
           {
             text: 'Go Back',
@@ -219,6 +224,13 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           },
         ]
       );
+      return;
+    }
+
+    // Validate calories input
+    const calories = Number(caloriesBurned);
+    if (isNaN(calories) || calories <= 0) {
+      Alert.alert('Error', 'Please enter a valid number of calories burned.');
       return;
     }
 
@@ -359,7 +371,8 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
         clientId,
         selectedDate,
         plan.workoutPlanId,
-        allExercises
+        allExercises,
+        calories
       );
 
       if (result.success) {
@@ -410,6 +423,18 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
             <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
           </View>
 
+          <View className="mb-6 rounded-2xl bg-gray-90 p-4">
+            <Text className="mb-2 text-lg font-semibold text-white">Calories Burned:</Text>
+            <TextInput
+              placeholder="Enter calories burned"
+              placeholderTextColor="#71717A"
+              value={caloriesBurned}
+              onChangeText={setCaloriesBurned}
+              className="rounded-lg bg-black px-4 py-3 text-white"
+              keyboardType="numeric"
+            />
+          </View>
+
           <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises:</Text>
 
           {plan.exercises.map((exercise: any, index: number) => {
@@ -429,9 +454,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                       <View className="flex-1">
                         <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
                         <Text className="text-sm text-gray-400">Type: {exerciseType}</Text>
-                        {workout?.targetMuscles && (
+                        {workout?.primaryMuscle && (
                           <Text className="text-sm text-gray-400">
-                            {workout.targetMuscles.join(', ')}
+                            {workout.primaryMuscle}
+                            {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                           </Text>
                         )}
                       </View>
@@ -502,9 +528,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                           <View className="flex-row items-center justify-between">
                             <View className="flex-1">
                               <Text className="text-lg font-bold text-white">{workoutName}</Text>
-                              {workout?.targetMuscles && (
+                              {workout?.primaryMuscle && (
                                 <Text className="text-sm text-gray-400">
-                                  {workout.targetMuscles.join(', ')}
+                                  {workout.primaryMuscle}
+                                  {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                                 </Text>
                               )}
                             </View>
@@ -584,7 +611,8 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                               {workout.workoutName}
                             </Text>
                             <Text className="text-sm text-gray-400">
-                              {workout.targetMuscles.join(', ')}
+                              {workout.primaryMuscle}
+                              {workout.secondaryMuscle ? `, ${workout.secondaryMuscle}` : ''}
                             </Text>
                           </View>
                           <TouchableOpacity

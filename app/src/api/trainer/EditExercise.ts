@@ -1,6 +1,5 @@
-import { doc, setDoc, updateDoc } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { db } from "~/firebase/firebaseConfig";
-import axios from "axios";
 
 const BACKEND_URL = process.env.BACKEND_URL;
 const SERVER_UPDATE_URL = `${BACKEND_URL}/api/cloudinary/uploadExercisePicture`;
@@ -12,37 +11,24 @@ const SERVER_UPDATE_URL = `${BACKEND_URL}/api/cloudinary/uploadExercisePicture`;
  * @returns A promise resolving to a success message or rejecting with an error message.
  */
 
-export const HandleUpdateExercise = async (exercise: any) => {
-  let workoutPictureUrl = exercise.workoutPicture;
-
-  // Upload to Cloudinary if local file
-  if (workoutPictureUrl.startsWith('file://')) {
-    const fileFormat = workoutPictureUrl.split('.').pop() || 'jpeg';
-    const formData = new FormData();
-    formData.append('file', {
-      uri: workoutPictureUrl,
-      type: `image/${fileFormat}`,
-      name: `${exercise.workoutName}.${fileFormat}`,
-    } as any);
-    formData.append('workoutName', exercise.workoutName);
-
-    console.log("Uploading to Cloudinary:", SERVER_UPDATE_URL, formData);
-    const response = await axios.post(SERVER_UPDATE_URL, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+export const HandleUpdateExercise = async (exercise: {
+  workoutName: string;
+  description: string;
+  primaryMuscle: string;
+  secondaryMuscle: string;
+  workoutPicture: string;
+  workoutVideo: string;
+  exerciseType: 'reps' | 'repsAndWeight' | 'time';
+  units: string[];
+}): Promise<{ success: boolean; message: string }> => {
+  try {
+    const workoutRef = doc(db, 'Workouts', exercise.workoutName);
+    await setDoc(workoutRef, {
+      ...exercise,
     });
-    console.log("Cloudinary upload response:", response.data);
-
-    workoutPictureUrl = response.data.url;
+    return { success: true, message: 'Exercise updated successfully' };
+  } catch (err: any) {
+    console.error('Error:', err);
+    return { success: false, message: `Error: ${err.message}` };
   }
-
-  // Update Firestore using workoutName as doc ID
-  const exerciseRef = doc(db, 'Workouts', exercise.workoutName);
-  await updateDoc(exerciseRef, {
-    workoutName: exercise.workoutName,
-    description: exercise.description,
-    targetMuscles: exercise.targetMuscles,
-    workoutPicture: workoutPictureUrl,
-  });
-
-  return workoutPictureUrl;
 };
