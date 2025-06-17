@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useContext, useEffect, useState } from 'react';
 import { Animated, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SetReps, getWorkoutEntries } from '~/api/client/AddWorkoutLog';
@@ -39,6 +38,16 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
   const [loggedSets, setLoggedSets] = useState<SetReps[]>([]);
   const { user } = useContext(UserContext);
   const clientId = user?.id!;
+  const fadeAnim = useState(new Animated.Value(0))[0];
+
+  useEffect(() => {
+    // Fade in animation when component mounts
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  }, [fadeAnim]);
 
   useEffect(() => {
     (async () => {
@@ -49,7 +58,7 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
   }, [clientId, workoutName]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#111214' }}>
+    <Animated.View style={{ flex: 1, backgroundColor: '#111214', opacity: fadeAnim }}>
       <View
         style={{
           height: 16,
@@ -60,7 +69,11 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
       />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
-        style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+        style={{ paddingHorizontal: 16, paddingTop: 16 }}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        scrollEventThrottle={16}
+        removeClippedSubviews={true}>
         <Text className="align-center text-2xl font-bold text-white">{workoutName}</Text>
         <BodyHighlighter
           scale={0.9}
@@ -175,16 +188,16 @@ const WorkoutDetails = ({ translateY, hideModelPanel, workoutData }: WorkoutDeta
       <TouchableOpacity
         onPress={hideModelPanel}
         style={{
-          position: 'absolute',
-          right: 16,
-          top: 16,
-          backgroundColor: '#1f2937',
-          padding: 8,
-          borderRadius: 20,
+          marginHorizontal: 16,
+          marginBottom: 20,
+          backgroundColor: '#ff5757',
+          paddingVertical: 16,
+          borderRadius: 12,
+          alignItems: 'center',
         }}>
-        <Ionicons name="close" size={24} color="white" />
+        <Text style={{ color: 'white', fontSize: 18, fontWeight: 'bold' }}>Close</Text>
       </TouchableOpacity>
-    </View>
+    </Animated.View>
   );
 };
 

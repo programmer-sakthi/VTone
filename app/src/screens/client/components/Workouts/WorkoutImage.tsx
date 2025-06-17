@@ -11,7 +11,7 @@ const WorkoutImage = ({ imageUrl, fallbackImage }: WorkoutImageProps) => {
       <Image
         source={imageUrl ? { uri: imageUrl } : fallbackImage}
         style={styles.image}
-        resizeMode="cover"
+        resizeMode="contain"
       />
     </View>
   );

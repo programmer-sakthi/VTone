@@ -292,7 +292,7 @@ const WorkoutFlow = ({ navigation }: any) => {
     setShowWorkoutDetails(true);
     Animated.timing(translateY, {
       toValue: 0,
-      duration: 300,
+      duration: 500,
       useNativeDriver: true,
     }).start();
   };
@@ -300,7 +300,7 @@ const WorkoutFlow = ({ navigation }: any) => {
   const hideDetails = () => {
     Animated.timing(translateY, {
       toValue: HALF_SCREEN,
-      duration: 300,
+      duration: 500,
       useNativeDriver: true,
     }).start(() => setShowWorkoutDetails(false));
   };
