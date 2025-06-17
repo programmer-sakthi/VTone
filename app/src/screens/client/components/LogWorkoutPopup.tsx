@@ -11,9 +11,19 @@ interface LogWorkoutPopupProps {
   onClose: () => void;
   onAdd: (data: WorkoutUnit) => void;
   availableUnits: WorkoutUnit;
+  isFinalSet?: boolean;
+  totalSets?: number;
+  workoutName?: string;
 }
 
-const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProps) => {
+const LogWorkoutPopup = ({
+  onClose,
+  onAdd,
+  availableUnits,
+  isFinalSet = false,
+  totalSets = 0,
+  workoutName = 'Workout',
+}: LogWorkoutPopupProps) => {
   const [units, setUnits] = useState<WorkoutUnit>({});
 
   const handleSave = () => {
@@ -41,7 +51,15 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
       onPress={onClose}>
       <View className="w-full rounded-3xl bg-[#393C43] p-8">
         <Text className="text-2xl font-semibold text-white">Log Your Progress</Text>
-        <Text className="mt-1 text-lg text-gray-300">Track your performance for this exercise</Text>
+        {isFinalSet ? (
+          <Text className="mt-1 text-lg text-gray-300">
+            Complete {workoutName} - All {totalSets} sets will be logged
+          </Text>
+        ) : (
+          <Text className="mt-1 text-lg text-gray-300">
+            Track your performance for this exercise
+          </Text>
+        )}
 
         <View className="my-6 h-px bg-gray-600" />
 
@@ -96,7 +114,9 @@ const LogWorkoutPopup = ({ onClose, onAdd, availableUnits }: LogWorkoutPopupProp
         <TouchableOpacity
           className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
           onPress={handleSave}>
-          <Text className="text-base text-xl font-semibold text-white">Save Progress</Text>
+          <Text className="text-base text-xl font-semibold text-white">
+            {isFinalSet ? 'Complete Workout' : 'Save Progress'}
+          </Text>
         </TouchableOpacity>
       </View>
     </Pressable>

@@ -276,13 +276,35 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (!clientId) return;
 
     const today = getToday();
-    await logWorkoutProgress({
-      clientId,
-      date: today,
-      exerciseId: workout.exerciseId,
-      setNumber: currentSetIndex + 1,
-      units,
-    });
+    const currentWorkoutSets = workout.sets || [];
+    const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
+
+    if (isLastSet) {
+      // Log all sets for the current workout
+      for (let i = 0; i < currentWorkoutSets.length; i++) {
+        const setData = currentWorkoutSets[i];
+        await logWorkoutProgress({
+          clientId,
+          date: today,
+          exerciseId: workout.exerciseId,
+          setNumber: i + 1,
+          units: {
+            reps: setData.reps ? parseInt(setData.reps) : undefined,
+            time: setData.time ? parseInt(setData.time) : undefined,
+            weight: setData.weight ? parseInt(setData.weight) : undefined,
+          },
+        });
+      }
+    } else {
+      // This should not happen with the new logic, but keeping for safety
+      await logWorkoutProgress({
+        clientId,
+        date: today,
+        exerciseId: workout.exerciseId,
+        setNumber: currentSetIndex + 1,
+        units,
+      });
+    }
 
     setIsModalVisible(false);
     nextSetOrWorkout();
@@ -435,11 +457,13 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (isLastSet && isLastWorkout) {
       setIsCompleted(true);
     } else if (isLastSet) {
+      // Move to next workout
       const nextWorkout = currentWorkoutIndex + 1;
       setCurrentWorkoutIndex(nextWorkout);
       setCurrentSetIndex(0);
       setSeconds(0);
     } else {
+      // This should not happen with the new logic, but keeping for safety
       setCurrentSetIndex(currentSetIndex + 1);
     }
   };
@@ -612,7 +636,17 @@ const WorkoutFlow = ({ navigation }: any) => {
         onPrevious={prevSetOrWorkout}
         onNext={async () => {
           await stopVideo();
-          setIsModalVisible(true);
+          const currentWorkoutSets = workout.sets || [];
+          const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
+
+          // Only show log popup on the final set of each workout
+          if (isLastSet) {
+            setIsModalVisible(true);
+          } else {
+            // For non-final sets, just advance to next set
+            setCurrentSetIndex(currentSetIndex + 1);
+            setSeconds(0);
+          }
         }}
       />
 
@@ -625,6 +659,9 @@ const WorkoutFlow = ({ navigation }: any) => {
           }}
           onAdd={handleLogAndAdvance}
           availableUnits={workout.sets?.[currentSetIndex] || {}}
+          isFinalSet={true}
+          totalSets={workout.sets?.length || 0}
+          workoutName={workoutDetails?.workoutName || workout.exerciseId || 'Unknown Workout'}
         />
       )}
 
