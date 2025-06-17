@@ -464,7 +464,6 @@ const WorkoutFlow = ({ navigation }: any) => {
 
       // Add attendance and points
       await addAttendance();
-      await addPoints(user?.id, 10);
 
       // Navigate back to home
       navigation.navigate('ClientHome');

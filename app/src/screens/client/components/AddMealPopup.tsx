@@ -1,7 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { getTodayTotal, getWeeklyMealStats } from '~/api/client/getweekCaloriesData';
 import { addMeal, getMeals } from '~/api/client/meals';
+import { addPoints } from '~/api/client/pointsService';
+import { UserContext } from '~/context/ClientContext';
 
 interface FoodItem {
   food_description: string;
@@ -38,6 +41,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
   });
   const [unitInfo, setUnitInfo] = useState<NutritionInfo | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const { user } = useContext(UserContext);
 
   // Generic extraction: any unit after the number in 'Per X unit'
   const extractNutritionValues = (description: string): NutritionInfo | null => {
@@ -107,6 +111,14 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
 
       console.log('Saving meal data:', mealData); // Debug log
       await addMeal(userId, mealType, mealData, date);
+
+      if (await getTodayTotal(userId, user?.goals.dailyCalories || 0)) {
+        await addPoints(userId, 10);
+      }
+      const tt = await getWeeklyMealStats(userId, user?.goals.dailyCalories || 0);
+      if (tt === 7) {
+        await addPoints(userId, 100);
+      }
 
       // Fetch updated meals data
       const updatedMeals = await getMeals(userId, date);

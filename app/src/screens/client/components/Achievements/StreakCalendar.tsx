@@ -24,7 +24,8 @@ const StreakCalendar: React.FC<StreakCalendarProps> = ({ clientId }) => {
     const fetchWeek = async () => {
       setLoading(true);
       try {
-        const data = await getCurrentWeekAttendance(clientId);
+        const data = await getCurrentWeekAttendance();
+        console.log(data);
         setWeekData(data);
       } catch (err) {
         console.error('Error fetching weekly attendance:', err);
