@@ -65,6 +65,7 @@ export const addPoints = async (clientId: string, amount: number): Promise<void>
 
   // Ensure fields exist
   await initClient(clientId);
+  console.log('am');
 
   // Atomic increment
   await updateDoc(clientRef, { points: increment(amount) });

@@ -55,7 +55,7 @@ export default function ClientLeaderboard({ navigation }: ClientLeaderboardProps
     return () => {
       cancelled = true;
     };
-  }, [trainerRef]);
+  }, [trainerRef, isPublic]);
 
   // ④ Sort clients by points desc
   const sortedClients = useMemo(() => [...clients].sort((a, b) => b.points - a.points), [clients]);
@@ -65,6 +65,13 @@ export default function ClientLeaderboard({ navigation }: ClientLeaderboardProps
     if (!clientId) return;
     setPublicStatus(clientId, true)
       .then(() => setIsPublic(true))
+      .catch(console.error);
+  };
+
+  const handleMakePrivate = () => {
+    if (!clientId) return;
+    setPublicStatus(clientId, false)
+      .then(() => setIsPublic(false))
       .catch(console.error);
   };
 
@@ -92,6 +99,11 @@ export default function ClientLeaderboard({ navigation }: ClientLeaderboardProps
         {!isPublic && (
           <TouchableOpacity style={styles.publicButton} onPress={handleMakePublic}>
             <Text style={styles.publicButtonText}>Make Profile Public</Text>
+          </TouchableOpacity>
+        )}
+        {isPublic && (
+          <TouchableOpacity style={styles.publicButton} onPress={handleMakePrivate}>
+            <Text style={styles.publicButtonText}>Make Profile Private</Text>
           </TouchableOpacity>
         )}
       </LinearGradient>

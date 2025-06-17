@@ -78,7 +78,11 @@ const normalizeAttendanceData = (attendanceData: { [key: string]: number[] }, to
   return normalizedData;
 };
 
-// Add attendance for today
+
+/**
+ * Add attendance for today and update streak/points.
+ * If the user attended 6 days this current week, award a bonus 100 points.
+ */
 export const addAttendance = async () => {
   const clientId = await AsyncStorage.getItem('userId');
   if (!clientId) throw new Error('Client ID not found');
@@ -91,38 +95,33 @@ export const addAttendance = async () => {
   const year = today.getFullYear();
   const monthIndex = today.getMonth();
   const dayOfMonth = today.getDate();
-
   const monthName = today.toLocaleString('default', { month: 'short' }).toLowerCase();
   const monthKey = `${monthName}${year}`;
 
   const attendanceData = clientData.attendance || {};
   const normalizedAttendanceData = normalizeAttendanceData(attendanceData, today);
 
-  // Check previous day's attendance
+  // Check yesterday for streak
   const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayMonthName = yesterday.toLocaleString('default', { month: 'short' }).toLowerCase();
-  const yesterdayMonthKey = `${yesterdayMonthName}${yesterday.getFullYear()}`;
-  const yesterdayDay = yesterday.getDate() - 1;
+  yesterday.setDate(today.getDate() - 1);
+  const yName = yesterday.toLocaleString('default', { month: 'short' }).toLowerCase();
+  const yKey = `${yName}${yesterday.getFullYear()}`;
+  const yDayIdx = yesterday.getDate() - 1;
 
   let currentStreak = clientData.streak || 0;
   let points = clientData.points || 0;
 
-  // Check if attended yesterday
   if (
-    normalizedAttendanceData[yesterdayMonthKey] &&
-    normalizedAttendanceData[yesterdayMonthKey][yesterdayDay] === PRESENT
+    normalizedAttendanceData[yKey] &&
+    normalizedAttendanceData[yKey][yDayIdx] === PRESENT
   ) {
     currentStreak += 1;
   } else {
     currentStreak = 1;
   }
 
-  // Add points
-  points += 10;
-
+  // Mark today's attendance
   if (!normalizedAttendanceData[monthKey]) {
-    // Limit to latest 3 months
     const existingMonths = Object.keys(normalizedAttendanceData);
     if (existingMonths.length >= 3) {
       const sorted = existingMonths.sort((a, b) => {
@@ -131,20 +130,30 @@ export const addAttendance = async () => {
       });
       delete normalizedAttendanceData[sorted[0]];
     }
-
     normalizedAttendanceData[monthKey] = buildAttendanceArray(year, monthIndex, dayOfMonth);
   } else {
-    // Just update today's index to PRESENT
-    const monthAttendance = normalizedAttendanceData[monthKey];
-    monthAttendance[dayOfMonth - 1] = PRESENT;
+    normalizedAttendanceData[monthKey][dayOfMonth - 1] = PRESENT;
   }
 
+  // Base points for attendance
+  points += 10;
+
+  // Check current week attendance for bonus
+  const weekInfo = await getCurrentWeekAttendance();
+  const attendedDays = weekInfo.weekAttendance.filter(status => status === PRESENT).length;
+  console.log(attendedDays, weekInfo);
+  if (attendedDays >= 5) {
+    points += 100;
+  }
+
+  // Persist updates
   await updateDoc(clientRef, {
     attendance: normalizedAttendanceData,
     streak: currentStreak,
-    points: points,
+    points,
   });
 };
+
 
 // Get current week's attendance
 export const getCurrentWeekAttendance = async () => {
