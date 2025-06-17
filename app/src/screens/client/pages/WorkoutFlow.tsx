@@ -58,6 +58,7 @@ const WorkoutFlow = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [videoError, setVideoError] = useState(false);
   const [workoutDetails, setWorkoutDetails] = useState<any>(null);
+  const spinValue = useRef(new Animated.Value(0)).current;
 
   // Helper functions for video handling
   const isValidVideoUrl = (url: string) => {
@@ -201,8 +202,24 @@ const WorkoutFlow = ({ navigation }: any) => {
       setIsVideoPlaying(false);
       setIsRunning(false);
       setVideoError(false);
+      setIsVideoLoading(false);
     }
   }, [currentWorkoutIndex, currentSetIndex, todayWorkout]);
+
+  // Spinning animation for loading spinner
+  useEffect(() => {
+    if (isVideoLoading) {
+      const spinAnimation = Animated.loop(
+        Animated.timing(spinValue, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        })
+      );
+      spinAnimation.start();
+      return () => spinAnimation.stop();
+    }
+  }, [isVideoLoading, spinValue]);
 
   if (isLoading) {
     return <LoaderSpinner />;
@@ -259,13 +276,35 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (!clientId) return;
 
     const today = getToday();
-    await logWorkoutProgress({
-      clientId,
-      date: today,
-      exerciseId: workout.exerciseId,
-      setNumber: currentSetIndex + 1,
-      units,
-    });
+    const currentWorkoutSets = workout.sets || [];
+    const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
+
+    if (isLastSet) {
+      // Log all sets for the current workout
+      for (let i = 0; i < currentWorkoutSets.length; i++) {
+        const setData = currentWorkoutSets[i];
+        await logWorkoutProgress({
+          clientId,
+          date: today,
+          exerciseId: workout.exerciseId,
+          setNumber: i + 1,
+          units: {
+            reps: setData.reps ? parseInt(setData.reps) : undefined,
+            time: setData.time ? parseInt(setData.time) : undefined,
+            weight: setData.weight ? parseInt(setData.weight) : undefined,
+          },
+        });
+      }
+    } else {
+      // This should not happen with the new logic, but keeping for safety
+      await logWorkoutProgress({
+        clientId,
+        date: today,
+        exerciseId: workout.exerciseId,
+        setNumber: currentSetIndex + 1,
+        units,
+      });
+    }
 
     setIsModalVisible(false);
     nextSetOrWorkout();
@@ -275,7 +314,7 @@ const WorkoutFlow = ({ navigation }: any) => {
     setShowWorkoutDetails(true);
     Animated.timing(translateY, {
       toValue: 0,
-      duration: 300,
+      duration: 500,
       useNativeDriver: true,
     }).start();
   };
@@ -283,7 +322,7 @@ const WorkoutFlow = ({ navigation }: any) => {
   const hideDetails = () => {
     Animated.timing(translateY, {
       toValue: HALF_SCREEN,
-      duration: 300,
+      duration: 500,
       useNativeDriver: true,
     }).start(() => setShowWorkoutDetails(false));
   };
@@ -418,11 +457,13 @@ const WorkoutFlow = ({ navigation }: any) => {
     if (isLastSet && isLastWorkout) {
       setIsCompleted(true);
     } else if (isLastSet) {
+      // Move to next workout
       const nextWorkout = currentWorkoutIndex + 1;
       setCurrentWorkoutIndex(nextWorkout);
       setCurrentSetIndex(0);
       setSeconds(0);
     } else {
+      // This should not happen with the new logic, but keeping for safety
       setCurrentSetIndex(currentSetIndex + 1);
     }
   };
@@ -464,6 +505,7 @@ const WorkoutFlow = ({ navigation }: any) => {
 
       // Add attendance and points
       await addAttendance();
+      await addPoints(clientId, 10);
 
       // Navigate back to home
       navigation.navigate('ClientHome');
@@ -545,9 +587,26 @@ const WorkoutFlow = ({ navigation }: any) => {
       </View>
 
       {/* Loading indicator for video - only in media area */}
-      {isVideoLoading && (
+      {isVideoLoading && !isModalVisible && (
         <View style={[styles.mediaContainer, styles.loadingContainer]}>
-          <Text style={styles.loadingText}>Loading video...</Text>
+          <View style={styles.loadingContent}>
+            <Animated.View
+              style={[
+                styles.loadingSpinner,
+                {
+                  transform: [
+                    {
+                      rotate: spinValue.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0deg', '360deg'],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            />
+            <Text style={styles.loadingText}>Loading video...</Text>
+          </View>
         </View>
       )}
 
@@ -577,7 +636,17 @@ const WorkoutFlow = ({ navigation }: any) => {
         onPrevious={prevSetOrWorkout}
         onNext={async () => {
           await stopVideo();
-          setIsModalVisible(true);
+          const currentWorkoutSets = workout.sets || [];
+          const isLastSet = currentSetIndex === currentWorkoutSets.length - 1;
+
+          // Only show log popup on the final set of each workout
+          if (isLastSet) {
+            setIsModalVisible(true);
+          } else {
+            // For non-final sets, just advance to next set
+            setCurrentSetIndex(currentSetIndex + 1);
+            setSeconds(0);
+          }
         }}
       />
 
@@ -590,6 +659,9 @@ const WorkoutFlow = ({ navigation }: any) => {
           }}
           onAdd={handleLogAndAdvance}
           availableUnits={workout.sets?.[currentSetIndex] || {}}
+          isFinalSet={true}
+          totalSets={workout.sets?.length || 0}
+          workoutName={workoutDetails?.workoutName || workout.exerciseId || 'Unknown Workout'}
         />
       )}
 
@@ -629,7 +701,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: '60%', // Upper 60% of screen - above controls
+    height: '45%', // Upper 60% of screen - above controls
     overflow: 'hidden',
   },
   videoOverlay: {
@@ -652,8 +724,25 @@ const styles = StyleSheet.create({
   loadingContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    zIndex: 5,
+    backgroundColor: 'transparent',
+    zIndex: 1,
+  },
+  loadingContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 20,
+  },
+  loadingSpinner: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'white',
+    borderTopColor: 'transparent',
+    marginRight: 8,
   },
   loadingText: {
     color: 'white',
@@ -663,7 +752,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0,0,0,0.5)',
-    zIndex: 5,
+    zIndex: 1,
   },
   errorText: {
     color: '#ff6b6b',

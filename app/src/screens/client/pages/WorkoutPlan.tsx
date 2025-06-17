@@ -91,7 +91,9 @@ const WorkoutPlan = ({ navigation }: any) => {
         onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={24} color="white" />
       </TouchableOpacity>
-      <View className="absolute left-0 right-0 top-0 z-0 h-[700px]">
+
+      {/* Background image only for top portion */}
+      <View className="absolute left-0 right-0 top-0 z-0 h-[420px]">
         <Image
           source={{ uri: workoutPlanDetails.workoutPlanPicture }}
           resizeMode="cover"
@@ -100,8 +102,8 @@ const WorkoutPlan = ({ navigation }: any) => {
         <View className="absolute inset-0 bg-black/40" />
       </View>
 
-      <ScrollView className="sticky">
-        <View className="pb-20 pt-96">
+      <ScrollView className="flex-1">
+        <View className="pb-20 pt-80">
           <WorkoutHeader
             exerciseCount={assignedWorkout.exercises?.length || 0}
             date={formatDate(today)}
@@ -135,32 +137,18 @@ const WorkoutPlan = ({ navigation }: any) => {
               );
             })}
 
-            {/* {selectedWorkout && user?.id && (
-              <View className="mt-4">
-                <ProgressiveOverloadGraph
-                  clientId={user.id}
-                  workoutName={selectedWorkout}
-                  type="weight"
-                />
-                <ProgressiveOverloadGraph
-                  clientId={user.id}
-                  workoutName={selectedWorkout}
-                  type="reps"
-                />
-              </View>
-            )} */}
+            {/* Start Workout button inside the workout list container */}
+            <View className="mb-4 mt-8">
+              <TouchableOpacity
+                className="flex-row items-center justify-center rounded-full bg-red-500 p-4"
+                onPress={() => navigation.navigate('WorkoutFlow')}>
+                <Ionicons name="timer-outline" size={20} color="white" />
+                <Text className="ml-2 text-2xl font-semibold text-white">Start Workout</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </ScrollView>
-
-      <View className="absolute bottom-4 left-4 right-4 z-10">
-        <TouchableOpacity
-          className="flex-row items-center justify-center rounded-full bg-red-500 p-4"
-          onPress={() => navigation.navigate('WorkoutFlow')}>
-          <Ionicons name="timer-outline" size={20} color="white" />
-          <Text className="ml-2 text-2xl font-semibold text-white">Start Workout</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 };
