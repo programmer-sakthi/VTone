@@ -101,3 +101,27 @@ export async function getWeeklyMealStats(
 
   return totalDaysMet;
 }
+
+export async function getTodayTotal(clientId: string, dailyCalorieGoal: number): Promise<boolean> {
+  const today = new Date();
+
+  const dateStr = toLocalDateString(today);
+
+  const meals: MealData | null = await getMeals(clientId, dateStr);
+  let totalCalories = 0;
+
+  if (meals) {
+    for (const mealItems of Object.values(meals)) {
+      for (const item of mealItems) {
+        totalCalories += item.calories || 0;
+      }
+    }
+  }
+  console.log(totalCalories);
+
+  if (totalCalories >= dailyCalorieGoal) {
+    return true;
+  }
+
+  return false;
+}

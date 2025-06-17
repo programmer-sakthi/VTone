@@ -48,7 +48,7 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
         }
       })
       .catch(console.error);
-  }, [user?.id, user?.trainerRef]);
+  }, []);
 
   return (
     <ScrollView className="flex-1 bg-black">

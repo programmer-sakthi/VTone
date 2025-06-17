@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { addMeal } from '~/api/client/meals';
+import { addMeal, getMeals } from '~/api/client/meals';
 import { createRecipe, deleteRecipe, getRecipes } from '~/api/client/recipes';
 import AddToRecipe from '../components/Recipe/AddToRecipe';
+import { UserContext } from '~/context/ClientContext';
+import { addPoints } from '~/api/client/pointsService';
+import { getTodayTotal, getWeeklyMealStats } from '~/api/client/getweekCaloriesData';
 
 interface FoodItem {
   food_name: string;
@@ -44,6 +47,7 @@ const MyRecipies = ({ navigation, route }: any) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const mealType = route?.params?.mealType || route?.params?.name;
   const date = route?.params?.date;
+  const { user } = useContext(UserContext);
 
   useEffect(() => {
     fetchRecipes();
@@ -135,7 +139,7 @@ const MyRecipies = ({ navigation, route }: any) => {
     navigation.navigate('RecipeDetails', { recipe });
   };
 
-  const calculateRecipeTotals = (items: FoodItem[]) => {
+  const calculateRecipeTotals = async (items: FoodItem[]) => {
     return items.reduce(
       (totals, item) => ({
         calories: totals.calories + (item.calories || 0),
@@ -167,6 +171,13 @@ const MyRecipies = ({ navigation, route }: any) => {
         await addMeal(userId, mealType, food, date);
       }
 
+      if (await getTodayTotal(userId, user?.goals.dailyCalories || 0)) {
+        await addPoints(userId, 10);
+      }
+      const tt = await getWeeklyMealStats(userId, user?.goals.dailyCalories || 0);
+      if (tt === 7) {
+        await addPoints(userId, 100);
+      }
       // Navigate back to DietPlan with updated meals
       navigation.navigate('DietPlan', {
         updatedMeals: {

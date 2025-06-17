@@ -141,8 +141,8 @@ export const addAttendance = async () => {
   // Check current week attendance for bonus
   const weekInfo = await getCurrentWeekAttendance();
   const attendedDays = weekInfo.weekAttendance.filter(status => status === PRESENT).length;
-  console.log(attendedDays);
-  if (attendedDays >= 6) {
+  console.log(attendedDays, weekInfo);
+  if (attendedDays >= 5) {
     points += 100;
   }
 
