@@ -559,9 +559,17 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                                   className="mb-2 flex-row items-center justify-between">
                                   <View className="flex-row items-center gap-2">
                                     <Text className="text-gray-400">Set {setIndex + 1}:</Text>
-                                    <Text className="text-white">{set.weight} kg</Text>
-                                    <Text className="text-gray-400">×</Text>
-                                    <Text className="text-white">{set.reps} reps</Text>
+                                    {workout?.exerciseType === 'repsAndWeight' && (
+                                      <>
+                                        <Text className="text-white">{set.weight} kg</Text>
+                                        <Text className="text-gray-400">×</Text>
+                                      </>
+                                    )}
+                                    <Text className="text-white">
+                                      {workout?.exerciseType === 'time'
+                                        ? `${set.time} minutes`
+                                        : `${set.reps} reps`}
+                                    </Text>
                                   </View>
                                   <TouchableOpacity
                                     onPress={() => handleDeleteSet(workoutName, setIndex)}
