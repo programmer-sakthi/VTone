@@ -1,4 +1,3 @@
-
 import CustomTabBar from '~/screens/admin/components/CustomTabBar';
 import CreateWorkout from '~/screens/trainer/pages/CreateWorkout';
 import ExerciseList from '~/screens/trainer/pages/ExerciseList';
@@ -12,6 +11,6 @@ const ExercisesTabNavigation = () => {
       <Tab.Screen name="Create Exercise" component={CreateWorkout} initialParams={{ plan: null }} />
     </Tab.Navigator>
   );
-}
+};
 
-export default ExercisesTabNavigation
+export default ExercisesTabNavigation;

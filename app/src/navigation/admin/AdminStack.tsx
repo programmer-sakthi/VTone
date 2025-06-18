@@ -25,20 +25,23 @@ const AdminStack: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   // Generic fetchData function
-  const fetchData = useCallback(async (fetcher?: () => Promise<any>, setter?: (data: any) => void) => {
-    if (fetcher && setter) {
-      const data = await fetcher();
-      setter(data);
-    } else {
-      // Default: fetch both
-      const [clientList, trainerList] = await Promise.all([
-        handleFetchClient(),
-        handleTrainerFetch(),
-      ]);
-      setClients(clientList);
-      setTrainers(trainerList);
-    }
-  }, []);
+  const fetchData = useCallback(
+    async (fetcher?: () => Promise<any>, setter?: (data: any) => void) => {
+      if (fetcher && setter) {
+        const data = await fetcher();
+        setter(data);
+      } else {
+        // Default: fetch both
+        const [clientList, trainerList] = await Promise.all([
+          handleFetchClient(),
+          handleTrainerFetch(),
+        ]);
+        setClients(clientList);
+        setTrainers(trainerList);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -57,7 +60,8 @@ const AdminStack: React.FC = () => {
   }
 
   return (
-    <AdminContext.Provider value={{ clients, setClients, trainers, setTrainers, fetchData, loading }}>
+    <AdminContext.Provider
+      value={{ clients, setClients, trainers, setTrainers, fetchData, loading }}>
       <Stack.Navigator
         initialRouteName="AdminHome"
         screenOptions={({ route }) => ({

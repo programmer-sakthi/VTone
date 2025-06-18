@@ -18,17 +18,16 @@ const AddExtraMeal = ({
   };
 
   return (
-    <Pressable className="absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-black/50 px-6"
+    <Pressable
+      className="absolute bottom-0 left-0 right-0 top-0 flex items-center justify-center bg-black/50 px-6"
       onPress={onClose}>
-      <View className="w-full rounded-3xl bg-[#393C43] p-8 mt-[300px]">
-        <Text className="text-white text-2xl font-semibold">Add Extra Meal</Text>
-        <Text className="text-gray-300 text-lg mt-1">
-          Not enough meal, just create more
-        </Text>
+      <View className="mt-[300px] w-full rounded-3xl bg-[#393C43] p-8">
+        <Text className="text-2xl font-semibold text-white">Add Extra Meal</Text>
+        <Text className="mt-1 text-lg text-gray-300">Not enough meal, just create more</Text>
 
-        <View className="h-px bg-gray-600 my-6" />
+        <View className="my-6 h-px bg-gray-600" />
 
-        <Text className="text-white font-semibold text-lg mb-2">Enter meal name</Text>
+        <Text className="mb-2 text-lg font-semibold text-white">Enter meal name</Text>
         <TextInput
           className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
           placeholder="eg: Snacks"
@@ -39,9 +38,8 @@ const AddExtraMeal = ({
 
         <TouchableOpacity
           className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
-          onPress={handleSave}
-        >
-          <Text className="text-white font-semibold text-base text-xl">Save Meal</Text>
+          onPress={handleSave}>
+          <Text className="text-base text-xl font-semibold text-white">Save Meal</Text>
         </TouchableOpacity>
       </View>
     </Pressable>

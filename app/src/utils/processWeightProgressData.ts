@@ -23,7 +23,7 @@ const getMonthKey = (date: Date): string => {
 const findClosestWeight = (date: Date, monthData: MonthData): number | null => {
   const currentMonthKey = getMonthKey(date);
   const prevMonthKey = getMonthKey(subDays(date, 1));
-  
+
   // Check current month
   if (monthData[currentMonthKey]) {
     const day = getDate(date).toString();
@@ -31,7 +31,7 @@ const findClosestWeight = (date: Date, monthData: MonthData): number | null => {
       return monthData[currentMonthKey][day];
     }
   }
-  
+
   // Check previous month
   if (monthData[prevMonthKey]) {
     const prevMonth = subDays(date, 1);
@@ -40,14 +40,11 @@ const findClosestWeight = (date: Date, monthData: MonthData): number | null => {
       return monthData[prevMonthKey][prevDay];
     }
   }
-  
+
   return null;
 };
 
-export const processWeeklyData = (
-  currentDate: Date,
-  monthData: MonthData
-): ProcessedData => {
+export const processWeeklyData = (currentDate: Date, monthData: MonthData): ProcessedData => {
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }); // Start on Monday
   const labels: string[] = [];
   const values: number[] = [];
@@ -55,7 +52,7 @@ export const processWeeklyData = (
   for (let i = 0; i < 7; i++) {
     const date = addDays(weekStart, i);
     labels.push(format(date, 'EEE'));
-    
+
     const weight = findClosestWeight(date, monthData);
     if (weight !== null) {
       values.push(weight);
@@ -69,27 +66,20 @@ export const processWeeklyData = (
   return { labels, values };
 };
 
-export const processMonthlyData = (
-  currentDate: Date,
-  monthData: MonthData
-): ProcessedData => {
+export const processMonthlyData = (currentDate: Date, monthData: MonthData): ProcessedData => {
   const monthKey = getMonthKey(currentDate);
-  const daysInMonth = new Date(
-    getYear(currentDate),
-    getMonth(currentDate) + 1,
-    0
-  ).getDate();
+  const daysInMonth = new Date(getYear(currentDate), getMonth(currentDate) + 1, 0).getDate();
 
   const labels: string[] = [];
   const values: number[] = [];
 
   // Get data for current month
   const currentMonthData = monthData[monthKey] || {};
-  
+
   // Calculate averages for each day
   for (let day = 1; day <= daysInMonth; day++) {
     labels.push(day.toString());
-    
+
     const dayStr = day.toString();
     if (currentMonthData[dayStr]) {
       values.push(currentMonthData[dayStr]);
@@ -103,17 +93,27 @@ export const processMonthlyData = (
   return { labels, values };
 };
 
-export const processYearlyData = (
-  currentYear: number,
-  monthData: MonthData
-): ProcessedData => {
-  const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const processYearlyData = (currentYear: number, monthData: MonthData): ProcessedData => {
+  const labels = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const values: number[] = [];
 
   for (let month = 0; month < 12; month++) {
     const date = new Date(currentYear, month, 1);
     const monthKey = getMonthKey(date);
-    
+
     if (monthData[monthKey] && monthData[monthKey].average) {
       values.push(monthData[monthKey].average);
     } else {

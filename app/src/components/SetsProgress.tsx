@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 
-
-
 const screenWidth = Dimensions.get('window').width;
 
 const ChartComponent = ({ sets }) => {

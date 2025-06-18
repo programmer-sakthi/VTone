@@ -44,7 +44,7 @@ const DietPlanDetails = ({ navigation, route }: any) => {
   return (
     <View className="flex-1 bg-black">
       <View className="h-4 rounded-b-4xl bg-header_bg" />
-      <View className="px-4 pt-4 flex-1 justify-between pb-20">
+      <View className="flex-1 justify-between px-4 pb-20 pt-4">
         <View>
           <View className="items-center">
             <Image

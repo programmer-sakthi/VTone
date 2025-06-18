@@ -1,5 +1,5 @@
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface ClientGoals {
   targetWeight: number;
@@ -16,7 +16,7 @@ interface ClientGoals {
 
 export const updateClientGoals = async (clientId: string, goals: ClientGoals): Promise<void> => {
   try {
-    const clientRef = doc(db, "Clients", clientId);
+    const clientRef = doc(db, 'Clients', clientId);
     await updateDoc(clientRef, {
       goals: {
         targetWeight: goals.targetWeight,
@@ -32,7 +32,7 @@ export const updateClientGoals = async (clientId: string, goals: ClientGoals): P
       },
     });
   } catch (error) {
-    console.error("Error updating client goals:", error);
+    console.error('Error updating client goals:', error);
     throw error;
   }
 };

@@ -1,4 +1,9 @@
-import { getAuth, signInWithEmailAndPassword, deleteUser, createUserWithEmailAndPassword } from 'firebase/auth';
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  deleteUser,
+  createUserWithEmailAndPassword,
+} from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
@@ -26,7 +31,6 @@ export const updateClientAuth = async (
     }
 
     await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
-
 
     // 3. Create a new user with the new email and password
     await createUserWithEmailAndPassword(auth, newEmail, newPassword);

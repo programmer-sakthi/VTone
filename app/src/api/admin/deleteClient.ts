@@ -9,11 +9,16 @@ const API_URL = `${process.env.BACKEND_URL}/api`;
 // Helper function to delete a collection
 async function deleteCollection(collectionRef: any) {
   const snapshot = await getDocs(query(collectionRef));
-  const deletePromises = snapshot.docs.map(doc => deleteDoc(doc.ref));
+  const deletePromises = snapshot.docs.map((doc) => deleteDoc(doc.ref));
   await Promise.all(deletePromises);
 }
 
-export const handleDeleteClient = async (clientId: string, profileImage?: string, email?: string, password?: string) => {
+export const handleDeleteClient = async (
+  clientId: string,
+  profileImage?: string,
+  email?: string,
+  password?: string
+) => {
   try {
     // Delete profile picture from Cloudinary if needed
     if (profileImage && profileImage !== DEFAULT_PROFILE_IMAGE) {
@@ -51,8 +56,7 @@ export const handleDeleteClient = async (clientId: string, profileImage?: string
         if (auth.currentUser) {
           await deleteUser(auth.currentUser);
         }
-                await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
-
+        await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
       } catch (authError: any) {
         console.error('Error deleting user from authentication:', authError);
         // Don't throw here, just log, as doc and data are already deleted
@@ -61,13 +65,13 @@ export const handleDeleteClient = async (clientId: string, profileImage?: string
 
     return {
       success: true,
-      message: 'Client, authentication, and all associated data deleted successfully'
+      message: 'Client, authentication, and all associated data deleted successfully',
     };
   } catch (error: any) {
     console.error('Error in handleDeleteClient:', error);
     return {
       success: false,
-      message: error.message || 'Failed to delete client'
+      message: error.message || 'Failed to delete client',
     };
   }
 };

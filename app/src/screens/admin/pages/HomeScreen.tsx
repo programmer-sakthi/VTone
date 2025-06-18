@@ -1,4 +1,12 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  SafeAreaView,
+} from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Bar as ProgressBar } from 'react-native-progress';
@@ -28,7 +36,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
     totalClients: 0,
     paidClients: 0,
     overdueClients: 0,
-    upcomingDueClients: 0
+    upcomingDueClients: 0,
   });
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -67,15 +75,12 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         totalClients: clients.length,
         paidClients: 0,
         overdueClients: 0,
-        upcomingDueClients: 0
+        upcomingDueClients: 0,
       };
 
-      clients.forEach(client => {
+      clients.forEach((client) => {
         if (client.feeDetails) {
-          const status = calculateFeeStatus(
-            client.feeDetails.lastFeeDate,
-            client.feeDetails.plan
-          );
+          const status = calculateFeeStatus(client.feeDetails.lastFeeDate, client.feeDetails.plan);
           if (status === 'active') stats.paidClients++;
           else if (status === 'overdue') stats.overdueClients++;
           else if (status === 'upcoming') stats.upcomingDueClients++;
@@ -88,9 +93,8 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
     setLoading(false);
   }, [clients]);
 
-  const paidPercentage = feeStats.totalClients > 0 
-    ? (feeStats.paidClients / feeStats.totalClients) 
-    : 0;
+  const paidPercentage =
+    feeStats.totalClients > 0 ? feeStats.paidClients / feeStats.totalClients : 0;
 
   if (loading) {
     return <StartupScreen />;
@@ -99,7 +103,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.black }}>
       {/* Header Section */}
-      <View style={{ height: '21%', backgroundColor: Colors.background ,paddingTop: 20 }}>
+      <View style={{ height: '21%', backgroundColor: Colors.background, paddingTop: 20 }}>
         <View
           className="flex-1 flex-col p-4 pt-6"
           style={{
@@ -117,14 +121,17 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
           <View className="mt-4 flex-row items-center">
             <Image
-              source={{ uri: 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg' }}
+              source={{
+                uri: 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
+              }}
               style={{ width: 80, height: 80, borderRadius: 10, marginRight: 8 }}
             />
             <View>
               <Text style={textStyle(38, '600', Colors.whiteShade)}>Hello, Admin</Text>
               {/* Display the total trainers and clients */}
               <Text style={textStyle(14, '300', Colors.whiteShade)}>
-                <Text className='font-bold'>{feeStats.totalClients}</Text> Clients, <Text className='font-bold'>{trainers?.length || 0} </Text>Trainers
+                <Text className="font-bold">{feeStats.totalClients}</Text> Clients,{' '}
+                <Text className="font-bold">{trainers?.length || 0} </Text>Trainers
               </Text>
             </View>
           </View>
@@ -154,13 +161,13 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
         {/* Fees Management */}
         <View className="mt-4 rounded-4xl  p-5" style={{ backgroundColor: Colors.darkbackground }}>
-          <View className="flex-row justify-between items-center">
+          <View className="flex-row items-center justify-between">
             <Text style={textStyle(16, '500', Colors.whiteShade)}>Fees Management</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Fees Management')}>
               <Text style={textStyle(13, '400', '#FD5555')}>View Details</Text>
             </TouchableOpacity>
           </View>
-          
+
           <ProgressBar
             progress={paidPercentage}
             width={null}
@@ -170,20 +177,36 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             borderRadius={5}
             style={{ marginTop: 10, width: '100%' }}
           />
-          
-          <View className="mt-2 flex-row justify-between items-center">
+
+          <View className="mt-2 flex-row items-center justify-between">
             <Text style={textStyle(19, '600', Colors.whiteShade)}>
               {Math.round(paidPercentage * 100)}% Clients Paid
             </Text>
             <View className="flex-row items-center">
-              <View className="flex-row items-center mr-4">
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FD5555', marginRight: 4 }} />
+              <View className="mr-4 flex-row items-center">
+                <View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: '#FD5555',
+                    marginRight: 4,
+                  }}
+                />
                 <Text style={textStyle(12, '700', Colors.whiteShade)}>
                   {feeStats.overdueClients} Overdue
                 </Text>
               </View>
               <View className="flex-row items-center">
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFB84C', marginRight: 4 }} />
+                <View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: '#FFB84C',
+                    marginRight: 4,
+                  }}
+                />
                 <Text style={textStyle(12, '400', Colors.whiteShade)}>
                   {feeStats.upcomingDueClients} Due Soon
                 </Text>

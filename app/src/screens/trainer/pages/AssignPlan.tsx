@@ -120,7 +120,7 @@ const AssignPlan = ({ navigation, route }: any) => {
 
   return (
     <View className="flex-1 bg-black">
-      <LinearGradient colors={['#1a1a1a', '#000000']} className="flex-1 px-4 pt-12">
+      <LinearGradient colors={['#1a1a1a', '#000000']} className="flex-1 px-2 pt-12">
         <Text className="mb-6 text-center text-2xl font-bold text-white">
           Assign {planType === 'workout' ? 'Workout' : 'Diet'} Plan
         </Text>

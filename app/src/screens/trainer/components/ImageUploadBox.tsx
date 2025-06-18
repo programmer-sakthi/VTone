@@ -33,14 +33,9 @@ export default function ImageUploadBox({ imageUri, setImageUri }: ImageUploadBox
   return (
     <TouchableOpacity
       className="mb-6 h-80 items-center justify-center rounded-xl bg-gray-800"
-      onPress={pickImage}
-    >
+      onPress={pickImage}>
       {imageUri ? (
-        <Image
-          source={{ uri: imageUri }}
-          className="h-full w-full rounded-xl"
-          resizeMode="cover"
-        />
+        <Image source={{ uri: imageUri }} className="h-full w-full rounded-xl" resizeMode="cover" />
       ) : (
         <>
           <ImageUp size={96} color="#A1A1AA" />

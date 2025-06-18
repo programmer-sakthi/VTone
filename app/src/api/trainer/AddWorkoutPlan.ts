@@ -3,7 +3,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 
 // Update with your actual backend server IP and port
-const BACKEND_URL = process.env.BACKEND_URL;  
+const BACKEND_URL = process.env.BACKEND_URL;
 const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadWorkoutPlanPicture`;
 
 export const addWorkoutPlan = async (workoutPlanData: {
@@ -19,12 +19,12 @@ export const addWorkoutPlan = async (workoutPlanData: {
     let workoutPlanPictureUrl = workoutPlanData.workoutPlanPicture;
 
     // Step 1: Check if the workoutPlanPicture is a local URI or an existing Cloudinary URL
-    console.log("url" + BACKEND_URL);
+    console.log('url' + BACKEND_URL);
     if (workoutPlanPictureUrl.startsWith('file://')) {
       try {
         console.log('Starting image upload to server:', {
           serverUrl: SERVER_UPLOAD_URL,
-          imageUri: workoutPlanPictureUrl.substring(0, 50) + '...' // Log only part of the URI for brevity
+          imageUri: workoutPlanPictureUrl.substring(0, 50) + '...', // Log only part of the URI for brevity
         });
 
         // Test server connectivity before attempting upload
@@ -33,9 +33,11 @@ export const addWorkoutPlan = async (workoutPlanData: {
         } catch (connectError: any) {
           console.error('Server connectivity test failed:', {
             error: connectError.message,
-            serverUrl: BACKEND_URL
+            serverUrl: BACKEND_URL,
           });
-          throw new Error(`Server not accessible at ${BACKEND_URL}. Please check if the server is running.`);
+          throw new Error(
+            `Server not accessible at ${BACKEND_URL}. Please check if the server is running.`
+          );
         }
 
         // Extract file format from URI (e.g., jpg, png)
@@ -54,17 +56,17 @@ export const addWorkoutPlan = async (workoutPlanData: {
 
         // Send the image to your server endpoint
         const response = await axios.post(SERVER_UPLOAD_URL, formData, {
-          headers: { 
+          headers: {
             'Content-Type': 'multipart/form-data',
-            'Accept': 'application/json'
+            Accept: 'application/json',
           },
           timeout: 30000, // 30 second timeout
-          validateStatus: (status) => status >= 200 && status < 300
+          validateStatus: (status) => status >= 200 && status < 300,
         });
 
         console.log('Image upload successful:', {
           status: response.status,
-          data: response.data
+          data: response.data,
         });
 
         // Get the uploaded image URL from your server's response
@@ -75,17 +77,21 @@ export const addWorkoutPlan = async (workoutPlanData: {
           response: uploadError.response?.data,
           status: uploadError.response?.status,
           code: uploadError.code,
-          serverUrl: SERVER_UPLOAD_URL
+          serverUrl: SERVER_UPLOAD_URL,
         });
-        
+
         if (axios.isAxiosError(uploadError)) {
           if (uploadError.code === 'ECONNABORTED') {
             throw new Error('Image upload timed out. Please try again.');
           }
           if (!uploadError.response) {
-            throw new Error(`Server connection failed. Please check if the server (${BACKEND_URL}) is running and accessible.`);
+            throw new Error(
+              `Server connection failed. Please check if the server (${BACKEND_URL}) is running and accessible.`
+            );
           }
-          throw new Error(`Image upload failed: ${uploadError.response?.data?.message || uploadError.message}`);
+          throw new Error(
+            `Image upload failed: ${uploadError.response?.data?.message || uploadError.message}`
+          );
         }
         throw uploadError;
       }
@@ -105,20 +111,20 @@ export const addWorkoutPlan = async (workoutPlanData: {
 
     console.log('Workout plan saved successfully');
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       message: 'Workout Plan added successfully!',
-      workoutPlan: workoutPlanDataWithCloudUrl 
+      workoutPlan: workoutPlanDataWithCloudUrl,
     };
   } catch (error: any) {
     console.error('Error adding workout plan:', {
       error: error.message,
       stack: error.stack,
-      serverUrl: SERVER_UPLOAD_URL
+      serverUrl: SERVER_UPLOAD_URL,
     });
-    return { 
-      success: false, 
-      message: error.message || 'Error adding workout plan. Please try again.' 
+    return {
+      success: false,
+      message: error.message || 'Error adding workout plan. Please try again.',
     };
   }
 };

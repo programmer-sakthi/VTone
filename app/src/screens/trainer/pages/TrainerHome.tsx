@@ -22,10 +22,10 @@ export default function TrainerHome({ navigation }: any) {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
-      <View className="flex h-52 flex-col">
-        <View className="flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12 pb6">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-2xl font-bold text-gray-400">{todayDate}</Text>
+      <View className="flex h-56 flex-col">
+        <View className="pb6 flex-1 flex-col rounded-b-4xl bg-header_bg p-4 pt-12">
+          <View className="mt-6 flex-row items-center justify-between">
+            <Text className="text-xl  text-gray-400">{todayDate}</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               {/* <TouchableOpacity
                 className="h-14 w-14 items-center justify-center rounded-2xl bg-[#0000004D]"
@@ -41,20 +41,19 @@ export default function TrainerHome({ navigation }: any) {
           </View>
 
           <View className="mt-4 flex-row items-center gap-4">
-            <TouchableOpacity
-              onPress={() => navigation.navigate('My Profile', { trainerDetails })}>
+            <TouchableOpacity onPress={() => navigation.navigate('My Profile', { trainerDetails })}>
               <Image
                 source={{
                   uri: trainerDetails?.profilePicture,
                 }}
-                className="h-24 w-24 rounded-3xl"
+                className="h-20 w-20 rounded-3xl"
               />
             </TouchableOpacity>
-            <View>
-              <Text className="text-4xl font-bold text-white">
+            <View className="ml-2">
+              <Text className="text-3xl  text-white">
                 Hello, {trainerDetails?.trainerName || 'Trainer'}
               </Text>
-              <Text className="text-lg font-bold text-gray-400">
+              <Text className="text-base font-bold text-gray-400">
                 {clients.length} Clients Assigned
               </Text>
             </View>
@@ -85,12 +84,12 @@ export default function TrainerHome({ navigation }: any) {
             className="flex-1 items-start rounded-3xl p-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('All Exercise')}>
-            <Text style={textStyle(30, '700', Colors.whiteShade)}>{workoutData.length}</Text>
-            <Text style={textStyle(16, '500', Colors.whiteShade)}>Exercises</Text>
+            <Text style={textStyle(28, '700', Colors.whiteShade)}>{workoutData.length}</Text>
+            <Text style={textStyle(15, '500', Colors.whiteShade)}>Exercise</Text>
           </Pressable>
         </View>
 
-        <View className="mt-5 flex-row flex-wrap justify-between">
+        <View className="mb-10 mt-5 flex-row flex-wrap justify-between">
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Clients</Text>
 
           {clients.map((client) => (
@@ -98,7 +97,7 @@ export default function TrainerHome({ navigation }: any) {
               key={client.id}
               className="mt-5 w-full flex-row items-center justify-between rounded-2xl bg-[#24262BB2] p-4"
               onPress={() => navigation.navigate('ClientProfile', { clientId: client.id })}>
-              <View className="mr-3 h-20 w-20 overflow-hidden rounded-2xl bg-gray-300">
+              <View className="mr-3 h-24 w-24 overflow-hidden rounded-2xl bg-gray-300">
                 <Image
                   source={{
                     uri: client.profilePicture,
@@ -107,10 +106,12 @@ export default function TrainerHome({ navigation }: any) {
                 />
               </View>
               <View className="flex-1">
-                <Text className="text-lg font-bold text-white">{client.name}</Text>
-                <View className="mt-1 flex-row items-center">
-                  <Ionicons name="call" size={14} color="#71FD55" />
-                  <Text className="ml-2 text-sm text-gray-300">{client.phone || 'N/A'}</Text>
+                <Text className="text-xl font-bold text-white">{client.name}</Text>
+                <View className="mt-4 flex-row items-center">
+                  <Ionicons name="call-outline" size={15} color="#71FD55" />
+                  <Text className="ml-2 " style={textStyle(13, '500', '#9EA0A5')}>
+                    {client.phone || 'N/A'}
+                  </Text>
                 </View>
               </View>
               <View className="rounded-xl bg-[#111214] p-2">

@@ -1,5 +1,13 @@
 import { useContext, useEffect, useState } from 'react';
-import { Alert, Pressable, Text, TouchableOpacity, View, Modal, ActivityIndicator } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+  Modal,
+  ActivityIndicator,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -28,7 +36,6 @@ const BottomSheet = ({
   const [removing, setRemoving] = useState(false);
 
   const { fetchData, trainers, setTrainers } = useContext(AdminContext);
-
 
   useEffect(() => {
     translateY.value = withSpring(isVisible ? 0 : 300, { damping: 15 });
@@ -85,7 +92,7 @@ const BottomSheet = ({
             setRemoving(true);
             try {
               await removeTrainer(trainerId);
-              await fetchData && fetchData(handleTrainerFetch, setTrainers); // update trainers list
+              (await fetchData) && fetchData(handleTrainerFetch, setTrainers); // update trainers list
               Alert.alert('Success', 'Trainer removed successfully');
               onClose();
               navigation.navigate('Trainer'); // <-- Navigate to Trainer screen
@@ -105,18 +112,20 @@ const BottomSheet = ({
   if (removing) {
     return (
       <Modal transparent visible>
-        <View style={{
-          flex: 1,
-          backgroundColor: 'rgba(0,0,0,0.7)',
-          justifyContent: 'center',
-          alignItems: 'center'
-        }}>
-          <View style={{
-            backgroundColor: '#24262B',
-            padding: 32,
-            borderRadius: 16,
-            alignItems: 'center'
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            justifyContent: 'center',
+            alignItems: 'center',
           }}>
+          <View
+            style={{
+              backgroundColor: '#24262B',
+              padding: 32,
+              borderRadius: 16,
+              alignItems: 'center',
+            }}>
             <ActivityIndicator size="large" color="#FD5555" />
             <Text style={{ color: '#fff', marginTop: 16, fontSize: 16 }}>Removing trainer...</Text>
           </View>

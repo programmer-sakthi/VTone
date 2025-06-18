@@ -70,7 +70,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const [profileImage, setProfileImage] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
 
-  const {logout} = useContext(AuthContext);
+  const { logout } = useContext(AuthContext);
   const fetchData = async () => {
     try {
       setTrainerLoading(true);
@@ -422,7 +422,7 @@ const ProfileScreen = ({ navigation }: any) => {
                     <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    className="ml-2 flex-1 items-center rounded-2xl py-3 bg-transparent border-2 border-white"
+                    className="ml-2 flex-1 items-center rounded-2xl border-2 border-white bg-transparent py-3"
                     onPress={() => setIsRatingModalVisible(true)}>
                     <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
                   </TouchableOpacity>
@@ -440,12 +440,10 @@ const ProfileScreen = ({ navigation }: any) => {
         </View>
 
         <TouchableOpacity
-          className="mb-6 items-center rounded-2xl bg-red-500 py-4 mx-4"
+          className="mx-4 mb-6 items-center rounded-2xl bg-red-500 py-4"
           onPress={logout}>
-            <Text className="text-xl font-bold text-white">
-              Logout
-            </Text>
-          </TouchableOpacity>
+          <Text className="text-xl font-bold text-white">Logout</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       {trainer && (

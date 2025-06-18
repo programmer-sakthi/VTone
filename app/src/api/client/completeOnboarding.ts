@@ -1,5 +1,5 @@
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface OnboardingData {
   gender: string;
@@ -21,16 +21,16 @@ interface OnboardingData {
 
 export const completeOnboarding = async (clientId: string, data: OnboardingData): Promise<void> => {
   try {
-    const clientRef = doc(db, "Clients", clientId);
+    const clientRef = doc(db, 'Clients', clientId);
     await updateDoc(clientRef, {
       gender: data.gender,
       weight: data.weight,
       height: data.height,
       goals: data.goals,
-      isOnboardingDone: true
+      isOnboardingDone: true,
     });
   } catch (error) {
-    console.error("Error completing onboarding:", error);
+    console.error('Error completing onboarding:', error);
     throw error;
   }
-}; 
+};

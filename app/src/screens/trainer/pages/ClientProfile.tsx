@@ -277,12 +277,20 @@ const ClientProfile = ({ navigation, route }: any) => {
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw` mb pb-1 gap-5`}>
-                <View className="flex-1 flex-row">
-                  <Text style={textStyle(18, '800', Colors.whiteShade)}>{label}:</Text>
-                  <Text style={textStyle(18, '700', Colors.whiteShade)}>{value}</Text>
+              <View key={index} style={tw` mb  gap-4`}>
+                <View className="flex-1 flex-row align-baseline">
+                  <Text style={textStyle(16, '600', Colors.whiteShade)}>{label}:</Text>
+                  <Text style={textStyle(16, '400', '#F5F5F5')} className="ml-4 ">
+                    {value}
+                  </Text>
                 </View>
-                {label !== 'Height' && <View className="h-px w-full bg-gray-400" />}
+                {label !== 'Height' && (
+                  <View
+                    className="h-px w-full font-thin "
+                    style={{ backgroundColor: '#FFFFFF14' }}
+                  />
+                )}
+                {/* border-bottom: 1px solid #FFFFFF14 */}
               </View>
             ))}
           </View>

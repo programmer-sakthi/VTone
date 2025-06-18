@@ -70,7 +70,7 @@ const WorkoutDayCard = ({
   }
 
   return (
-    <View style={tw`flex-1 p-4`}>
+    <View style={tw`flex-1 `}>
       <View style={tw`flex-1 rounded-2xl p-6 justify-center`}>
         {workout ? (
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -95,7 +95,7 @@ const WorkoutDayCard = ({
                   <Text style={tw`text-white font-semibold text-lg mb-4`}>Exercises:</Text>
                   {assignedWorkout.exercises.map((exercise: any, index: number) => (
                     <View key={index} className="mb-3 rounded-2xl bg-gray-90 p-4">
-                      <Text className="mb-2 text-2xl font-semibold text-white">
+                      <Text className="mb-2 text-xl font-normal text-white">
                         {exercise.workoutName || exercise.exerciseId}
                       </Text>
                       <View className="flex-1 flex-row items-center justify-between gap-4">
@@ -105,7 +105,7 @@ const WorkoutDayCard = ({
                               exercise.exercisePicture ||
                               'https://www.eatthis.com/wp-content/uploads/sites/4/2023/03/dumbbell-triceps-exercise.jpg?quality=82&strip=1&w=1920',
                           }}
-                          className="mb-2 h-32 w-32 rounded-xl"
+                          className="mb-2 h-28 w-28 rounded-xl"
                           resizeMode="cover"
                           style={{ borderRadius: 16 }}
                         />
@@ -117,17 +117,17 @@ const WorkoutDayCard = ({
                                   {setIndex + 1}
                                 </Text>
                                 {set.weight !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
                                     {set.weight} Kg
                                   </Text>
                                 )}
                                 {set.reps !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
                                     {set.reps} reps
                                   </Text>
                                 )}
                                 {set.time !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-4 py-2 text-lg font-semibold text-white">
+                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
                                     {set.time} sec
                                   </Text>
                                 )}

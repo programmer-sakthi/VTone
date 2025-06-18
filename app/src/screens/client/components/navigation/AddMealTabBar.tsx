@@ -3,7 +3,6 @@ import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 
 const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) => {
-  
   return (
     <View className="bg-body_bg ">
       <View className="rounded-b-3xl bg-header_bg p-4 pt-12">
@@ -25,27 +24,27 @@ const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) 
           />
           <Ionicons name="search" size={24} color="white" />
         </View>
-          <View className="rounded-b-4xl bg-header_bg p-1">
-            <View className="flex-row rounded-2xl bg-transparent p-2 gap-3">
-              {state.routes.map((route: any, index: number) => {
-                const isFocused = state.index === index;
+        <View className="rounded-b-4xl bg-header_bg p-1">
+          <View className="flex-row gap-3 rounded-2xl bg-transparent p-2">
+            {state.routes.map((route: any, index: number) => {
+              const isFocused = state.index === index;
 
-                return (
-                  <TouchableOpacity
-                    key={route.key}
-                    onPress={() => navigation.navigate(route.name)}
-                    className={`h-14 flex-1 items-center justify-center rounded-2xl p-3 ${isFocused ? 'bg-red-500' : 'bg-gray-90'}`}>
-                    <Text
-                      className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
-                      {route.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+              return (
+                <TouchableOpacity
+                  key={route.key}
+                  onPress={() => navigation.navigate(route.name)}
+                  className={`h-14 flex-1 items-center justify-center rounded-2xl p-3 ${isFocused ? 'bg-red-500' : 'bg-gray-90'}`}>
+                  <Text
+                    className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
+                    {route.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </View>
+    </View>
     // </View>
   );
 };

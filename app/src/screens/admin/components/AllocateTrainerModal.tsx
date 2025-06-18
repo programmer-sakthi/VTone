@@ -13,8 +13,8 @@ import { handleFetchClient } from '~/api/admin/fetchClient';
 import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
 import { mapTrainerToClient } from '~/api/admin/mapTrainerToClient';
 import { AdminContext } from '~/navigation/admin/AdminStack';
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface Client {
   id: string;
@@ -72,14 +72,15 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
     setAllocating(true);
     try {
       // Find the client object
-      const client = clients.find((c:any) => c.id === clientId);
+      const client = clients.find((c: any) => c.id === clientId);
       let previousTrainerId: string | undefined = client?.trainerId;
 
       // If client already had a trainer, decrement their activeClients count
       if (previousTrainerId) {
-        const prevTrainerRef = doc(db, "Trainers", previousTrainerId);
+        const prevTrainerRef = doc(db, 'Trainers', previousTrainerId);
         await updateDoc(prevTrainerRef, {
-          activeClients: (trainers.find((t:any) => t.id === previousTrainerId)?.activeClients || 1) - 1,
+          activeClients:
+            (trainers.find((t: any) => t.id === previousTrainerId)?.activeClients || 1) - 1,
         });
       }
 
@@ -87,9 +88,9 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
       await mapTrainerToClient(trainerId!, clientId);
 
       // Increment activeClients for the new trainer
-      const newTrainerRef = doc(db, "Trainers", trainerId!);
+      const newTrainerRef = doc(db, 'Trainers', trainerId!);
       await updateDoc(newTrainerRef, {
-        activeClients: (trainers.find((t:any) => t.id === trainerId)?.activeClients || 0) + 1,
+        activeClients: (trainers.find((t: any) => t.id === trainerId)?.activeClients || 0) + 1,
       });
 
       await fetchData(handleFetchClient, setClients);
@@ -124,11 +125,14 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
             renderItem={({ item }) => (
               <TouchableOpacity
                 className="mx-4 my-1 rounded-3xl bg-[#1D1E24]"
-                onPress={() => handleAllocateClient(item)}
-              >
+                onPress={() => handleAllocateClient(item)}>
                 <View className="flex-row items-center px-4 py-6">
                   <Image
-                    source={{ uri: item.profilePicture || 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg' }}
+                    source={{
+                      uri:
+                        item.profilePicture ||
+                        'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
+                    }}
                     className="mr-3 h-16 w-16 rounded-xl"
                   />
                   <View className="flex-1">
@@ -157,35 +161,37 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
 
         {/* Confirm Modal for changing trainer */}
         <Modal visible={showConfirmModal} transparent animationType="fade">
-          <View className="flex-1 justify-center items-center bg-black/80">
-            <View className="bg-[#23232b] rounded-2xl p-6 w-11/12 items-center">
-              <Text className="text-lg font-bold text-white mb-2 text-center">
+          <View className="flex-1 items-center justify-center bg-black/80">
+            <View className="w-11/12 items-center rounded-2xl bg-[#23232b] p-6">
+              <Text className="mb-2 text-center text-lg font-bold text-white">
                 This client already has a trainer assigned.
               </Text>
               {existingTrainer && (
-                <View className="items-center mb-4">
+                <View className="mb-4 items-center">
                   <Image
-                    source={{ uri: existingTrainer.profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg' }}
-                    className="h-16 w-16 rounded-full mb-2"
+                    source={{
+                      uri:
+                        existingTrainer.profilePicture ||
+                        'https://randomuser.me/api/portraits/men/3.jpg',
+                    }}
+                    className="mb-2 h-16 w-16 rounded-full"
                   />
                   <Text className="text-base text-white">{existingTrainer.name}</Text>
                 </View>
               )}
-              <Text className="text-base text-gray-300 mb-4 text-center">
+              <Text className="mb-4 text-center text-base text-gray-300">
                 Do you want to change the trainer for this client?
               </Text>
               <View className="flex-row space-x-4">
                 <TouchableOpacity
                   onPress={() => setShowConfirmModal(false)}
-                  className="bg-gray-700 px-6 py-2 rounded-xl"
-                >
-                  <Text className="text-white font-bold">Cancel</Text>
+                  className="rounded-xl bg-gray-700 px-6 py-2">
+                  <Text className="font-bold text-white">Cancel</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={confirmChangeTrainer}
-                  className="bg-red-500 px-6 py-2 rounded-xl"
-                >
-                  <Text className="text-white font-bold">Change</Text>
+                  className="rounded-xl bg-red-500 px-6 py-2">
+                  <Text className="font-bold text-white">Change</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -194,9 +200,9 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
 
         {/* Success Modal */}
         <Modal visible={successModal} transparent animationType="fade">
-          <View className="flex-1 justify-center items-center bg-black/80">
-            <View className="bg-[#23232b] rounded-2xl p-6 w-11/12 items-center">
-              <Text className="text-lg font-bold text-white mb-2 text-center">
+          <View className="flex-1 items-center justify-center bg-black/80">
+            <View className="w-11/12 items-center rounded-2xl bg-[#23232b] p-6">
+              <Text className="mb-2 text-center text-lg font-bold text-white">
                 Client successfully allocated to trainer!
               </Text>
               <TouchableOpacity
@@ -204,9 +210,8 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
                   setSuccessModal(false);
                   onClose();
                 }}
-                className="bg-red-500 px-6 py-2 rounded-xl mt-4"
-              >
-                <Text className="text-white font-bold">OK</Text>
+                className="mt-4 rounded-xl bg-red-500 px-6 py-2">
+                <Text className="font-bold text-white">OK</Text>
               </TouchableOpacity>
             </View>
           </View>

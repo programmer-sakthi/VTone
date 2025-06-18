@@ -30,16 +30,16 @@ export const addWorkoutProgress = async (progress: WorkoutProgress) => {
     const today = getToday();
     const progressDocId = `${monthYearKey}_${progress.workoutName}`;
     const progressRef = doc(clientRef, 'WorkoutProgress', progressDocId);
-    
+
     // Get existing progress data
     const progressDoc = await getDoc(progressRef);
     const existingData = progressDoc.exists() ? progressDoc.data() : {};
-    
+
     // Update or create the date entry
     const dateData = existingData[today] || { sets: [], reps: [] };
     dateData.sets.push(progress.weight);
     dateData.reps.push(progress.reps);
-    
+
     // Calculate average for the month
     const allSets = Object.values(existingData)
       .filter((entry: any) => entry.sets && entry.reps)
@@ -47,22 +47,28 @@ export const addWorkoutProgress = async (progress: WorkoutProgress) => {
     const allReps = Object.values(existingData)
       .filter((entry: any) => entry.sets && entry.reps)
       .flatMap((entry: any) => entry.reps);
-    
+
     const average = {
-      sets: allSets.length > 0 ? allSets.reduce((a: number, b: number) => a + b, 0) / allSets.length : 0,
-      reps: allReps.length > 0 ? allReps.reduce((a: number, b: number) => a + b, 0) / allReps.length : 0
+      sets:
+        allSets.length > 0
+          ? allSets.reduce((a: number, b: number) => a + b, 0) / allSets.length
+          : 0,
+      reps:
+        allReps.length > 0
+          ? allReps.reduce((a: number, b: number) => a + b, 0) / allReps.length
+          : 0,
     };
-    
+
     // Update the document
     await setDoc(progressRef, {
       ...existingData,
       [today]: dateData,
-      average
+      average,
     });
-    
+
     return true;
   } catch (error) {
     console.error('Error adding workout progress:', error);
     throw error;
   }
-}; 
+};

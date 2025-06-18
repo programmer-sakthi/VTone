@@ -78,7 +78,6 @@ const normalizeAttendanceData = (attendanceData: { [key: string]: number[] }, to
   return normalizedData;
 };
 
-
 /**
  * Add attendance for today and update streak/points.
  * If the user attended 6 days this current week, award a bonus 100 points.
@@ -111,10 +110,7 @@ export const addAttendance = async () => {
   let currentStreak = clientData.streak || 0;
   let points = clientData.points || 0;
 
-  if (
-    normalizedAttendanceData[yKey] &&
-    normalizedAttendanceData[yKey][yDayIdx] === PRESENT
-  ) {
+  if (normalizedAttendanceData[yKey] && normalizedAttendanceData[yKey][yDayIdx] === PRESENT) {
     currentStreak += 1;
   } else {
     currentStreak = 1;
@@ -140,7 +136,7 @@ export const addAttendance = async () => {
 
   // Check current week attendance for bonus
   const weekInfo = await getCurrentWeekAttendance();
-  const attendedDays = weekInfo.weekAttendance.filter(status => status === PRESENT).length;
+  const attendedDays = weekInfo.weekAttendance.filter((status) => status === PRESENT).length;
   console.log(attendedDays, weekInfo);
   if (attendedDays >= 5) {
     points += 100;
@@ -153,7 +149,6 @@ export const addAttendance = async () => {
     points,
   });
 };
-
 
 // Get current week's attendance
 export const getCurrentWeekAttendance = async () => {
