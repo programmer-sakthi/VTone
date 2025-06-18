@@ -1,5 +1,15 @@
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import {
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 import axios from 'axios';
 import { getAuth, signInWithEmailAndPassword, deleteUser } from 'firebase/auth';
 
@@ -11,10 +21,10 @@ export const removeTrainer = async (
 ): Promise<{ success: boolean; message: string }> => {
   try {
     // Fetch trainer details from Firestore
-    const trainerRef = doc(db, "Trainers", trainerId);
+    const trainerRef = doc(db, 'Trainers', trainerId);
     const trainerSnap = await getDoc(trainerRef);
     if (!trainerSnap.exists()) {
-      return { success: false, message: "Trainer not found" };
+      return { success: false, message: 'Trainer not found' };
     }
     const trainerData = trainerSnap.data();
     const profilePicture = trainerData?.profilePicture || '';
@@ -22,13 +32,13 @@ export const removeTrainer = async (
     const password = trainerData?.password || '';
 
     // Remove trainer reference from all clients
-    const clientsRef = collection(db, "Clients");
-    const q = query(clientsRef, where("trainer", "==", trainerRef));
+    const clientsRef = collection(db, 'Clients');
+    const q = query(clientsRef, where('trainer', '==', trainerRef));
     const querySnapshot = await getDocs(q);
 
-    const updatePromises = querySnapshot.docs.map(clientDoc =>
+    const updatePromises = querySnapshot.docs.map((clientDoc) =>
       updateDoc(clientDoc.ref, {
-        trainer: deleteField()
+        trainer: deleteField(),
       })
     );
     await Promise.all(updatePromises);
@@ -64,13 +74,13 @@ export const removeTrainer = async (
 
     return {
       success: true,
-      message: 'Trainer, authentication, and all associated data deleted successfully'
+      message: 'Trainer, authentication, and all associated data deleted successfully',
     };
   } catch (error: any) {
-    console.error("Error removing trainer:", error);
+    console.error('Error removing trainer:', error);
     return {
       success: false,
-      message: error.message || 'Failed to delete trainer'
+      message: error.message || 'Failed to delete trainer',
     };
   }
 };

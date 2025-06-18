@@ -25,7 +25,7 @@ export interface LeaderboardEntry {
   profileImage: string;
   points: number;
   isPublic: boolean;
-  id?:string
+  id?: string;
 }
 
 export interface Leaderboard {
@@ -123,7 +123,7 @@ export const fetchLeaderboard = async (trainerRef: DocumentReference): Promise<L
         profileImage: data.profileImage || '',
         isPublic,
         points: data.points || 0,
-        id: data.id
+        id: data.id,
       });
     }
   });
@@ -144,7 +144,7 @@ export const getClientPosition = async (
 
   // Sort public clients by points descending
   const sorted = clients.filter((c) => c.isPublic).sort((a, b) => b.points - a.points);
-  console.log(sorted)
+  console.log(sorted);
 
   // Find index of client
   const index = sorted.findIndex((c) => c.id === clientId);

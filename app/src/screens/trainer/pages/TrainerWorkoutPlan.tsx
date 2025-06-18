@@ -2,7 +2,7 @@ import { View, Text, TextInput, ScrollView, Pressable, Image } from 'react-nativ
 import React, { useContext, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { TrainerContext } from '~/navigation/trainer/TrainerStack'; 
+import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 
 const TrainerWorkoutPlan = ({ navigation }: any) => {
   const { workoutPlans } = useContext(TrainerContext);
@@ -32,14 +32,14 @@ const TrainerWorkoutPlan = ({ navigation }: any) => {
       <ScrollView className="flex-1">
         {filteredWorkoutPlans.length > 0 ? (
           filteredWorkoutPlans.map((plan) => (
-            <View key={plan.workoutPlanId} className="relative mt-6 overflow-hidden rounded-3xl bg-gray-90/70">
-              <Pressable
-                onPress={() => navigation.navigate('Workout Details', { plan : plan })}
-              >
+            <View
+              key={plan.workoutPlanId}
+              className="relative mt-6 overflow-hidden rounded-3xl bg-gray-90/70">
+              <Pressable onPress={() => navigation.navigate('Workout Details', { plan: plan })}>
                 <Image
                   source={{ uri: plan.workoutPlanPicture }}
-                  className="flex-1 h-64 w-full rounded-3xl"
-                  resizeMode='cover'
+                  className="h-64 w-full flex-1 rounded-3xl"
+                  resizeMode="cover"
                 />
                 <LinearGradient
                   colors={['transparent', 'rgba(0,0,0,0.8)']}

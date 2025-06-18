@@ -39,7 +39,7 @@ const TrainerDietPlan = ({ navigation }: any) => {
               <Image
                 source={{ uri: plan.dietPlanPicture }}
                 className="h-64 w-full rounded-3xl"
-                resizeMode='cover'
+                resizeMode="cover"
               />
               <LinearGradient
                 colors={['transparent', 'rgba(0,0,0,0.8)']}

@@ -17,7 +17,7 @@ const handleAddClientWrapper = async (data: {
   phone: string;
   joiningDate?: string;
   feeDetails?: {
-    plan: "monthly" | "quarterly" | "half-yearly" | "yearly";
+    plan: 'monthly' | 'quarterly' | 'half-yearly' | 'yearly';
     lastFeeDate: string;
   };
 }) => {
@@ -25,16 +25,16 @@ const handleAddClientWrapper = async (data: {
   const clientData = {
     ...data,
     feeDetails: data.feeDetails || {
-      plan: "monthly",
-      lastFeeDate: new Date().toISOString()
-    }
+      plan: 'monthly',
+      lastFeeDate: new Date().toISOString(),
+    },
   };
-  
+
   await handleAddClient(clientData);
 };
 
 const AddUserScreen = ({ navigation }: { navigation: any }) => (
-  <AddScreen type='client' onSubmit={handleAddClientWrapper} navigation={navigation} />
+  <AddScreen type="client" onSubmit={handleAddClientWrapper} navigation={navigation} />
 );
 
 const UserScreen = ({ navigation }: { navigation: any }) => {

@@ -24,7 +24,9 @@ const AddDietPlan = ({ navigation, route }: any) => {
   const [dietPlanId, setDietPlanId] = useState<string>(plan?.dietPlanId || '');
   const [dietPlanName, setDietPlanName] = useState<string>('');
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
-  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<{ uri: string; name: string } | null>(
+    null
+  );
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -99,7 +101,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
       dietPlanName,
       dietPlanPicture: selectedImageUri,
       dietFileUrl: selectedDocument?.uri,
-      trainerId: plan? plan.trainerId : trainerId,
+      trainerId: plan ? plan.trainerId : trainerId,
       lastEditor: trainerId,
     };
 
@@ -152,8 +154,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
           <TouchableOpacity
             className="flex-row items-center rounded-xl bg-gray-800 px-4 py-3"
             onPress={pickDocument}
-            disabled={saving}
-          >
+            disabled={saving}>
             <FileSearch size={24} color="#A1A1AA" />
             <Text className="ml-2 text-xl font-semibold text-gray-400">
               {selectedDocument ? selectedDocument.name : 'Browse File'}
@@ -166,8 +167,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
           <TouchableOpacity
             className="mt-10 h-14 items-center justify-center rounded-xl bg-red-500"
             onPress={handleSaveDietPlan}
-            disabled={saving}
-          >
+            disabled={saving}>
             <Text className="text-xl font-bold text-white">
               {saving ? 'Saving...' : plan ? 'Update Plan' : 'Save Plan'}
             </Text>

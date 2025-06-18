@@ -30,12 +30,12 @@ const ClientWorkoutTabNavigation = () => {
 
   return (
     <WorkoutPlanContext.Provider value={{ clientId, selectedDate }}>
-    <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainerdiet" />}>
-      <Tab.Screen name="All Plan" component={PlanList} />
-      <Tab.Screen name="Create Plan" component={CreatePlan} initialParams={{plan : null}}/>
-    </Tab.Navigator>
+      <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainerdiet" />}>
+        <Tab.Screen name="All Plan" component={PlanList} />
+        <Tab.Screen name="Create Plan" component={CreatePlan} initialParams={{ plan: null }} />
+      </Tab.Navigator>
     </WorkoutPlanContext.Provider>
   );
-}
+};
 
 export default ClientWorkoutTabNavigation;

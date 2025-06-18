@@ -1,5 +1,5 @@
-import { doc, deleteDoc } from 'firebase/firestore'; 
-import { db } from '~/firebase/firebaseConfig'; 
+import { doc, deleteDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 import axios from 'axios';
 
 const CLOUDINARY_DELETE_URL = `${process.env.BACKEND_URL}/api/cloudinary/deleteWorkoutPlanPicture`;
@@ -15,26 +15,27 @@ export const handleDeleteWorkoutPlan = async (
         const cloudinaryResponse = await axios.post(CLOUDINARY_DELETE_URL, { workoutPlanId });
 
         if (cloudinaryResponse.status !== 200) {
-          return { 
-            success: false, 
-            message: `Failed to delete image: ${cloudinaryResponse.data.message || 'Unknown error'}` 
+          return {
+            success: false,
+            message: `Failed to delete image: ${cloudinaryResponse.data.message || 'Unknown error'}`,
           };
         }
         // Optionally, you can check for result.result === "ok" or "not found" in cloudinaryResponse.data
         if (
-          cloudinaryResponse.data?.result !== "ok" &&
-          cloudinaryResponse.data?.result !== "not found"
+          cloudinaryResponse.data?.result !== 'ok' &&
+          cloudinaryResponse.data?.result !== 'not found'
         ) {
           return {
             success: false,
-            message: `Failed to delete image: ${cloudinaryResponse.data.message || 'Unknown error'}`
+            message: `Failed to delete image: ${cloudinaryResponse.data.message || 'Unknown error'}`,
           };
         }
       } catch (cloudinaryError: any) {
-        console.error("Error deleting from Cloudinary:", cloudinaryError);
+        console.error('Error deleting from Cloudinary:', cloudinaryError);
         return {
           success: false,
-          message: cloudinaryError?.response?.data?.message || 'Failed to delete image from Cloudinary.'
+          message:
+            cloudinaryError?.response?.data?.message || 'Failed to delete image from Cloudinary.',
         };
       }
     }
@@ -43,10 +44,10 @@ export const handleDeleteWorkoutPlan = async (
     await deleteDoc(doc(db, 'WorkoutPlan', workoutPlanId));
     return { success: true, message: 'Workout plan deleted successfully.' };
   } catch (error: any) {
-    console.error("Error deleting workout plan:", error);
-    return { 
-      success: false, 
-      message: error.message || 'Failed to delete workout plan.' 
+    console.error('Error deleting workout plan:', error);
+    return {
+      success: false,
+      message: error.message || 'Failed to delete workout plan.',
     };
   }
 };

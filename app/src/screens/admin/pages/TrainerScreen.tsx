@@ -10,9 +10,7 @@ const TrainerScreen = ({ navigation }: { navigation: any }) => {
   return (
     <Tab.Navigator tabBar={(props) => <CustomTabBar {...props} type="trainer" />}>
       <Tab.Screen name="Manage" component={ManageTrainer} />
-      <Tab.Screen
-        name="Add"
-      >
+      <Tab.Screen name="Add">
         {(props) => (
           <AddScreen
             type="trainer"

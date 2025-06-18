@@ -12,7 +12,6 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { UserContext } from '~/context/ClientContext';
 import { getPublicStatus, getClientPosition } from '~/api/client/pointsService';
 
-
 const normalTasks = [
   {
     title: "Complete today's calorie goal",

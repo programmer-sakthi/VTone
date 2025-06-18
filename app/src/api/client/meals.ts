@@ -70,12 +70,12 @@ export const getAllMeals = async (clientId: string): Promise<{ [date: string]: M
     const clientRef = doc(db, 'Clients', clientId);
     const mealsRef = collection(clientRef, 'Meals');
     const mealsSnapshot = await getDocs(mealsRef);
-    
+
     const meals: { [date: string]: MealData } = {};
     mealsSnapshot.forEach((doc) => {
       meals[doc.id] = doc.data() as MealData;
     });
-    
+
     return meals;
   } catch (error) {
     console.error('Error getting all meals:', error);
@@ -115,4 +115,4 @@ export const deleteMealItem = async (
     console.error('Error deleting meal item:', error);
     throw error;
   }
-}; 
+};

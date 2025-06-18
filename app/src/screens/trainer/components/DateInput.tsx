@@ -9,7 +9,7 @@ type DateInputProps = {
   onChange: (date: string) => void; // Accept an onChange prop
 };
 
-export default function DateInput({ value , onChange }: DateInputProps) {
+export default function DateInput({ value, onChange }: DateInputProps) {
   const [date, setDate] = useState('');
   const [isPickerVisible, setPickerVisible] = useState(false);
   useEffect(() => {

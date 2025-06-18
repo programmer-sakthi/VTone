@@ -126,7 +126,6 @@ export const HydrationTracker = () => {
         onIncrease={handleIncrease}
       />
 
-
       <EditModal
         isVisible={isModalOpen}
         onClose={closeModal}

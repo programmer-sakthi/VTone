@@ -31,8 +31,13 @@ export const fetchWorkoutProgress = async (
   monthYear?: string
 ) => {
   try {
-    console.log('Fetching workout progress with params:', { clientId, workoutName, viewType, monthYear });
-    
+    console.log('Fetching workout progress with params:', {
+      clientId,
+      workoutName,
+      viewType,
+      monthYear,
+    });
+
     if (viewType === 'monthly') {
       return await fetchMonthlyData(clientId, workoutName, monthYear);
     } else {
@@ -45,25 +50,29 @@ export const fetchWorkoutProgress = async (
   }
 };
 
-const fetchMonthlyData = async (clientId: string, workoutName: string, monthYear?: string): Promise<MonthlyData> => {
+const fetchMonthlyData = async (
+  clientId: string,
+  workoutName: string,
+  monthYear?: string
+): Promise<MonthlyData> => {
   const currentMonthYear = monthYear || getMonthYearKey();
   const docId = `${currentMonthYear}_${workoutName}`;
-  
+
   const workoutLogRef = doc(db, 'Clients', clientId, 'WorkoutLogs', docId);
   const workoutLogDoc = await getDoc(workoutLogRef);
-  
+
   if (!workoutLogDoc.exists()) {
     return { labels: [], values: [], monthYear: currentMonthYear };
   }
-  
+
   const data = workoutLogDoc.data() as WorkoutLog;
   const { average, ...logs } = data;
-  
+
   // Convert logs to arrays for the chart
   const days = Object.keys(logs).sort((a, b) => parseInt(a) - parseInt(b));
   const values: number[] = [];
   let currentUnit: 'kg' | 'reps' | 'sec' = 'kg';
-  
+
   days.forEach((day) => {
     const dayData = logs[day];
     if (dayData.weight !== undefined) {
@@ -77,24 +86,38 @@ const fetchMonthlyData = async (clientId: string, workoutName: string, monthYear
       currentUnit = 'sec';
     }
   });
-  
+
   return {
     labels: days,
     values,
-    monthYear: currentMonthYear
+    monthYear: currentMonthYear,
   };
 };
 
-const fetchYearlyData = async (clientId: string, workoutName: string, year: string): Promise<YearlyData> => {
+const fetchYearlyData = async (
+  clientId: string,
+  workoutName: string,
+  year: string
+): Promise<YearlyData> => {
   const workoutLogsRef = collection(db, 'Clients', clientId, 'WorkoutLogs');
   const workoutLogs = await getDocs(workoutLogsRef);
-  
+
   const monthlyAverages: { [key: string]: number } = {};
   const months = [
-    'january', 'february', 'march', 'april', 'may', 'june',
-    'july', 'august', 'september', 'october', 'november', 'december'
+    'january',
+    'february',
+    'march',
+    'april',
+    'may',
+    'june',
+    'july',
+    'august',
+    'september',
+    'october',
+    'november',
+    'december',
   ];
-  
+
   workoutLogs.forEach((doc) => {
     const [month, docYear, name] = doc.id.split('_');
     if (docYear === year && name === workoutName) {
@@ -107,19 +130,19 @@ const fetchYearlyData = async (clientId: string, workoutName: string, year: stri
       }
     }
   });
-  
+
   const labels: string[] = [];
   const values: number[] = [];
-  
+
   months.forEach((month) => {
     labels.push(month);
     values.push(monthlyAverages[month] || 0);
   });
-  
+
   return {
     labels,
     values,
-    year
+    year,
   };
 };
 
@@ -144,8 +167,18 @@ export const getNextMonthYear = (monthYear: string) => {
 
 const getMonthIndex = (month: string) => {
   const months = [
-    'january', 'february', 'march', 'april', 'may', 'june',
-    'july', 'august', 'september', 'october', 'november', 'december'
+    'january',
+    'february',
+    'march',
+    'april',
+    'may',
+    'june',
+    'july',
+    'august',
+    'september',
+    'october',
+    'november',
+    'december',
   ];
   return months.indexOf(month.toLowerCase());
-}; 
+};

@@ -15,22 +15,21 @@ interface LogWorkoutProgressParams {
   units: WorkoutUnit;
 }
 
-
 // data format in which it is gonna be sotred in firebase :
-// month_year_workout name - id 
+// month_year_workout name - id
 // {
 //   day : {
 //     reps :
-//     weight :    these units might vary based on workouts 
+//     weight :    these units might vary based on workouts
 //   }
 // }
 
-// eg : 
-//  june_2025_bicepp 
+// eg :
+//  june_2025_bicepp
 // {
-      // 1: {
-      //   time: 10
-      // }
+// 1: {
+//   time: 10
+// }
 // }
 
 const getMonthYear = (date: string) => {
@@ -125,4 +124,4 @@ export const logWorkoutProgress = async ({
     console.error('Error logging workout progress:', error);
     throw error;
   }
-}; 
+};

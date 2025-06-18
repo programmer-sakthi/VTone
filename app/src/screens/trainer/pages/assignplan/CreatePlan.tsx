@@ -1,5 +1,17 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Image, Alert, KeyboardAvoidingView, Platform, SafeAreaView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ActivityIndicator,
+} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -122,11 +134,11 @@ const CreatePlan = ({ navigation, route }: any) => {
                 navigation.replace('Edit Plan', {
                   plan: result.workoutPlan,
                   clientId: clientId || '',
-                  selectedDate: selectedDate || new Date().toISOString().split('T')[0]
+                  selectedDate: selectedDate || new Date().toISOString().split('T')[0],
                 });
               }
-            }
-          }
+            },
+          },
         ]);
       } else {
         throw new Error(result.message);
@@ -171,12 +183,11 @@ const CreatePlan = ({ navigation, route }: any) => {
                 selectedValue={hours}
                 onValueChange={(value) => setHours(value)}
                 dropdownIconColor="white"
-                style={{ color: 'white' }}
-              >
+                style={{ color: 'white' }}>
                 {hoursArray.map((hour) => (
-                  <Picker.Item 
-                    key={hour} 
-                    label={`${hour} hour${hour === '1' ? '' : 's'}`} 
+                  <Picker.Item
+                    key={hour}
+                    label={`${hour} hour${hour === '1' ? '' : 's'}`}
                     value={hour}
                     color={Platform.OS === 'ios' ? 'white' : undefined}
                   />
@@ -188,12 +199,11 @@ const CreatePlan = ({ navigation, route }: any) => {
                 selectedValue={minutes}
                 onValueChange={(value) => setMinutes(value)}
                 dropdownIconColor="white"
-                style={{ color: 'white' }}
-              >
+                style={{ color: 'white' }}>
                 {minutesArray.map((minute) => (
-                  <Picker.Item 
-                    key={minute} 
-                    label={`${minute} min`} 
+                  <Picker.Item
+                    key={minute}
+                    label={`${minute} min`}
                     value={minute}
                     color={Platform.OS === 'ios' ? 'white' : undefined}
                   />
@@ -220,7 +230,9 @@ const CreatePlan = ({ navigation, route }: any) => {
             )}
           </TouchableOpacity>
 
-          <Text className="mb-1 text-xl font-semibold text-white">Exercises ({exercises.length})</Text>
+          <Text className="mb-1 text-xl font-semibold text-white">
+            Exercises ({exercises.length})
+          </Text>
           <View className="mb-6 rounded-3xl bg-gray-800 p-4">
             {exercises.map((exercise, index) => (
               <View key={index} className="mb-2 rounded-xl bg-gray-700 p-4">

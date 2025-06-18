@@ -1,5 +1,5 @@
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, setDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 const BACKEND_URL = process.env.BACKEND_URL;
 const SERVER_UPDATE_URL = `${BACKEND_URL}/api/cloudinary/uploadExercisePicture`;

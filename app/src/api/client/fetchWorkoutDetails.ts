@@ -33,4 +33,4 @@ export const fetchWorkoutDetails = async (workoutName: string): Promise<WorkoutD
     // Return null instead of throwing to prevent app crashes
     return null;
   }
-}; 
+};

@@ -31,7 +31,7 @@ export const createRecipe = async (userId: string, recipe: Recipe) => {
     const clientRef = doc(db, 'Clients', userId);
     const recipesRef = collection(clientRef, 'recipes');
     const recipeDoc = doc(recipesRef);
-    
+
     await setDoc(recipeDoc, {
       ...recipe,
       created_at: new Date(),
@@ -49,7 +49,7 @@ export const getRecipes = async (userId: string) => {
     const clientRef = doc(db, 'Clients', userId);
     const recipesRef = collection(clientRef, 'recipes');
     const recipesSnapshot = await getDocs(recipesRef);
-    
+
     const recipes: Recipe[] = [];
     recipesSnapshot.forEach((doc) => {
       const data = doc.data() as FirestoreRecipe;
@@ -73,7 +73,7 @@ export const getRecipe = async (userId: string, recipeId: string) => {
     const clientRef = doc(db, 'Clients', userId);
     const recipeRef = doc(clientRef, 'recipes', recipeId);
     const recipeDoc = await getDoc(recipeRef);
-    
+
     if (recipeDoc.exists()) {
       const data = recipeDoc.data() as FirestoreRecipe;
       return {

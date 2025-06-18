@@ -15,12 +15,12 @@ export const saveCaloriesBurned = async (
     }
 
     const caloriesRef = doc(db, 'Clients', clientId, 'CaloriesBurned', date);
-    await setDoc(caloriesRef, { 
-      caloriesBurned, 
+    await setDoc(caloriesRef, {
+      caloriesBurned,
       date,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
-    
+
     return { success: true, message: 'Calories burned saved successfully' };
   } catch (error: any) {
     console.error('Error saving calories burned:', error);
@@ -28,10 +28,7 @@ export const saveCaloriesBurned = async (
   }
 };
 
-export const getCaloriesBurned = async (
-  clientId: string,
-  date: string
-): Promise<number> => {
+export const getCaloriesBurned = async (clientId: string, date: string): Promise<number> => {
   try {
     if (!clientId || !date) {
       console.log('Missing clientId or date for fetching calories burned');
@@ -40,15 +37,15 @@ export const getCaloriesBurned = async (
 
     const caloriesRef = doc(db, 'Clients', clientId, 'CaloriesBurned', date);
     const caloriesDoc = await getDoc(caloriesRef);
-    
+
     if (caloriesDoc.exists()) {
       const data = caloriesDoc.data();
       return data?.caloriesBurned || 0;
     }
-    
+
     return 0;
   } catch (error) {
     console.error('Error fetching calories burned:', error);
     return 0;
   }
-}; 
+};

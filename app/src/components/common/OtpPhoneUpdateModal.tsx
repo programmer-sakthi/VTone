@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, Animated } from 'react-native';
+import {
+  Modal,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Animated,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import tw from 'twrnc';
 import Colors from '~/constants/colors';
@@ -125,7 +134,7 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
         phone: phone,
         otp: otpValue,
       });
-      
+
       if (result.success) {
         setSuccess('OTP sent successfully!');
         setShowOtpInput(true);
@@ -185,7 +194,7 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
               <TextInput
                 style={tw`bg-gray-800 text-white text-lg rounded-xl px-4 py-3 mb-2`}
                 value={phone}
-                onChangeText={text => {
+                onChangeText={(text) => {
                   setPhone(text);
                   if (generatedOtp) {
                     setGeneratedOtp('');
@@ -241,7 +250,7 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                style={tw`bg-red-500 p-4 rounded-xl ${(!generatedOtp || timeLeft === 0) ? 'opacity-50' : ''}`}
+                style={tw`bg-red-500 p-4 rounded-xl ${!generatedOtp || timeLeft === 0 ? 'opacity-50' : ''}`}
                 onPress={verifyAndSave}
                 disabled={verifying || !generatedOtp || timeLeft === 0}>
                 {verifying ? (
@@ -277,7 +286,8 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
                 opacity: successOpacityAnim,
               },
             ]}>
-            <View style={tw`w-20 h-20 rounded-full bg-green-500/20 items-center justify-center mb-4`}>
+            <View
+              style={tw`w-20 h-20 rounded-full bg-green-500/20 items-center justify-center mb-4`}>
               <Ionicons name="checkmark" size={40} color="#22C55E" />
             </View>
             <Text style={tw`text-white text-xl font-bold text-center mb-2`}>Success!</Text>

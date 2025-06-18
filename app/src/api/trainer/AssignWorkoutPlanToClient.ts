@@ -35,7 +35,13 @@ const handleAssignWorkoutPlan = async (
 ): Promise<{ success: boolean; message: string }> => {
   try {
     // Basic validation
-    if (!clientId || !selectedDate || !workoutPlanId || !exercises || caloriesBurned === undefined) {
+    if (
+      !clientId ||
+      !selectedDate ||
+      !workoutPlanId ||
+      !exercises ||
+      caloriesBurned === undefined
+    ) {
       return {
         success: false,
         message: 'Missing required data for workout plan assignment',
@@ -45,7 +51,7 @@ const handleAssignWorkoutPlan = async (
     console.log('Validating exercises:', JSON.stringify(exercises, null, 2));
 
     // Validate exercises data
-    const invalidExercises = exercises.filter(exercise => {
+    const invalidExercises = exercises.filter((exercise) => {
       // Check for missing workoutName or sets
       if (!exercise.workoutName || !exercise.sets || exercise.sets.length === 0) {
         console.log('Invalid exercise - missing name or sets:', exercise);
@@ -53,14 +59,14 @@ const handleAssignWorkoutPlan = async (
       }
 
       // Validate sets based on exercise type
-      const hasInvalidSets = exercise.sets.some(set => {
+      const hasInvalidSets = exercise.sets.some((set) => {
         let isValid = false;
         console.log('Validating set:', {
           exerciseType: exercise.exerciseType,
           set,
           reps: set.reps,
           weight: set.weight,
-          time: set.time
+          time: set.time,
         });
 
         switch (exercise.exerciseType) {
@@ -68,26 +74,25 @@ const handleAssignWorkoutPlan = async (
             isValid = !!set.reps && Number(set.reps) > 0;
             break;
           case 'repsAndWeight':
-            isValid = !!set.reps && !!set.weight && 
-                     Number(set.reps) > 0 && Number(set.weight) > 0;
+            isValid = !!set.reps && !!set.weight && Number(set.reps) > 0 && Number(set.weight) > 0;
             break;
           case 'time':
             isValid = !!set.time && Number(set.time) > 0;
             console.log('Time validation:', {
               time: set.time,
               isValid,
-              parsedTime: Number(set.time)
+              parsedTime: Number(set.time),
             });
             break;
           default:
             isValid = !!set.reps && Number(set.reps) > 0;
         }
-        
+
         if (!isValid) {
           console.log('Invalid set for exercise type:', {
             exerciseType: exercise.exerciseType,
             set,
-            isValid
+            isValid,
           });
         }
         return !isValid;
@@ -122,18 +127,18 @@ const handleAssignWorkoutPlan = async (
     const workoutPlanData: WorkoutPlanData = {
       workoutPlanId,
       caloriesBurned,
-      exercises: exercises.map(exercise => {
+      exercises: exercises.map((exercise) => {
         console.log('Processing exercise for storage:', {
           name: exercise.workoutName,
           type: exercise.exerciseType,
-          sets: exercise.sets
+          sets: exercise.sets,
         });
 
         return {
           exerciseId: exercise.workoutName,
-          sets: exercise.sets.map(set => {
+          sets: exercise.sets.map((set) => {
             const mappedSet: { reps?: number; weight?: number; time?: number } = {};
-            
+
             // Only store fields that have values
             switch (exercise.exerciseType) {
               case 'reps':
@@ -159,12 +164,12 @@ const handleAssignWorkoutPlan = async (
                   mappedSet.reps = Number(set.reps);
                 }
             }
-            
+
             console.log('Mapped set:', {
               original: set,
-              mapped: mappedSet
+              mapped: mappedSet,
             });
-            
+
             return mappedSet;
           }),
         };
@@ -191,4 +196,3 @@ const handleAssignWorkoutPlan = async (
 };
 
 export { handleAssignWorkoutPlan };
-

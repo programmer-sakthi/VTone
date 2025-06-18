@@ -108,28 +108,31 @@ const ManageClient = ({ navigation }: any) => {
                 }}
                 className="mr-3 h-20 w-20 rounded-xl"
               />
-              <View className="flex-1 flex-row justify-between items-center pr-4">
-                <View className='flex-1 justify-between gap-2'>
+              <View className="flex-1 flex-row items-center justify-between pr-4">
+                <View className="flex-1 justify-between gap-2">
                   <Text className="text-xl font-semibold text-white">{item.name}</Text>
                   {/* <Text className="text-sm text-gray-400">ID: {item.id}</Text> */}
-                  <Text className="text-sm font-bold text-gray-400"><Phone  fill={'yellow'} size={12}/> {''} {item.phone}</Text>
+                  <Text className="text-sm font-bold text-gray-400">
+                    <Phone fill={'yellow'} size={12} /> {''} {item.phone}
+                  </Text>
                 </View>
-                  {item.feeDetails && (
-                    <View className="mt-1 flex">
-                      <Text className="text-lg font-semibold text-emerald-400">
-                        {item.feeDetails.plan.charAt(0).toUpperCase() +
-                          item.feeDetails.plan.slice(1)}{' '}
-                        Plan
+                {item.feeDetails && (
+                  <View className="mt-1 flex">
+                    <Text className="text-lg font-semibold text-emerald-400">
+                      {item.feeDetails.plan.charAt(0).toUpperCase() + item.feeDetails.plan.slice(1)}{' '}
+                      Plan
+                    </Text>
+                    <Text className="text-sm font-medium text-gray-400">
+                      Last paid: {new Date(item.feeDetails.lastFeeDate).toLocaleDateString()}
+                    </Text>
+                    {item.trainerName && (
+                      <Text className="mt-1 text-sm font-medium text-gray-400">
+                        Trainer: {item.trainerName}
                       </Text>
-                      <Text className="text-sm font-medium text-gray-400">
-                        Last paid: {new Date(item.feeDetails.lastFeeDate).toLocaleDateString()}
-                      </Text>
-                      {item.trainerName && (
-                        <Text className="mt-1 text-sm font-medium text-gray-400">Trainer: {item.trainerName}</Text>
-                      )}
-                    </View>
-                  )}
-                </View>
+                    )}
+                  </View>
+                )}
+              </View>
             </View>
           </TouchableOpacity>
         )}

@@ -1,5 +1,5 @@
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface Trainer {
   id: string;
@@ -23,11 +23,11 @@ interface TrainerData {
 const fetchTrainerByClientId = async (clientId: string): Promise<Trainer | null> => {
   try {
     // Get the client document
-    const clientRef = doc(db, "Clients", clientId);
+    const clientRef = doc(db, 'Clients', clientId);
     const clientDoc = await getDoc(clientRef);
 
     if (!clientDoc.exists()) {
-      throw new Error("Client not found");
+      throw new Error('Client not found');
     }
 
     const clientData = clientDoc.data();
@@ -39,23 +39,23 @@ const fetchTrainerByClientId = async (clientId: string): Promise<Trainer | null>
 
     // Get the trainer document
     const trainerDoc = await getDoc(trainerRef);
-    
+
     if (!trainerDoc.exists()) {
-      throw new Error("Trainer not found");
+      throw new Error('Trainer not found');
     }
 
     const trainerData = trainerDoc.data() as TrainerData;
     return {
       id: trainerDoc.id,
-      name: trainerData.trainerName || "",
+      name: trainerData.trainerName || '',
       rating: trainerData.rating || 0,
       activeClients: trainerData.activeClients || 0,
       image: trainerData?.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
-      email: trainerData.email || "",
-      phone: trainerData.phone || ""
+      email: trainerData.email || '',
+      phone: trainerData.phone || '',
     };
   } catch (error) {
-    console.error("Error fetching trainer by client ID:", error);
+    console.error('Error fetching trainer by client ID:', error);
     throw error;
   }
 };

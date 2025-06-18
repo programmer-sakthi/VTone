@@ -11,17 +11,15 @@ const SERVER_UPLOAD_URL = `${BACKEND_URL}/api/cloudinary/uploadWorkoutPlanPictur
  * @param workoutPlanData - The updated workout plan data (must include workoutPlanId).
  * @returns A promise resolving to a success or error message.
  */
-export const editWorkoutPlan = async (
-  workoutPlanData: {
-    workoutPlanId: string;
-    workoutPlanName: string;
-    trainerId: string;
-    workoutPlanPicture: string; // Local image URI or existing Cloudinary URL
-    exercises: { workoutName: string }[];
-    workoutPlanTime: string;
-    date: string;
-  }
-): Promise<{ success: boolean; message: string }> => {
+export const editWorkoutPlan = async (workoutPlanData: {
+  workoutPlanId: string;
+  workoutPlanName: string;
+  trainerId: string;
+  workoutPlanPicture: string; // Local image URI or existing Cloudinary URL
+  exercises: { workoutName: string }[];
+  workoutPlanTime: string;
+  date: string;
+}): Promise<{ success: boolean; message: string }> => {
   try {
     let workoutPlanPictureUrl = workoutPlanData.workoutPlanPicture;
 

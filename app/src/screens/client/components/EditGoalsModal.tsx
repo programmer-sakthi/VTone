@@ -59,18 +59,18 @@ const EditGoalsModal = ({
     initialData?.macros?.protein ? initialData.macros.protein.toString() : '0'
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   // Calculate weekly weight change
   const calculateWeeklyChange = () => {
     const targetWeightNum = parseFloat(targetWeight) || 0;
     const weeksNum = parseInt(weeks) || 1;
     const weightDiff = targetWeightNum - currentWeight;
-    
+
     if (weeksNum <= 0 || weightDiff === 0) return 0;
-    
+
     return weightDiff / weeksNum;
   };
-  
+
   const weeklyChange = calculateWeeklyChange();
 
   const handleSubmit = async () => {
@@ -98,16 +98,10 @@ const EditGoalsModal = ({
   };
 
   return (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
+    <Modal animationType="slide" transparent={true} visible={visible} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.container}
-      >
+        style={styles.container}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Edit Goals</Text>
@@ -136,8 +130,8 @@ const EditGoalsModal = ({
                 />
                 {weeklyChange !== 0 && (
                   <Text style={styles.weeklyChangeText}>
-                    {weeklyChange > 0 
-                      ? `Gain ${Math.abs(weeklyChange).toFixed(2)} kg per week` 
+                    {weeklyChange > 0
+                      ? `Gain ${Math.abs(weeklyChange).toFixed(2)} kg per week`
                       : `Lose ${Math.abs(weeklyChange).toFixed(2)} kg per week`}
                   </Text>
                 )}
@@ -198,18 +192,14 @@ const EditGoalsModal = ({
               <TouchableOpacity
                 style={[styles.button, styles.cancelButton]}
                 onPress={onClose}
-                disabled={isSubmitting}
-              >
+                disabled={isSubmitting}>
                 <Text style={styles.buttonText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.button, styles.submitButton]}
                 onPress={handleSubmit}
-                disabled={isSubmitting}
-              >
-                <Text style={styles.buttonText}>
-                  {isSubmitting ? 'Saving...' : 'Save Goals'}
-                </Text>
+                disabled={isSubmitting}>
+                <Text style={styles.buttonText}>{isSubmitting ? 'Saving...' : 'Save Goals'}</Text>
               </TouchableOpacity>
             </View>
           </View>

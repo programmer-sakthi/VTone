@@ -12,10 +12,10 @@ interface WhatsAppMessage {
 const whatsappConfig = {
   phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
   apiVersion: 'v22.0',
-  apiToken: process.env.WHATSAPP_API_TOKEN
+  apiToken: process.env.WHATSAPP_API_TOKEN,
 };
 
-console.log("whatsappConfig");
+console.log('whatsappConfig');
 console.log(whatsappConfig);
 
 const WHATSAPP_API_URL = `https://graph.facebook.com/${whatsappConfig.apiVersion}/${whatsappConfig.phoneNumberId}/messages`;
@@ -30,13 +30,13 @@ const ERROR_CODES = {
 export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
   try {
     const { phone, name, dueDate, planType, daysOverdue } = messageData;
-    
+
     // Format phone number to ensure it includes country code
     const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
-    
+
     // Determine which template to use based on fee status
     const templateName = daysOverdue && daysOverdue > 0 ? 'fee_payment_overdue' : 'fee_payment_due';
-    
+
     // Debug log
     console.log('Preparing to send WhatsApp message:', {
       to: formattedPhone,
@@ -45,8 +45,8 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
         name,
         planType: planType.toLowerCase(),
         dueDate,
-        daysOverdue: daysOverdue || 'N/A'
-      }
+        daysOverdue: daysOverdue || 'N/A',
+      },
     });
 
     const payload = {
@@ -56,7 +56,7 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
       template: {
         name: templateName,
         language: {
-          code: 'en'
+          code: 'en',
         },
         components: [
           {
@@ -65,58 +65,59 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
               { type: 'text', text: name },
               { type: 'text', text: planType.toLowerCase() },
               { type: 'text', text: dueDate },
-              ...(daysOverdue && daysOverdue > 0 ? [{ type: 'text', text: `${daysOverdue}` }] : [])
-            ]
-          }
-        ]
-      }
+              ...(daysOverdue && daysOverdue > 0 ? [{ type: 'text', text: `${daysOverdue}` }] : []),
+            ],
+          },
+        ],
+      },
     };
 
     // Debug log
     console.log('Sending request to WhatsApp API:', {
       url: WHATSAPP_API_URL,
       hasToken: !!whatsappConfig.apiToken,
-      payload
+      payload,
     });
 
-    const response = await axios.post(
-      WHATSAPP_API_URL,
-      payload,
-      {
-        headers: {
-          'Authorization': `Bearer ${whatsappConfig.apiToken}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
+    const response = await axios.post(WHATSAPP_API_URL, payload, {
+      headers: {
+        Authorization: `Bearer ${whatsappConfig.apiToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
     console.log('WhatsApp API Response:', response.data);
 
     return {
       success: true,
       data: response.data,
-      message: `Message sent successfully using ${templateName} template.`
+      message: `Message sent successfully using ${templateName} template.`,
     };
   } catch (error: any) {
     // Detailed error logging
     console.error('WhatsApp API Error:', {
       message: error.message,
-      response: error.response ? {
-        status: error.response.status,
-        statusText: error.response.statusText,
-        data: error.response.data,
-        error: error.response.data?.error
-      } : 'No response data',
+      response: error.response
+        ? {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data,
+            error: error.response.data?.error,
+          }
+        : 'No response data',
       request: {
         url: WHATSAPP_API_URL,
-        hasToken: !!whatsappConfig.apiToken
-      }
+        hasToken: !!whatsappConfig.apiToken,
+      },
     });
 
     // Check for specific error codes
     const errorCode = error.response?.data?.error?.code;
     let errorMessage = error.response?.data?.error?.message || error.message;
-    const currentTemplate = messageData.daysOverdue && messageData.daysOverdue > 0 ? 'fee_payment_overdue' : 'fee_payment_due';
+    const currentTemplate =
+      messageData.daysOverdue && messageData.daysOverdue > 0
+        ? 'fee_payment_overdue'
+        : 'fee_payment_due';
 
     if (errorCode === ERROR_CODES.TOKEN_EXPIRED) {
       errorMessage = 'WhatsApp API token has expired. Please update the token.';
@@ -130,18 +131,12 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
       success: false,
       error: errorMessage,
       details: error.response?.data,
-      errorCode
+      errorCode,
     };
   }
 };
 
-export const sendOtpMessage = async ({
-  phone,
-  otp,
-}: {
-  phone: string;
-  otp: string;
-}) => {
+export const sendOtpMessage = async ({ phone, otp }: { phone: string; otp: string }) => {
   try {
     const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
     const templateName = 'phone_otp';
@@ -150,7 +145,7 @@ export const sendOtpMessage = async ({
     console.log('Sending OTP message with params:', {
       phone: formattedPhone,
       otp,
-      templateName
+      templateName,
     });
 
     const payload = {
@@ -160,7 +155,7 @@ export const sendOtpMessage = async ({
       template: {
         name: templateName,
         language: {
-          code: 'en'
+          code: 'en',
         },
         components: [
           {
@@ -168,9 +163,9 @@ export const sendOtpMessage = async ({
             parameters: [
               {
                 type: 'text',
-                text: otp.toString()
-              }
-            ]
+                text: otp.toString(),
+              },
+            ],
           },
           {
             type: 'button',
@@ -179,12 +174,12 @@ export const sendOtpMessage = async ({
             parameters: [
               {
                 type: 'text',
-                text: otp.toString()
-              }
-            ]
-          }
-        ]
-      }
+                text: otp.toString(),
+              },
+            ],
+          },
+        ],
+      },
     };
 
     // Debug log for full payload
@@ -195,26 +190,22 @@ export const sendOtpMessage = async ({
       url: WHATSAPP_API_URL,
       token: whatsappConfig.apiToken ? 'Present' : 'Missing',
       phoneNumberId: whatsappConfig.phoneNumberId,
-      apiVersion: whatsappConfig.apiVersion
+      apiVersion: whatsappConfig.apiVersion,
     });
 
-    const response = await axios.post(
-      WHATSAPP_API_URL,
-      payload,
-      {
-        headers: {
-          'Authorization': `Bearer ${whatsappConfig.apiToken}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
+    const response = await axios.post(WHATSAPP_API_URL, payload, {
+      headers: {
+        Authorization: `Bearer ${whatsappConfig.apiToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
     console.log('WhatsApp API Response:', response.data);
 
     return {
       success: true,
       data: response.data,
-      message: 'OTP sent successfully via WhatsApp.'
+      message: 'OTP sent successfully via WhatsApp.',
     };
   } catch (error: any) {
     // Detailed error logging
@@ -225,29 +216,31 @@ export const sendOtpMessage = async ({
       type: errorDetails.type,
       errorData: errorDetails.error_data,
       fbtrace_id: errorDetails.fbtrace_id,
-      rawError: error.response?.data
+      rawError: error.response?.data,
     });
 
     console.error('WhatsApp API Error:', {
       message: error.message,
-      response: error.response ? {
-        status: error.response.status,
-        statusText: error.response.statusText,
-        data: error.response.data,
-        error: error.response.data?.error
-      } : 'No response data',
+      response: error.response
+        ? {
+            status: error.response.status,
+            statusText: error.response.statusText,
+            data: error.response.data,
+            error: error.response.data?.error,
+          }
+        : 'No response data',
       request: {
         url: WHATSAPP_API_URL,
         hasToken: !!whatsappConfig.apiToken,
-        payload: error.config?.data
-      }
+        payload: error.config?.data,
+      },
     });
 
     return {
       success: false,
       error: error.response?.data?.error?.message || error.message,
       details: error.response?.data,
-      errorCode: error.response?.data?.error?.code
+      errorCode: error.response?.data?.error?.code,
     };
   }
 };

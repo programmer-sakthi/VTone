@@ -40,11 +40,11 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
     const fetchAttendance = async (): Promise<void> => {
       if (!clientId) return;
       setLoading(true);
-      
+
       try {
         const clientRef = doc(db, 'Clients', clientId);
         const clientSnap = await getDoc(clientRef);
-        
+
         if (clientSnap.exists()) {
           const clientData = clientSnap.data() as DocumentData;
           if (clientData.attendance) {
@@ -52,20 +52,30 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
           }
         }
       } catch (error) {
-        console.error("Error fetching attendance:", error);
+        console.error('Error fetching attendance:', error);
       } finally {
         setLoading(false);
       }
     };
-    
+
     fetchAttendance();
   }, [clientId]);
 
   // Convert month name to month number
   const getMonthNumber = (monthName: string): number => {
     const months: Record<string, number> = {
-      'january': 1, 'february': 2, 'march': 3, 'april': 4, 'may': 5, 'june': 6,
-      'july': 7, 'august': 8, 'september': 9, 'october': 10, 'november': 11, 'december': 12
+      january: 1,
+      february: 2,
+      march: 3,
+      april: 4,
+      may: 5,
+      june: 6,
+      july: 7,
+      august: 8,
+      september: 9,
+      october: 10,
+      november: 11,
+      december: 12,
     };
     return months[monthName.toLowerCase()];
   };
@@ -73,8 +83,18 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
   // Get the month key in the format stored in Firestore (e.g., "may2025")
   const getMonthKey = (year: number, month: number): string => {
     const monthNames: string[] = [
-      'january', 'february', 'march', 'april', 'may', 'june',
-      'july', 'august', 'september', 'october', 'november', 'december'
+      'jan',
+      'feb',
+      'mar',
+      'apr',
+      'may',
+      'jun',
+      'jul',
+      'aug',
+      'sep',
+      'oct',
+      'nov',
+      'dec',
     ];
     return `${monthNames[month - 1]}${year}`;
   };
@@ -90,11 +110,11 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
     const marked: MarkedDates = {};
     const monthAttendance = getMonthAttendance();
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-    
+
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const status = monthAttendance[day.toString()] || 0; // Access with day number as key
-      
+      const status = monthAttendance[day - 1] || 0; // Access with day number as key
+
       if (status === 1) {
         // Present
         marked[dateStr] = {
@@ -169,12 +189,12 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
     const monthAttendance = getMonthAttendance();
     let presentCount = 0;
     let absentCount = 0;
-    
+
     Object.values(monthAttendance).forEach((status: AttendanceStatus) => {
       if (status === 1) presentCount++;
       if (status === -1) absentCount++;
     });
-    
+
     return { presentCount, absentCount };
   };
 
@@ -208,15 +228,39 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
               marginTop: 8,
             }}
           />
-          
-          <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'space-around', paddingHorizontal: 16 }}>
-            <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
+
+          <View
+            style={{
+              marginTop: 16,
+              flexDirection: 'row',
+              justifyContent: 'space-around',
+              paddingHorizontal: 16,
+            }}>
+            <View
+              style={{
+                width: '45%',
+                alignItems: 'center',
+                borderRadius: 12,
+                backgroundColor: '#151619',
+                padding: 12,
+              }}>
               <Text style={{ fontSize: 16, fontWeight: '600', color: 'green' }}>Present:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>{presentCount} days</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>
+                {presentCount} days
+              </Text>
             </View>
-            <View style={{ width: '45%', alignItems: 'center', borderRadius: 12, backgroundColor: '#151619', padding: 12 }}>
+            <View
+              style={{
+                width: '45%',
+                alignItems: 'center',
+                borderRadius: 12,
+                backgroundColor: '#151619',
+                padding: 12,
+              }}>
               <Text style={{ fontSize: 16, fontWeight: '600', color: '#FD5555' }}>Absent:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>{absentCount} days</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>
+                {absentCount} days
+              </Text>
             </View>
           </View>
         </>

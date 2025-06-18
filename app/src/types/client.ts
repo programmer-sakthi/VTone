@@ -45,4 +45,4 @@ export interface ClientDetails {
     targetGlassCount: number;
   };
   accessories: any[];
-} 
+}

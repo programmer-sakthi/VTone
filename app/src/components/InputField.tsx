@@ -8,9 +8,9 @@ interface InputFieldProps extends TextInputProps {
 
 const InputField: FC<InputFieldProps> = ({ label, onChangeText, ...textInputProps }) => (
   <View className="w-full gap-2">
-    <Text className="text-white font-semibold text-lg">{label}</Text>
+    <Text className="text-lg font-semibold text-white">{label}</Text>
     <TextInput
-      className="rounded-2xl bg-gray-90 p-4 text-white font-semibold text-lg"
+      className="rounded-2xl bg-gray-90 p-4 text-lg font-semibold text-white"
       placeholderTextColor="#81858D"
       onChangeText={(text) => {
         onChangeText(text);

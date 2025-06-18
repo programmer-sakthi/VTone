@@ -1,5 +1,5 @@
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface UpdateClientDetails {
   gender: string;
@@ -8,9 +8,12 @@ interface UpdateClientDetails {
   profileImage?: string;
 }
 
-export const updateClientDetails = async (clientId: string, details: UpdateClientDetails): Promise<void> => {
+export const updateClientDetails = async (
+  clientId: string,
+  details: UpdateClientDetails
+): Promise<void> => {
   try {
-    const clientRef = doc(db, "Clients", clientId);
+    const clientRef = doc(db, 'Clients', clientId);
     await updateDoc(clientRef, {
       gender: details.gender,
       weight: details.weight,
@@ -18,7 +21,7 @@ export const updateClientDetails = async (clientId: string, details: UpdateClien
       ...(details.profileImage && { profileImage: details.profileImage }),
     });
   } catch (error) {
-    console.error("Error updating client details:", error);
+    console.error('Error updating client details:', error);
     throw error;
   }
-}; 
+};

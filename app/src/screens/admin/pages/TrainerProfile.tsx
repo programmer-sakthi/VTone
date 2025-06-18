@@ -2,9 +2,25 @@ import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { useRoute } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { doc, updateDoc, increment } from 'firebase/firestore';
-import { getAuth, signInWithEmailAndPassword, deleteUser, createUserWithEmailAndPassword } from 'firebase/auth';
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  deleteUser,
+  createUserWithEmailAndPassword,
+} from 'firebase/auth';
 import { useEffect, useState, useContext } from 'react';
-import { ActivityIndicator, FlatList, Image, Text, TouchableOpacity, View, Modal, TextInput, ScrollView, Alert } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Text,
+  TouchableOpacity,
+  View,
+  Modal,
+  TextInput,
+  ScrollView,
+  Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { unMapTrainerToClient } from '~/api/admin/unMapTrainerToClient';
 import { db } from '~/firebase/firebaseConfig';
@@ -15,7 +31,8 @@ import { Client, handleFetchClient } from '~/api/admin/fetchClient';
 import { handleTrainerFetch, Trainer } from '~/api/admin/fetchTrainer';
 import OtpPhoneUpdateModal from '~/components/common/OtpPhoneUpdateModal';
 
-const DEFAULT_PROFILE_IMAGE = 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg';
+const DEFAULT_PROFILE_IMAGE =
+  'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg';
 
 export default function TrainerProfile({ navigation }: { navigation: any }) {
   const route = useRoute();
@@ -31,7 +48,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
   const [updating, setUpdating] = useState(false);
   const [removingClientId, setRemovingClientId] = useState<string | null>(null);
 
-  const {setClients, setTrainers} = useContext(AdminContext);
+  const { setClients, setTrainers } = useContext(AdminContext);
 
   // Add new state for OTP modal
   const [otpModalVisible, setOtpModalVisible] = useState(false);
@@ -39,12 +56,12 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
   // Load trainer and clients from context
   useEffect(() => {
     setLoading(true);
-    const foundTrainer = trainers.find((t:Trainer) => t.id === trainerId);
+    const foundTrainer = trainers.find((t: Trainer) => t.id === trainerId);
     if (foundTrainer) {
       setTrainer(foundTrainer);
     }
     // Filter clients assigned to this trainer
-    const filteredClients = allClients.filter((c:Client) => c.trainerId === trainerId);
+    const filteredClients = allClients.filter((c: Client) => c.trainerId === trainerId);
     setClientsList(filteredClients);
     setLoading(false);
   }, [trainerId, trainers, allClients]);
@@ -83,9 +100,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
         password: newPassword,
       });
 
-      setTrainer((prev) =>
-        prev ? { ...prev, email: newEmail, password: newPassword } : prev
-      );
+      setTrainer((prev) => (prev ? { ...prev, email: newEmail, password: newPassword } : prev));
       setAccountModalVisible(false);
       Alert.alert('Success', 'Account details updated!');
       // Fetch latest data for both clients and trainers
@@ -101,7 +116,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
 
   // Add new handler for phone update success
   const handlePhoneUpdateSuccess = (newPhone: string) => {
-    setTrainer(prev => prev ? { ...prev, phone: newPhone } : prev);
+    setTrainer((prev) => (prev ? { ...prev, phone: newPhone } : prev));
     fetchData && fetchData();
   };
 
@@ -154,7 +169,10 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
           </View>
 
           <View className="mt-6 items-center">
-            <Image source={{ uri: trainer.profilePicture || DEFAULT_PROFILE_IMAGE }} className="h-36 w-36 rounded-3xl" />
+            <Image
+              source={{ uri: trainer.profilePicture || DEFAULT_PROFILE_IMAGE }}
+              className="h-36 w-36 rounded-3xl"
+            />
             <Text className="mt-2 text-xl font-bold text-white">{trainer.name}</Text>
             <View className="mt-1 flex-row items-center">
               <Text className="text-lg text-yellow-400">⭐</Text>
@@ -175,7 +193,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
+        <View className="mx-4 mb-4 rounded-2xl bg-gray-90 p-4">
           <View style={tw`flex-row justify-between mb-1`}>
             <Text style={tw`text-white font-semibold `}>Email:</Text>
             <Text style={tw`text-white font-bold`}>{trainer.email || '-'}</Text>
@@ -189,12 +207,14 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
           </TouchableOpacity>
         </View>
-        <View className='bg-gray-90 rounded-2xl p-4 mx-4 mb-4'>
+        <View className="mx-4 mb-4 rounded-2xl bg-gray-90 p-4">
           <Text style={tw`text-white text-lg font-bold`}>{trainer.phone || '-'}</Text>
         </View>
 
         {/* Clients List */}
-        <Text style={tw`text-lg font-semibold text-white px-4 mt-4`}>Clients ({clients.length})</Text>
+        <Text style={tw`text-lg font-semibold text-white px-4 mt-4`}>
+          Clients ({clients.length})
+        </Text>
         <FlatList
           data={clients}
           keyExtractor={(item) => item.id}
@@ -214,8 +234,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
               <TouchableOpacity
                 style={tw`ml-2 p-2 rounded-full bg-red-500/20`}
                 onPress={() => handleRemoveClient(item.id)}
-                disabled={removingClientId === item.id}
-              >
+                disabled={removingClientId === item.id}>
                 {removingClientId === item.id ? (
                   <ActivityIndicator size="small" color="#FD5555" />
                 ) : (
@@ -247,7 +266,9 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <TextInput
               style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
               value={trainer.email || ''}
-              onChangeText={(text) => setTrainer(prev => prev ? { ...prev, email: text } : prev)}
+              onChangeText={(text) =>
+                setTrainer((prev) => (prev ? { ...prev, email: text } : prev))
+              }
               autoCapitalize="none"
               keyboardType="email-address"
             />
@@ -255,15 +276,16 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
             <TextInput
               style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
               value={trainer.password || ''}
-              onChangeText={(text) => setTrainer(prev => prev ? { ...prev, password: text } : prev)}
+              onChangeText={(text) =>
+                setTrainer((prev) => (prev ? { ...prev, password: text } : prev))
+              }
               secureTextEntry
               placeholder="Leave blank to keep unchanged"
             />
             <TouchableOpacity
               style={tw`bg-red-500 p-3 rounded-xl mt-2`}
               onPress={handleUpdateAccountDetails}
-              disabled={updating}
-            >
+              disabled={updating}>
               <Text style={tw`text-white text-center font-semibold`}>
                 {updating ? 'Updating...' : 'Save Changes'}
               </Text>
