@@ -83,18 +83,18 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
   // Get the month key in the format stored in Firestore (e.g., "may2025")
   const getMonthKey = (year: number, month: number): string => {
     const monthNames: string[] = [
-      'january',
-      'february',
-      'march',
-      'april',
+      'jan',
+      'feb',
+      'mar',
+      'apr',
       'may',
-      'june',
-      'july',
-      'august',
-      'september',
-      'october',
-      'november',
-      'december',
+      'jun',
+      'jul',
+      'aug',
+      'sep',
+      'oct',
+      'nov',
+      'dec',
     ];
     return `${monthNames[month - 1]}${year}`;
   };
@@ -113,7 +113,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const status = monthAttendance[day.toString()] || 0; // Access with day number as key
+      const status = monthAttendance[day - 1] || 0; // Access with day number as key
 
       if (status === 1) {
         // Present
