@@ -1,4 +1,16 @@
-import { View, Text, Image, ScrollView, TouchableOpacity, Pressable, Alert, TextInput, Modal, Platform, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  Pressable,
+  Alert,
+  TextInput,
+  Modal,
+  Platform,
+  ActivityIndicator,
+} from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,7 +24,15 @@ import { doc, updateDoc, getDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
 import { handleDeleteClient } from '~/api/admin/deleteClient';
 import WeightLossTracker from '~/screens/client/components/Progress/WeightLossTrackerWithDetails';
-import { signInWithEmailAndPassword, signOut, getAuth, updateEmail, updatePassword, createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  signOut,
+  getAuth,
+  updateEmail,
+  updatePassword,
+  createUserWithEmailAndPassword,
+  deleteUser,
+} from 'firebase/auth';
 import { AdminContext } from '~/navigation/admin/AdminStack';
 import { handleFetchClient } from '~/api/admin/fetchClient';
 import { updateClientAuth } from '~/api/admin/updateClientAuth';
@@ -21,7 +41,7 @@ import OtpPhoneUpdateModal from '~/components/common/OtpPhoneUpdateModal';
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
 
 interface FeeDetails {
-  plan: typeof PLAN_TYPES[number];
+  plan: (typeof PLAN_TYPES)[number];
   lastFeeDate: string;
 }
 
@@ -45,7 +65,7 @@ const ClientProfile = ({ navigation, route }: any) => {
   const { clientId, clientData: initialClientData, fetchClients } = route.params;
   const [clientData, setClientData] = useState<ClientData>(initialClientData);
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<typeof PLAN_TYPES[number]>(
+  const [selectedPlan, setSelectedPlan] = useState<(typeof PLAN_TYPES)[number]>(
     clientData?.feeDetails?.plan || 'monthly'
   );
   const [selectedDate, setSelectedDate] = useState(
@@ -70,7 +90,7 @@ const ClientProfile = ({ navigation, route }: any) => {
     try {
       const clientRef = doc(db, 'Clients', clientId);
       const clientSnap = await getDoc(clientRef);
-      
+
       if (clientSnap.exists()) {
         const freshData = clientSnap.data() as ClientData;
         setClientData(freshData);
@@ -134,10 +154,10 @@ const ClientProfile = ({ navigation, route }: any) => {
             try {
               setIsDeleting(true);
               setDeleteStatus('Deleting profile picture...');
-              
+
               const result = await handleDeleteClient(clientId, clientData.profileImage);
               fetchData(handleFetchClient, setClients);
-                            
+
               if (result.success) {
                 setDeleteStatus('Updating data...');
                 if (fetchClients) {
@@ -170,7 +190,13 @@ const ClientProfile = ({ navigation, route }: any) => {
       const newEmailToUse = editEmail || oldEmail;
       const newPasswordToUse = editPassword || oldPassword;
 
-      const result = await updateClientAuth(clientId, oldEmail, oldPassword, newEmailToUse, newPasswordToUse);
+      const result = await updateClientAuth(
+        clientId,
+        oldEmail,
+        oldPassword,
+        newEmailToUse,
+        newPasswordToUse
+      );
 
       if (result.success) {
         setClientData((prev) => ({
@@ -222,26 +248,28 @@ const ClientProfile = ({ navigation, route }: any) => {
           end={{ x: 0.5, y: 1 }}
           style={tw`px-4 pt-12 pb-4`}>
           <View style={tw`flex-row justify-between items-center`}>
-            <TouchableOpacity onPress={() => navigation.goBack()} className='mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]'>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]">
               <Ionicons name="chevron-back" size={24} color={Colors.whiteShade} />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={confirmDeleteClient}
               disabled={isDeleting}
-              className='mb-4 h-10 w-10 items-center justify-center rounded-xl bg-red-400/30'>
-              <Ionicons 
-                name="trash-outline" 
-                size={20} 
-                color={isDeleting ? Colors.gray : "#FD5555"} 
+              className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-red-400/30">
+              <Ionicons
+                name="trash-outline"
+                size={20}
+                color={isDeleting ? Colors.gray : '#FD5555'}
               />
             </TouchableOpacity>
           </View>
           <View style={tw`items-center mt-4 gap-2`}>
-            <Image 
-              source={{ 
-                uri: clientData?.profileImage || DEFAULT_PROFILE_IMAGE 
-              }} 
-              className='w-32 h-32 rounded-2xl'
+            <Image
+              source={{
+                uri: clientData?.profileImage || DEFAULT_PROFILE_IMAGE,
+              }}
+              className="h-32 w-32 rounded-2xl"
             />
             <Text style={textStyle(18, '600', Colors.whiteShade)}>{clientData?.name}</Text>
             {clientData?.trainerName ? (
@@ -261,19 +289,23 @@ const ClientProfile = ({ navigation, route }: any) => {
                 <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
               </TouchableOpacity>
             </View>
-            <View style={tw`bg-[#24262BB2] rounded-2xl p-4`}> {/* Updated background and rounding */}
+            <View style={tw`bg-[#24262BB2] rounded-2xl p-4`}>
+              {' '}
+              {/* Updated background and rounding */}
               <View style={tw`flex-row justify-between items-center`}>
                 <Text style={textStyle(16, '600', Colors.whiteShade)}>Plan Type</Text>
                 <Text style={textStyle(14, '600', '#22C55E')}>
-                  {clientData?.feeDetails?.plan ? formatPlanName(clientData.feeDetails.plan) : 'Not Set'}
+                  {clientData?.feeDetails?.plan
+                    ? formatPlanName(clientData.feeDetails.plan)
+                    : 'Not Set'}
                 </Text>
               </View>
-              <View className='w-full h-px bg-gray-700 my-3' />
+              <View className="my-3 h-px w-full bg-gray-700" />
               <View style={tw`flex-row justify-between items-center`}>
                 <Text style={textStyle(16, '600', Colors.whiteShade)}>Last Payment</Text>
                 <Text style={textStyle(14, '500', Colors.whiteShade)}>
-                  {clientData?.feeDetails?.lastFeeDate 
-                    ? new Date(clientData.feeDetails.lastFeeDate).toLocaleDateString() 
+                  {clientData?.feeDetails?.lastFeeDate
+                    ? new Date(clientData.feeDetails.lastFeeDate).toLocaleDateString()
                     : 'Not Set'}
                 </Text>
               </View>
@@ -287,10 +319,15 @@ const ClientProfile = ({ navigation, route }: any) => {
               <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
-          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}> {/* Updated background and rounding */}
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}>
+            {' '}
+            {/* Updated background and rounding */}
             <View style={tw`flex-row justify-between mb-1`}>
-              <Text style={textStyle(16, '600', Colors.whiteShade)}>Email:</Text> {/* Adjusted text style */}
-              <Text style={textStyle(14, '500', Colors.whiteShade)}>{clientData?.email || '-'}</Text>
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Email:</Text>{' '}
+              {/* Adjusted text style */}
+              <Text style={textStyle(14, '500', Colors.whiteShade)}>
+                {clientData?.email || '-'}
+              </Text>
             </View>
           </View>
 
@@ -301,19 +338,28 @@ const ClientProfile = ({ navigation, route }: any) => {
               <Ionicons name="pencil" size={20} color={Colors.whiteShade} />
             </TouchableOpacity>
           </View>
-          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}> {/* Updated background and rounding */}
-            <Text style={textStyle(17, '600', Colors.whiteShade)}>{clientData?.phone || '-'}</Text> {/* Adjusted text style */}
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}>
+            {' '}
+            {/* Updated background and rounding */}
+            <Text style={textStyle(17, '600', Colors.whiteShade)}>
+              {clientData?.phone || '-'}
+            </Text>{' '}
+            {/* Adjusted text style */}
           </View>
 
           {/* Personal Metrics Section */}
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
-          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mt-2 gap-2`}> {/* Updated background and rounding */}
+          <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mt-2 gap-2`}>
+            {' '}
+            {/* Updated background and rounding */}
             {[
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],
               ['Height', clientData?.height],
             ].map(([label, value], index) => (
-              <View key={index} style={tw`mb-1 pb-1 gap-5`}> {/* Adjusted spacing */}
+              <View key={index} style={tw`mb-1 pb-1 gap-5`}>
+                {' '}
+                {/* Adjusted spacing */}
                 <View style={tw`flex-1 flex-row justify-between`}>
                   <Text style={textStyle(16, '500', Colors.whiteShade)}>{label}:</Text>
                   <Text style={textStyle(14, '600', Colors.whiteShade)}>{value}</Text>
@@ -324,30 +370,27 @@ const ClientProfile = ({ navigation, route }: any) => {
           </View>
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>
-          <View style={tw`bg-transparent rounded-2xl py-4 mt-2`}> {/* Updated background and rounding */}
+          <View style={tw`bg-transparent rounded-2xl py-4 mt-2`}>
+            {' '}
+            {/* Updated background and rounding */}
             <WeightLossTracker clientId={clientId} />
           </View>
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Attendance</Text>
-          <View style={tw`bg-transparent rounded-2xl mt-2 mb-4`}> {/* Updated background and rounding */}
+          <View style={tw`bg-transparent rounded-2xl mt-2 mb-4`}>
+            {' '}
+            {/* Updated background and rounding */}
             <AttendanceCalendar clientId={clientId} />
           </View>
         </View>
-
       </ScrollView>
 
       {/* Delete Loading Modal */}
-      <Modal
-        transparent={true}
-        visible={isDeleting}
-        animationType="fade"
-        onRequestClose={() => {}}>
+      <Modal transparent={true} visible={isDeleting} animationType="fade" onRequestClose={() => {}}>
         <View style={tw`flex-1 bg-black/50 justify-center items-center`}>
           <View style={tw`bg-[#1D1E24] p-6 rounded-2xl min-w-[200px] items-center`}>
             <ActivityIndicator size="large" color="#FD5555" />
-            <Text style={tw`text-white font-medium mt-4 text-center`}>
-              {deleteStatus}
-            </Text>
+            <Text style={tw`text-white font-medium mt-4 text-center`}>{deleteStatus}</Text>
           </View>
         </View>
       </Modal>
@@ -375,19 +418,29 @@ const ClientProfile = ({ navigation, route }: any) => {
                   onPress={() => setSelectedPlan(plan)}
                   style={tw`px-4 py-2 rounded-full ${
                     selectedPlan === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
-                  }`}> {/* Updated button color */}
+                  }`}>
+                  {' '}
+                  {/* Updated button color */}
                   <Text
-                    style={textStyle(14, '500', selectedPlan === plan ? '#FFFFFF' : Colors.whiteShade)}>
+                    style={textStyle(
+                      14,
+                      '500',
+                      selectedPlan === plan ? '#FFFFFF' : Colors.whiteShade
+                    )}>
                     {plan.charAt(0).toUpperCase() + plan.slice(1)}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
-            <Text style={[textStyle(14, '500', Colors.whiteShade), tw`mt-4 mb-2`]}>Last Payment Date</Text>
+            <Text style={[textStyle(14, '500', Colors.whiteShade), tw`mt-4 mb-2`]}>
+              Last Payment Date
+            </Text>
             <TouchableOpacity
               onPress={() => setShowDatePicker(true)}
-              style={tw`bg-gray-800 p-4 rounded-2xl mb-4`}> {/* Updated rounding */}
+              style={tw`bg-gray-800 p-4 rounded-2xl mb-4`}>
+              {' '}
+              {/* Updated rounding */}
               <Text style={textStyle(14, '500', Colors.whiteShade)}>
                 {selectedDate.toLocaleDateString()}
               </Text>
@@ -445,7 +498,9 @@ const ClientProfile = ({ navigation, route }: any) => {
             <TouchableOpacity
               onPress={handleUpdateFeeDetails}
               disabled={updating}
-              style={tw`bg-[#FD5555] p-4 rounded-2xl mt-4`}> {/* Updated button color and rounding */}
+              style={tw`bg-[#FD5555] p-4 rounded-2xl mt-4`}>
+              {' '}
+              {/* Updated button color and rounding */}
               <Text style={tw`text-white text-center font-semibold`}>
                 {updating ? 'Updating...' : 'Update Fee Details'}
               </Text>
@@ -468,7 +523,8 @@ const ClientProfile = ({ navigation, route }: any) => {
                 <Ionicons name="close" size={24} color={Colors.whiteShade} />
               </TouchableOpacity>
             </View>
-            <Text style={textStyle(14, '500', Colors.whiteShade)}>Email</Text> {/* Adjusted text style */}
+            <Text style={textStyle(14, '500', Colors.whiteShade)}>Email</Text>{' '}
+            {/* Adjusted text style */}
             <TextInput
               style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
               value={editEmail}
@@ -476,7 +532,8 @@ const ClientProfile = ({ navigation, route }: any) => {
               autoCapitalize="none"
               keyboardType="email-address"
             />
-            <Text style={textStyle(14, '500', Colors.whiteShade)}>Password</Text> {/* Adjusted text style */}
+            <Text style={textStyle(14, '500', Colors.whiteShade)}>Password</Text>{' '}
+            {/* Adjusted text style */}
             <TextInput
               style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
               value={editPassword}
@@ -490,8 +547,7 @@ const ClientProfile = ({ navigation, route }: any) => {
                 await handleUpdateAccountDetails();
                 setAccountModalVisible(false);
               }}
-              disabled={updating}
-            >
+              disabled={updating}>
               <Text style={tw`text-white text-center font-semibold`}>
                 {updating ? 'Updating...' : 'Save Changes'}
               </Text>

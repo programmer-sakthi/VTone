@@ -22,4 +22,4 @@ export const MUSCLE_OPTIONS = [
   'lower-back',
   'hamstring',
   'gluteal',
-]; 
+];

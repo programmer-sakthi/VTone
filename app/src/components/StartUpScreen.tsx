@@ -1,13 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Easing,
-  Text,
-  View,
-  Dimensions,
-  StyleSheet,
-  Image,
-} from 'react-native';
+import { Animated, Easing, Text, View, Dimensions, StyleSheet, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const { width, height } = Dimensions.get('window');
@@ -58,8 +50,7 @@ const StartupScreen = () => {
           {
             transform: [{ rotate: rotateInterpolate }],
           },
-        ]}
-      >
+        ]}>
         <LinearGradient
           colors={['red', '#302025', 'red']}
           start={{ x: 0, y: 0 }}
@@ -72,10 +63,7 @@ const StartupScreen = () => {
       <View style={styles.content}>
         <Animated.Image
           source={require('~/constants/images/logo.png')}
-          style={[
-            styles.logo,
-            { transform: [{ scale: logoScale }] },
-          ]}
+          style={[styles.logo, { transform: [{ scale: logoScale }] }]}
         />
         <Animated.Text style={[styles.text, { opacity: textOpacity }]}>
           Elevate your fitness journey

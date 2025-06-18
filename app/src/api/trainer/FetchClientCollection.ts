@@ -1,5 +1,5 @@
-import { collection, query, where, getDocs, doc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { collection, query, where, getDocs, doc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface WeightProgressEntry {
   date: string;
@@ -42,10 +42,10 @@ interface Client {
 const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
   try {
     // Create a reference to the trainer document
-    const trainerRef = doc(db, "Trainers", trainerId);
+    const trainerRef = doc(db, 'Trainers', trainerId);
 
     // Query the Clients collection where the trainer reference matches the given trainer ID
-    const clientsQuery = query(collection(db, "Clients"), where("trainer", "==", trainerRef));
+    const clientsQuery = query(collection(db, 'Clients'), where('trainer', '==', trainerRef));
     const querySnapshot = await getDocs(clientsQuery);
 
     // Map the query results to an array of Client objects
@@ -73,11 +73,11 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
                     sets: Array.isArray(exercise.sets)
                       ? exercise.sets.map((set: any) => ({
                           reps: set.reps,
-                          weight: set.weight
+                          weight: set.weight,
                         }))
-                      : []
+                      : [],
                   }))
-                : []
+                : [],
             }))
           : [],
       };
@@ -90,7 +90,7 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
       }
 
       // Fetch WeightProgress subcollection if it exists
-      const weightProgressRef = collection(db, "Clients", docSnap.id, "WeightProgress");
+      const weightProgressRef = collection(db, 'Clients', docSnap.id, 'WeightProgress');
       const weightProgressSnapshot = await getDocs(weightProgressRef);
       if (!weightProgressSnapshot.empty) {
         client.weightProgress = weightProgressSnapshot.docs.map((wpDoc) => {
@@ -107,7 +107,7 @@ const fetchClientsByTrainer = async (trainerId: string): Promise<Client[]> => {
 
     return clients;
   } catch (error) {
-    console.error("Error fetching clients by trainer:", error);
+    console.error('Error fetching clients by trainer:', error);
     throw error;
   }
 };

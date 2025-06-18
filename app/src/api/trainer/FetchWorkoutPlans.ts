@@ -19,7 +19,11 @@ export interface WorkoutPlan {
  * Fetches all workout plans from the Firestore 'WorkoutPlan' collection.
  * @returns A promise resolving to a list of workout plans or rejecting with an error message.
  */
-const fetchAllWorkoutPlans = async (): Promise<{ success: boolean; data?: WorkoutPlan[]; message?: string }> => {
+const fetchAllWorkoutPlans = async (): Promise<{
+  success: boolean;
+  data?: WorkoutPlan[];
+  message?: string;
+}> => {
   try {
     const workoutPlansCollection = collection(db, 'WorkoutPlan');
     const snapshot = await getDocs(workoutPlansCollection);
@@ -33,10 +37,12 @@ const fetchAllWorkoutPlans = async (): Promise<{ success: boolean; data?: Workou
         workoutPlanTime: data.workoutPlanTime || '',
         date: data.date || '',
         trainerId: data.trainerId || '',
-        exercises: Array.isArray(data.exercises) ? data.exercises.map((exercise: any) => ({
-          workoutName: exercise.workoutName || ''
-        })) : [],
-        lastEditor: data.lastEditor || data.trainerId || ''
+        exercises: Array.isArray(data.exercises)
+          ? data.exercises.map((exercise: any) => ({
+              workoutName: exercise.workoutName || '',
+            }))
+          : [],
+        lastEditor: data.lastEditor || data.trainerId || '',
       };
     });
 

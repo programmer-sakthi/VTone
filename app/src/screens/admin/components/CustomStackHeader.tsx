@@ -7,7 +7,7 @@ export default function CustomHeader({ title }: { title: string }) {
   const navigation = useNavigation();
   if (title === 'AdminHome' || title === 'TrainerProfile') return null;
   return (
-    <View className='bg-body_bg'>
+    <View className="bg-body_bg">
       <SafeAreaView
         className={`bg-header_bg p-4 ${title === 'Fees Management' ? 'rounded-b-3xl' : ''}`}>
         <TouchableOpacity

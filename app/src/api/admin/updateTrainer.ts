@@ -1,6 +1,6 @@
-import { getAuth, updateEmail } from "firebase/auth";
-import { doc, updateDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { getAuth, updateEmail } from 'firebase/auth';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface UpdateTrainerData {
   trainerName: string;
@@ -9,9 +9,12 @@ interface UpdateTrainerData {
   oldEmail: string;
 }
 
-export const updateTrainer = async (trainerId: string, trainerData: UpdateTrainerData): Promise<void> => {
+export const updateTrainer = async (
+  trainerId: string,
+  trainerData: UpdateTrainerData
+): Promise<void> => {
   try {
-    const trainerRef = doc(db, "Trainers", trainerId);
+    const trainerRef = doc(db, 'Trainers', trainerId);
     await updateDoc(trainerRef, {
       trainerName: trainerData.trainerName,
       email: trainerData.email,
@@ -27,7 +30,7 @@ export const updateTrainer = async (trainerId: string, trainerData: UpdateTraine
       }
     }
   } catch (error) {
-    console.error("Error updating trainer:", error);
+    console.error('Error updating trainer:', error);
     throw error;
   }
-}; 
+};

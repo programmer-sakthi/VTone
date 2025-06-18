@@ -11,7 +11,6 @@ const SelectInput = ({
   onChange: (value: string) => void;
   data: { label: string; value: string }[];
 }) => {
-
   return (
     <View className="flex-1 rounded-3xl">
       <RNPickerSelect

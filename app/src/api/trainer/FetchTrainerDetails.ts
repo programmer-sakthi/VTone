@@ -1,5 +1,5 @@
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 interface TrainerDetails {
   trainerId: string;
@@ -8,13 +8,13 @@ interface TrainerDetails {
   phone: string;
   rating: number;
   activeClients: number;
-  profilePicture: string; 
+  profilePicture: string;
 }
 
 const fetchTrainerDetails = async (trainerId: string): Promise<TrainerDetails | null> => {
   try {
     // Create a reference to the trainer document
-    const trainerDocRef = doc(db, "Trainers", trainerId);
+    const trainerDocRef = doc(db, 'Trainers', trainerId);
 
     // Fetch the trainer document
     const trainerDocSnap = await getDoc(trainerDocRef);
@@ -33,12 +33,12 @@ const fetchTrainerDetails = async (trainerId: string): Promise<TrainerDetails | 
       phone: data.phone,
       rating: data.rating,
       activeClients: data.activeClients,
-      profilePicture: data.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC
+      profilePicture: data.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
     };
 
     return trainerDetails;
   } catch (error) {
-    console.error("Error fetching trainer details:", error);
+    console.error('Error fetching trainer details:', error);
     throw error;
   }
 };

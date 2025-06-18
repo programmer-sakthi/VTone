@@ -38,4 +38,4 @@ export const fetchAllAssignedWorkouts = async (clientId: string) => {
     console.error('[Firebase] Error fetching all assigned workouts:', error);
     throw error;
   }
-}; 
+};

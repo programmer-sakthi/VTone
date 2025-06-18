@@ -112,7 +112,7 @@ const FeesManagement = () => {
         name: client.name,
         dueDate: formatDate(dueDate),
         planType: client.feeDetails.plan,
-        daysOverdue: remainingDays < 0 ? Math.abs(remainingDays) : undefined
+        daysOverdue: remainingDays < 0 ? Math.abs(remainingDays) : undefined,
       });
 
       if (response.success) {
@@ -159,7 +159,7 @@ const FeesManagement = () => {
             style={tw`w-16 h-16 rounded-xl bg-gray-800`}
           />
           <View style={tw`flex-1 ml-4 flex-row justify-between`}>
-            <View className='flex justify-between gap-2'>
+            <View className="flex justify-between gap-2">
               <Text style={tw`text-white font-semibold text-lg`}>{item.name}</Text>
               <Text style={tw`text-gray-400 text-sm mb-1`}>📞 {item.phone}</Text>
             </View>
@@ -188,12 +188,12 @@ const FeesManagement = () => {
               disabled={sendingReminder === item.id}
               style={[
                 tw`bg-[#FD5555] p-2 rounded-full`,
-                sendingReminder === item.id && tw`opacity-50`
+                sendingReminder === item.id && tw`opacity-50`,
               ]}>
-              <Ionicons 
-                name={sendingReminder === item.id ? "hourglass" : "notifications"} 
-                size={18} 
-                color="white" 
+              <Ionicons
+                name={sendingReminder === item.id ? 'hourglass' : 'notifications'}
+                size={18}
+                color="white"
               />
             </TouchableOpacity>
           )}
@@ -216,12 +216,9 @@ const FeesManagement = () => {
             key={btn.value}
             style={[
               tw`px-4 py-2 rounded-full`,
-              filter === btn.value
-                ? tw`bg-[#FD5555]`
-                : tw`bg-gray-800`
+              filter === btn.value ? tw`bg-[#FD5555]` : tw`bg-gray-800`,
             ]}
-            onPress={() => setFilter(btn.value as any)}
-          >
+            onPress={() => setFilter(btn.value as any)}>
             <Text style={tw`text-white font-semibold`}>{btn.label}</Text>
           </TouchableOpacity>
         ))}

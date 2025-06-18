@@ -69,8 +69,7 @@ const WeightLossTracker = ({ clientId }: WeightLossTrackerProps) => {
 
   return (
     <WeightProgressContext.Provider value={{ monthData, updateMonthData, fetchMonthData }}>
-      <View className="mb-10 rounded-3xl bg-[#24262B] p-4 overflow-hidden">
-
+      <View className="mb-10 overflow-hidden rounded-3xl bg-[#24262B] p-4">
         <View className="mt-2 flex-row items-center justify-between">
           <Text className="text-gray-300">Weight Loss</Text>
 

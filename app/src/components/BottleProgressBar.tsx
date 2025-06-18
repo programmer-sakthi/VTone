@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { Path, Rect, ClipPath, Defs } from 'react-native-svg';
 
-const BottleProgressBar = ({ progress } : {progress : number}) => {
+const BottleProgressBar = ({ progress }: { progress: number }) => {
   const clampedProgress = Math.min(Math.max(progress, 0), 100);
 
   const bottleHeight = 200;

@@ -34,7 +34,10 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permissionResult.granted) {
-      Alert.alert('Permission Denied', 'You need to allow access to your photos to change the profile picture.');
+      Alert.alert(
+        'Permission Denied',
+        'You need to allow access to your photos to change the profile picture.'
+      );
       return;
     }
 
@@ -112,10 +115,9 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
       <ScrollView
         className="flex-1"
         contentContainerClassName="p-4"
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="items-center mt-6 mb-8">
-          <View className="rounded-4xl overflow-hidden border-2 border-red-500 p-[2px]">
+        showsVerticalScrollIndicator={false}>
+        <View className="mb-8 mt-6 items-center">
+          <View className="overflow-hidden rounded-4xl border-2 border-red-500 p-[2px]">
             <Image
               source={{
                 uri: profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
@@ -124,26 +126,25 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
             />
           </View>
           <TouchableOpacity
-            className="mt-4 bg-gray-200/50 px-2 py-2 rounded-xl flex-row items-center justify-center absolute bottom-0"
-            onPress={pickImage}
-          >
+            className="absolute bottom-0 mt-4 flex-row items-center justify-center rounded-xl bg-gray-200/50 px-2 py-2"
+            onPress={pickImage}>
             <Pencil color={'white'} size={24} />
           </TouchableOpacity>
         </View>
 
         <View className="mb-4">
-          <Text className="mb-2 text-base text-xl pl-2 font-bold text-white">Name</Text>
+          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Name</Text>
           <TextInput
             value={trainerName}
             onChangeText={setTrainerName}
             placeholder="Enter your name"
             placeholderTextColor="#999"
-            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
+            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
           />
         </View>
 
         <View className="mb-4">
-          <Text className="mb-2 text-base font-bold pl-2 text-xl text-white">Email</Text>
+          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Email</Text>
           <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
             <TextInput
               value={email}
@@ -152,14 +153,14 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
               placeholder="Enter your email"
               placeholderTextColor="#999"
               keyboardType="email-address"
-              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
+              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
               pointerEvents="none"
             />
           </TouchableOpacity>
         </View>
 
         <View className="mb-8">
-          <Text className="mb-2 text-base font-bold text-white pl-2 text-xl">Phone</Text>
+          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Phone</Text>
           <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
             <TextInput
               value={phone}
@@ -168,7 +169,7 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
               placeholder="Enter your phone number"
               placeholderTextColor="#999"
               keyboardType="phone-pad"
-              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-white font-bold text-xl"
+              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
               pointerEvents="none"
             />
           </TouchableOpacity>
@@ -187,9 +188,13 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
 
         <TouchableOpacity
           onPress={handleLogout}
-          className="h-14 items-center justify-center rounded-2xl bg-gray-800 mb-8 flex-row"
-        >
-          <Ionicons name="alert-circle-outline" size={22} color="#ef4444" style={{ marginRight: 8 }} />
+          className="mb-8 h-14 flex-row items-center justify-center rounded-2xl bg-gray-800">
+          <Ionicons
+            name="alert-circle-outline"
+            size={22}
+            color="#ef4444"
+            style={{ marginRight: 8 }}
+          />
           <Text className="text-lg font-bold text-red-500">Log Out</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -199,22 +204,30 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
         visible={showContactAdminModal}
         transparent
         animationType="fade"
-        onRequestClose={() => setShowContactAdminModal(false)}
-      >
-        <View style={{
-          flex: 1,
-          backgroundColor: Colors.black + 'CC',
-          justifyContent: 'center',
-          alignItems: 'center'
-        }}>
-          <View style={{
-            backgroundColor: '#24262B',
-            padding: 32,
-            borderRadius: 16,
+        onRequestClose={() => setShowContactAdminModal(false)}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: Colors.black + 'CC',
+            justifyContent: 'center',
             alignItems: 'center',
-            width: '85%',
           }}>
-            <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold', marginBottom: 16, textAlign: 'center' }}>
+          <View
+            style={{
+              backgroundColor: '#24262B',
+              padding: 32,
+              borderRadius: 16,
+              alignItems: 'center',
+              width: '85%',
+            }}>
+            <Text
+              style={{
+                color: '#fff',
+                fontSize: 18,
+                fontWeight: 'bold',
+                marginBottom: 16,
+                textAlign: 'center',
+              }}>
               To update your email or phone number, please contact admin.
             </Text>
             <TouchableOpacity
@@ -227,8 +240,7 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
                 marginTop: 8,
                 width: '100%',
                 alignItems: 'center',
-              }}
-            >
+              }}>
               <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>OK</Text>
             </TouchableOpacity>
           </View>

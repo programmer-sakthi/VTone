@@ -32,16 +32,24 @@ export const addDietPlan = async (dietPlanData: {
     } as any);
     thumbnailFormData.append('dietPlanId', dietPlanData.dietPlanId);
 
-    const thumbnailUploadResponse = await axios.post(SERVER_UPLOAD_THUMBNAIL_URL, thumbnailFormData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const thumbnailUploadResponse = await axios.post(
+      SERVER_UPLOAD_THUMBNAIL_URL,
+      thumbnailFormData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
 
     const cloudinaryThumbnailUrl = thumbnailUploadResponse.data.url;
 
     // Step 2: Upload the diet PDF file to your server
     const fileExtension = dietPlanData.dietFileUrl.split('.').pop()?.toLowerCase() || 'pdf';
-    const fileType = fileExtension === 'pdf' ? 'application/pdf' :
-      (fileExtension === 'png' ? 'image/png' : 'image/jpeg');
+    const fileType =
+      fileExtension === 'pdf'
+        ? 'application/pdf'
+        : fileExtension === 'png'
+          ? 'image/png'
+          : 'image/jpeg';
 
     const fileFormData = new FormData();
     fileFormData.append('file', {

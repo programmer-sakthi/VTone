@@ -1,5 +1,5 @@
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "~/firebase/firebaseConfig";
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '~/firebase/firebaseConfig';
 
 export interface Trainer {
   id: string;
@@ -15,27 +15,27 @@ export interface Trainer {
 
 const handleTrainerFetch = async (): Promise<Trainer[]> => {
   try {
-    const trainersCollection = collection(db, "Trainers");
+    const trainersCollection = collection(db, 'Trainers');
     const querySnapshot = await getDocs(trainersCollection);
 
     const trainers: Trainer[] = querySnapshot.docs.map((doc) => {
       const data = doc.data();
       return {
         id: doc.id,
-        trainerId: data.trainerId || "",
-        name: data.trainerName || "",
+        trainerId: data.trainerId || '',
+        name: data.trainerName || '',
         rating: data.rating || 0,
         activeClients: data.activeClients || 0,
-        email: data.email || "",
-        phone: data.phone || "",
+        email: data.email || '',
+        phone: data.phone || '',
         profilePicture: data.profilePicture || process.env.PUBLIC_DEFAULT_PROFILE_PIC,
-        password: data.password || "",
+        password: data.password || '',
       };
     });
 
     return trainers;
   } catch (error) {
-    console.error("Error fetching trainers:", error);
+    console.error('Error fetching trainers:', error);
     throw error;
   }
 };

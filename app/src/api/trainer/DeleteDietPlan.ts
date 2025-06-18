@@ -18,14 +18,14 @@ export const handleDeleteDietPlan = async (
         if (imageRes.status !== 200) {
           return { success: false, message: imageRes.data?.message || 'Failed to delete image.' };
         }
-        if (
-          imageRes.data?.result !== "ok" &&
-          imageRes.data?.result !== "not found"
-        ) {
+        if (imageRes.data?.result !== 'ok' && imageRes.data?.result !== 'not found') {
           return { success: false, message: imageRes.data?.message || 'Failed to delete image.' };
         }
       } catch (err: any) {
-        return { success: false, message: err?.response?.data?.message || 'Failed to delete image from Cloudinary.' };
+        return {
+          success: false,
+          message: err?.response?.data?.message || 'Failed to delete image from Cloudinary.',
+        };
       }
     }
 
@@ -36,14 +36,14 @@ export const handleDeleteDietPlan = async (
         if (fileRes.status !== 200) {
           return { success: false, message: fileRes.data?.message || 'Failed to delete file.' };
         }
-        if (
-          fileRes.data?.result !== "ok" &&
-          fileRes.data?.result !== "not found"
-        ) {
+        if (fileRes.data?.result !== 'ok' && fileRes.data?.result !== 'not found') {
           return { success: false, message: fileRes.data?.message || 'Failed to delete file.' };
         }
       } catch (err: any) {
-        return { success: false, message: err?.response?.data?.message || 'Failed to delete file from Cloudinary.' };
+        return {
+          success: false,
+          message: err?.response?.data?.message || 'Failed to delete file from Cloudinary.',
+        };
       }
     }
 
