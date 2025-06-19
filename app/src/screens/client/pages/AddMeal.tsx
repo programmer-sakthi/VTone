@@ -91,7 +91,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         selectedFood: selectedFood,
       });
     } else {
-      navigation.navigate('DietPlan', {
+      navigation.replace('DietPlan', {
         updatedMeals,
         selectedDate: date,
       });
