@@ -111,7 +111,7 @@ export default StreakCalendar;
 
 const styles = StyleSheet.create({
   container: {
-    margin: 16,
+    margin: 8,
     padding: 12,
     backgroundColor: '#1F2024',
     borderRadius: 16,
