@@ -108,14 +108,14 @@ export const HydrationTracker = () => {
 
       <View style={styles.header}>
         <Text style={styles.headerText}>
-          {glassCount} of {totalGlasses} Glasses
+          {totalGlasses - glassCount}  <Text className=" font-light text-xl color-black">more to go</Text>
         </Text>
         <TouchableOpacity style={styles.editButton} onPress={openModal}>
           <AntDesign name="edit" size={24} color="#333" />
         </TouchableOpacity>
       </View>
 
-      <ProgressBar progressPercentage={progressPercentage} />
+      {/* <ProgressBar progressPercentage={progressPercentage} /> */}
 
       <GlassControls
         glassCount={glassCount}
@@ -146,21 +146,29 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    padding: 20,
+    width: "100%"
+    //padding: 20,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 10,
+    height:"10%",
+    minHeight: "10%",
+    overflow:"visible",
   },
   headerText: {
-    fontSize: 24,
+    
+    fontSize: 32,
     fontWeight: 'bold',
-    color: '#ef4444',
+    color: '#007BE1',
+    padding: 10,
+    overflow:"visible"
   },
   editButton: {
-    padding: 4,
+    padding: 10,
+
   },
   glassInfo: {
     textAlign: 'center',

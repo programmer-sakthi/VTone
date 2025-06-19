@@ -54,7 +54,7 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
       <LinearGradient
         colors={['#FD555566', '#111214']}
         start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.4 }}
+        end={{ x: 0.5, y: 0.2 }}
         className="px-4 pb-8 pt-12">
         <Header
           onBack={() => navigation.goBack()}

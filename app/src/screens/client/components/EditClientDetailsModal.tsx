@@ -81,7 +81,7 @@ const EditClientDetailsModal: React.FC<EditClientDetailsModalProps> = ({
     <>
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
         <View className="flex-1 items-center justify-center bg-black/50">
-          <View className="w-[90%] rounded-3xl bg-gray-900 p-6">
+          <View className="w-[90%] rounded-3xl bg-gray-90 p-6">
             <Text className="mb-6 text-center text-2xl font-bold text-white">
               Edit Personal Details
             </Text>
@@ -99,7 +99,7 @@ const EditClientDetailsModal: React.FC<EditClientDetailsModalProps> = ({
             <View className="mb-4">
               <Text className="mb-2 text-lg font-semibold text-white">Gender</Text>
               <TextInput
-                className="rounded-xl bg-gray-800 px-4 py-3 text-lg text-white"
+                className="rounded-xl bg-gray-80 px-4 py-3 text-lg text-white"
                 value={details.gender}
                 onChangeText={(text) => setDetails({ ...details, gender: text })}
                 placeholder="Enter gender"
@@ -110,7 +110,7 @@ const EditClientDetailsModal: React.FC<EditClientDetailsModalProps> = ({
             <View className="mb-4">
               <Text className="mb-2 text-lg font-semibold text-white">Weight (kg)</Text>
               <TextInput
-                className="rounded-xl bg-gray-800 px-4 py-3 text-lg text-white"
+                className="rounded-xl bg-gray-80 px-4 py-3 text-lg text-white"
                 value={details.weight}
                 onChangeText={(text) => setDetails({ ...details, weight: text })}
                 placeholder="Enter weight"
@@ -122,7 +122,7 @@ const EditClientDetailsModal: React.FC<EditClientDetailsModalProps> = ({
             <View className="mb-6">
               <Text className="mb-2 text-lg font-semibold text-white">Height (cm)</Text>
               <TextInput
-                className="rounded-xl bg-gray-800 px-4 py-3 text-lg text-white"
+                className="rounded-xl bg-gray-80 px-4 py-3 text-lg text-white"
                 value={details.height}
                 onChangeText={(text) => setDetails({ ...details, height: text })}
                 placeholder="Enter height"

@@ -223,9 +223,9 @@ const ProfileScreen = ({ navigation }: any) => {
             onPress={() => navigation.goBack()}>
             <Ionicons name="chevron-back" size={24} color="white" />
           </TouchableOpacity>
-          <TouchableOpacity className="absolute right-4 top-12 rounded-xl bg-gray-400/60 p-2">
+          {/* <TouchableOpacity className="absolute right-4 top-12 rounded-xl bg-gray-400/60 p-2">
             <MaterialIcons name="more-vert" size={24} color="white" />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
           <View className="relative">
             <View
@@ -283,11 +283,11 @@ const ProfileScreen = ({ navigation }: any) => {
                   <Text className="text-lg font-bold text-white">{label}:</Text>
                   <Text className="text-lg font-semibold text-white">{value}</Text>
                 </View>
-                {index < arr.length - 1 && <View className="h-px bg-gray-400/40" />}
+                {index < arr.length - 1 && <View className="h-px bg-gray-700" />}
               </View>
             ))}
             <TouchableOpacity
-              className="mt-4 items-center rounded-xl bg-red-500 py-3"
+              className="mt-4 items-center rounded-xl bg-[#FD5555] py-3"
               onPress={() => setIsEditModalVisible(true)}>
               <Text className="text-lg font-semibold text-white">Edit Details</Text>
             </TouchableOpacity>
@@ -297,8 +297,8 @@ const ProfileScreen = ({ navigation }: any) => {
         <View className="mt-8 px-4">
           <View className="mb-2 flex-row justify-between">
             <Text className="text-2xl font-bold text-white">Goals</Text>
-            <TouchableOpacity onPress={() => setIsEditGoalsModalVisible(true)}>
-              <Text className="mr-2 text-lg font-semibold text-gray-400">Edit Goals</Text>
+            <TouchableOpacity  onPress={() => setIsEditGoalsModalVisible(true)}>
+              <Text className="mr-2 text-lg font-semibold text-gray-200">Edit Goal</Text>
             </TouchableOpacity>
           </View>
           <View className="rounded-4xl bg-gray-90/70 px-6 py-8">
@@ -312,7 +312,7 @@ const ProfileScreen = ({ navigation }: any) => {
                 <>
                   <View className="pb-3">
                     <Text className="text-lg font-medium text-gray-200">Weight</Text>
-                    <Text className="mt-1 text-[35px] font-bold text-white">
+                    <Text className=" text-[35px] font-bold text-white">
                       {clientDetails?.goals.targetWeight || 0} kg
                     </Text>
                     <Text className="text-lg text-[#767676]">
@@ -343,7 +343,7 @@ const ProfileScreen = ({ navigation }: any) => {
                     Click on "Edit Goals" to set your fitness goals
                   </Text>
                   <TouchableOpacity
-                    className="mt-4 items-center rounded-xl bg-red-500 px-6 py-3"
+                    className="mt-4 items-center rounded-xl bg-[#FD5555] px-6 py-3"
                     onPress={() => setIsEditGoalsModalVisible(true)}>
                     <Text className="text-lg font-semibold text-white">Set Goals</Text>
                   </TouchableOpacity>
@@ -417,14 +417,14 @@ const ProfileScreen = ({ navigation }: any) => {
                 <View className="my-4 h-px bg-gray-700" />
                 <View className="flex-row justify-between">
                   <TouchableOpacity
-                    className="mr-2 flex-1 items-center rounded-2xl bg-red-500 py-3"
+                    className="mr-2 flex-1 items-center rounded-2xl bg-[#FD5555] py-3"
                     onPress={handleContactTrainer}>
-                    <Text className="text-xl font-semibold text-white">Contact Trainer</Text>
+                    <Text className="text-l font-semibold text-white">Contact Trainer</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     className="ml-2 flex-1 items-center rounded-2xl border-2 border-white bg-transparent py-3"
                     onPress={() => setIsRatingModalVisible(true)}>
-                    <Text className="text-xl font-semibold text-white">Rate this Trainer</Text>
+                    <Text className="text-l font-semibold text-white">Rate this Trainer</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -440,7 +440,7 @@ const ProfileScreen = ({ navigation }: any) => {
         </View>
 
         <TouchableOpacity
-          className="mx-4 mb-6 items-center rounded-2xl bg-red-500 py-4"
+          className="mx-4 mb-6 items-center rounded-2xl bg-[#FD5555] py-3"
           onPress={logout}>
           <Text className="text-xl font-bold text-white">Logout</Text>
         </TouchableOpacity>

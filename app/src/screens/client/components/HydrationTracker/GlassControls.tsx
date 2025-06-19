@@ -22,15 +22,15 @@ export const GlassControls = ({
   onIncrease,
 }: GlassControlsProps) => {
   return (
-    <View className="h-[80%] w-full items-center justify-between overflow-hidden rounded-[60px] bg-[#eaf6ff] pb-8 pt-12">
-      <View className="z-10 items-center">
-        <Text className="text-[48px] font-semibold text-[#0077e6]">{glassCount * glassSize}</Text>
-        <Text className="-mt-2 text-[#0077e6]">ml</Text>
+    <View className="h-[90%]  w-full items-center justify-between overflow-hidden  pb-8 pt-12">
+      <View className="z-10 mt-10 items-center">
+        <Text className="text-8xl font-semibold text-[#0077e6]">{glassCount * glassSize}</Text>
+        <Text className="-mt-2 text-2xl text-[#0077e6]">ml</Text>
       </View>
 
       <View className="absolute bottom-0 h-[60%] w-full">
-        <View className="absolute bottom-0 h-1/2 w-full bg-[#0099ff]" />
-        <Svg
+        <View className="absolute bottom-0 h-3/5 w-full bg-[#0099ff]" />
+         <Svg
           height="200"
           width="100%"
           viewBox="0 0 1440 320"
@@ -47,25 +47,26 @@ export const GlassControls = ({
             fill="#0099ff"
             d="M0,224 C200,272 400,176 600,224 C800,272 1000,176 1200,224 C1400,272 1440,208 1440,208 L1440,320 L0,320 Z"
           />
-        </Svg>
+        </Svg> 
+        
       </View>
 
-      <View className="z-10 flex-row items-center gap-8">
+      <View className="z-10 flex-row items-center gap-8 p-5">
         <TouchableOpacity
           onPress={onDecrease}
           disabled={glassCount === 0}
-          className={`h-12 w-12 items-center justify-center rounded-full border border-gray-500 ${
-            glassCount === 0 ? 'bg-gray-200' : 'bg-[#0099ff]'
+          className={`h-12 w-12 items-center justify-center rounded-full  ${
+            glassCount === 0 ? 'bg-[#84ceff] ' : 'bg-[#0099ff]'
           }`}>
           <AntDesign name="minus" size={24} color={glassCount === 0 ? '#ccc' : '#fff'} />
         </TouchableOpacity>
 
-        <View className="relative h-[120px] w-[120px] items-center justify-center overflow-hidden rounded-full border border-[#000dce] bg-[#e6f7ff]">
+        <View className="relative h-[120px] w-[120px] items-center justify-center overflow-hidden rounded-full  bg-[#ffffff]">
           <View
-            className="absolute bottom-0 left-0 right-0 bg-[#0099ff]"
-            style={{ height: `${fillPercentage}%` }}
+            className="absolute bottom-[-1] left-0 right-0 bg-[#0099ff]"
+            style={{ height: `${fillPercentage + 1}%` }}
           />
-          <View className="z-10 h-[60px] w-[60px] items-center justify-center rounded-full bg-[#f2f2f2]">
+          <View className="z-10 h-[60px] w-[60px] items-center justify-center rounded-3xl bg-[#ffffff]">
             <WaterGlassIcon />
           </View>
         </View>
@@ -73,14 +74,14 @@ export const GlassControls = ({
         <TouchableOpacity
           onPress={onIncrease}
           disabled={glassCount === totalGlasses}
-          className={`h-12 w-12 items-center justify-center rounded-full border border-gray-500 ${
-            glassCount === totalGlasses ? 'bg-gray-200' : 'bg-[#0099ff]'
+          className={`h-12 w-12 items-center justify-center rounded-full  ${
+            glassCount === totalGlasses ? 'bg-[#84ceff]' : 'bg-[#0099ff]'
           }`}>
           <AntDesign name="plus" size={24} color={glassCount === totalGlasses ? '#ccc' : '#fff'} />
         </TouchableOpacity>
       </View>
 
-      <Text className="absolute bottom-0 text-xl font-bold">1 Glass ({glassSize} ml)</Text>
+      {/* <Text className="absolute bottom-0 text-xl font-bold">1 Glass ({glassSize} ml)</Text> */}
     </View>
   );
 };
