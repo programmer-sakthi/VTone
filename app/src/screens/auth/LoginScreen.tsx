@@ -57,19 +57,19 @@ const LoginScreen: React.FC = () => {
       colors={['#fd5555', '#000000']}
       start={{ x: 0.6, y: -0.4 }}
       end={{ x: -0.2, y: 0.3 }}
-      className="flex-1 items-center justify-center px-5">
+      className="flex-1 items-center justify-center px-8">
       <Image
         source={require('~/constants/images/logo.png')}
         style={{
           width: 250,
           height: 250,
           resizeMode: 'contain',
-          marginBottom: 30,
+          marginBottom:150,
         }}
       />
 
       <TextInput
-        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white"
+        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4  text-white"
         placeholder="Phone"
         placeholderTextColor="#aaa"
         value={id}
@@ -77,7 +77,7 @@ const LoginScreen: React.FC = () => {
       />
 
       <TextInput
-        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4 py-6 text-white"
+        className="text-semibold mb-4 w-full rounded-2xl bg-gray-90 p-4  text-white"
         placeholder="Password"
         placeholderTextColor="#aaa"
         value={password}
@@ -86,7 +86,7 @@ const LoginScreen: React.FC = () => {
       />
 
       <Pressable
-        className="mb-4 w-full items-center rounded-2xl bg-red-500 p-4 py-6"
+        className="mb-4 w-full items-center rounded-2xl bg-[#FD5555] p-4 "
         onPress={handleLogin}
         disabled={loading}>
         {loading ? (

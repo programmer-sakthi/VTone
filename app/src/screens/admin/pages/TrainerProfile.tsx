@@ -213,7 +213,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
 
         {/* Clients List */}
         <Text style={tw`text-lg font-semibold text-white px-4 mt-4`}>
-          Clients ({clients.length})
+          Clients 
         </Text>
         <FlatList
           data={clients}
