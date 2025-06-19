@@ -56,19 +56,23 @@ const RecipeDetails = ({ recipe }: RecipeDetailsProps) => {
       </View>
 
       <Text className="mb-4 text-xl font-bold text-white">Ingredients</Text>
-      {recipe.items.map((item, index) => (
-        <View
-          key={index}
-          className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-4">
-          <View>
-            <Text className="text-lg font-semibold text-white">{item.food_name}</Text>
-            <Text className="text-gray-300">
-              {item.quantity} {item.unit}
-            </Text>
+      {recipe.items.length > 0 ? (
+        recipe.items.map((item, index) => (
+          <View
+            key={index}
+            className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-4">
+            <View>
+              <Text className="text-lg font-semibold text-white">{item.food_name}</Text>
+              <Text className="text-gray-300">
+                {item.quantity} {item.unit}
+              </Text>
+            </View>
+            <Text className="text-sm font-bold text-gray-300">{item.calories} kcal</Text>
           </View>
-          <Text className="text-sm font-bold text-gray-300">{item.calories} kcal</Text>
-        </View>
-      ))}
+        ))
+      ) : (
+        <Text className="text-center text-lg text-gray-400">No ingredients found.</Text>
+      )}
     </ScrollView>
   );
 };

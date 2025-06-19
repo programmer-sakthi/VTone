@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContext, useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { addMeal, getMeals } from '~/api/client/meals';
-import { createRecipe, deleteRecipe, getRecipes } from '~/api/client/recipes';
-import AddToRecipe from '../components/Recipe/AddToRecipe';
-import { UserContext } from '~/context/ClientContext';
-import { addPoints } from '~/api/client/pointsService';
 import { getTodayTotal, getWeeklyMealStats } from '~/api/client/getweekCaloriesData';
+import { addMeal } from '~/api/client/meals';
+import { addPoints } from '~/api/client/pointsService';
+import { createRecipe, deleteRecipe, getRecipes } from '~/api/client/recipes';
+import { UserContext } from '~/context/ClientContext';
+import AddToRecipe from '../components/Recipe/AddToRecipe';
 
 interface FoodItem {
   food_name: string;
@@ -139,7 +139,7 @@ const MyRecipies = ({ navigation, route }: any) => {
     navigation.navigate('RecipeDetails', { recipe });
   };
 
-  const calculateRecipeTotals = async (items: FoodItem[]) => {
+  const calculateRecipeTotals = (items: FoodItem[]) => {
     return items.reduce(
       (totals, item) => ({
         calories: totals.calories + (item.calories || 0),
@@ -207,7 +207,7 @@ const MyRecipies = ({ navigation, route }: any) => {
           <Text className="text-lg font-bold text-white">Add Food</Text>
         </TouchableOpacity>
 
-        {selectedFoods.length > 0 && (
+        {selectedFoods.length > 0 ? (
           <View className="mb-4">
             <Text className="mb-2 text-lg font-bold text-white">Selected Foods</Text>
             {selectedFoods.map((food, index) => (
@@ -236,43 +236,49 @@ const MyRecipies = ({ navigation, route }: any) => {
               </TouchableOpacity>
             )}
           </View>
+        ) : (
+          <Text className="text-center text-lg text-gray-400">No foods selected.</Text>
         )}
       </View>
 
       {/* My Recipes List */}
       <Text className="mb-4 text-lg font-bold text-white">My recipes</Text>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {recipes.map((recipe) => {
-          const totals = calculateRecipeTotals(recipe.items);
-          return (
-            <TouchableOpacity
-              key={recipe.id}
-              className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-6"
-              onPress={() => handleRecipePress(recipe)}>
-              <View>
-                <Text className="text-xl font-semibold text-white">{recipe.name}</Text>
-                <Text className="text-gray-300">
-                  {recipe.items.length} items • {totals.calories} kcal
-                </Text>
-                <Text className="text-sm text-gray-400">
-                  P: {totals.protein}g • C: {totals.carbs}g • F: {totals.fat}g
-                </Text>
-              </View>
-              <View className="flex-row">
-                <TouchableOpacity
-                  className="mr-2 h-10 w-10 items-center justify-center rounded-xl bg-red-500"
-                  onPress={() => recipe.id && handleDeleteRecipe(recipe.id)}>
-                  <Ionicons name="trash-outline" size={20} color="white" />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  className="h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
-                  onPress={() => handleAddRecipeToMeal(recipe)}>
-                  <Text className="text-2xl text-white">+</Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          );
-        })}
+        {recipes.length > 0 ? (
+          recipes.map((recipe) => {
+            const totals = calculateRecipeTotals(recipe.items);
+            return (
+              <TouchableOpacity
+                key={recipe.id}
+                className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-6"
+                onPress={() => handleRecipePress(recipe)}>
+                <View>
+                  <Text className="text-xl font-semibold text-white">{recipe.name}</Text>
+                  <Text className="text-gray-300">
+                    {recipe.items.length} items • {totals.calories} kcal
+                  </Text>
+                  <Text className="text-sm text-gray-400">
+                    P: {totals.protein}g • C: {totals.carbs}g • F: {totals.fat}g
+                  </Text>
+                </View>
+                <View className="flex-row">
+                  <TouchableOpacity
+                    className="mr-2 h-10 w-10 items-center justify-center rounded-xl bg-red-500"
+                    onPress={() => recipe.id && handleDeleteRecipe(recipe.id)}>
+                    <Ionicons name="trash-outline" size={20} color="white" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    className="h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
+                    onPress={() => handleAddRecipeToMeal(recipe)}>
+                    <Text className="text-2xl text-white">+</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
+            );
+          })
+        ) : (
+          <Text className="text-center text-lg text-gray-400">No recipes found.</Text>
+        )}
       </ScrollView>
 
       {isModalVisible && (
