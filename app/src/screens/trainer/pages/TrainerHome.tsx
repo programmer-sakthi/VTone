@@ -63,9 +63,9 @@ export default function TrainerHome({ navigation }: any) {
 
       <ScrollView className="mt-5 h-full flex-1 bg-black px-5">
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
-        <View className="mt-3 flex-row justify-between gap-x-4 text-center">
+        <View className="mt-3 flex-row justify-between gap-x-6 text-center">
           <Pressable
-            className="flex-1 items-start rounded-3xl p-5 text-center"
+            className="flex-1 items-start rounded-3xl p-6 text-center"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('WorkoutPlan')}>
             <Text style={textStyle(30, '700', Colors.whiteShade)}>{workoutPlans.length}</Text>
@@ -73,15 +73,16 @@ export default function TrainerHome({ navigation }: any) {
           </Pressable>
 
           <Pressable
-            className="flex-1 items-start rounded-3xl p-5"
+            className="flex-1 items-start rounded-3xl p-6"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('Diet Plan')}>
             <Text style={textStyle(30, '700', Colors.whiteShade)}>{dietPlans.length}</Text>
             <Text style={textStyle(16, '500', Colors.whiteShade)}>Diet Plans</Text>
           </Pressable>
-
+        </View>
+        <View className="mt-5 w-1/2 pr-4">
           <Pressable
-            className="flex-1 items-start rounded-3xl p-5"
+            className=" flex-1  items-start rounded-3xl p-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('All Exercise')}>
             <Text style={textStyle(28, '700', Colors.whiteShade)}>{workoutData.length}</Text>
