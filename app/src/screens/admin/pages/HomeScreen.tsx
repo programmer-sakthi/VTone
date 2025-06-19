@@ -111,7 +111,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             borderBottomLeftRadius: 24,
             borderBottomRightRadius: 24,
           }}>
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center p-2 justify-between">
             {/* Display the current date */}
             <Text style={textStyle(20, '400', Colors.whiteShade)}>{currentDate}</Text>
             <TouchableOpacity style={{ padding: 8 }} onPress={logout}>
@@ -119,15 +119,15 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
             </TouchableOpacity>
           </View>
 
-          <View className="mt-4 flex-row items-center">
+          <View className=" flex-row items-center m-2">
             <Image
               source={{
                 uri: 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
               }}
-              style={{ width: 80, height: 80, borderRadius: 10, marginRight: 8 }}
+              style={{ width:60, height:60, borderRadius: 10, marginRight: 8 }}
             />
             <View>
-              <Text style={textStyle(38, '600', Colors.whiteShade)}>Hello, Admin</Text>
+              <Text style={textStyle(24, '600', Colors.whiteShade)}>Hello, Admin</Text>
               {/* Display the total trainers and clients */}
               <Text style={textStyle(14, '300', Colors.whiteShade)}>
                 <Text className="font-bold">{feeStats.totalClients}</Text> Clients,{' '}
@@ -141,21 +141,21 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
       {/* Main Content */}
       <ScrollView className="p-4" style={{ flex: 1, backgroundColor: Colors.black }}>
         {/* Dashboard Section */}
-        <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
+        <Text style={textStyle(20, '600', Colors.whiteShade)}>Dashboard</Text>
         <View className="mt-3 flex-row justify-between gap-4">
           <TouchableOpacity
             className="flex-1 items-start rounded-3xl  p-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('Trainer')}>
-            <Text style={textStyle(28, '700', Colors.whiteShade)}>{trainers?.length || 0}</Text>
-            <Text style={textStyle(16, '500', Colors.whiteShade)}>Total Trainers</Text>
+            <Text style={textStyle(34, '700', Colors.whiteShade)}>{trainers?.length || 0}</Text>
+            <Text style={textStyle(16, '300', Colors.whiteShade)}>Total Trainers</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="flex-1 items-start rounded-3xl p-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('Clients')}>
-            <Text style={textStyle(28, '700', Colors.whiteShade)}>{feeStats.totalClients}</Text>
-            <Text style={textStyle(16, '500', Colors.whiteShade)}>Total Clients</Text>
+            <Text style={textStyle(34, '700', Colors.whiteShade)}>{feeStats.totalClients}</Text>
+            <Text style={textStyle(16, '300', Colors.whiteShade)}>Total Clients</Text>
           </TouchableOpacity>
         </View>
 
@@ -179,7 +179,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
           />
 
           <View className="mt-2 flex-row items-center justify-between">
-            <Text style={textStyle(19, '600', Colors.whiteShade)}>
+            <Text style={textStyle(19, '300', Colors.whiteShade)}>
               {Math.round(paidPercentage * 100)}% Clients Paid
             </Text>
             <View className="flex-row items-center">
@@ -216,7 +216,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         </View>
 
         {/* Quick Actions */}
-        <Text style={[textStyle(16, '600', Colors.whiteShade), { marginTop: 16 }]}>
+        <Text style={[textStyle(20, '600', Colors.whiteShade), { marginTop: 24 }]}>
           Quick Actions
         </Text>
         {[
@@ -227,10 +227,10 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         ].map((item, index) => (
           <TouchableOpacity
             key={index}
-            className="mt-3 flex-row items-center justify-between rounded-3xl  px-6 py-5"
+            className="mt-4 flex-row items-center justify-between rounded-2xl  px-4 py-3"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate(item.nav)}>
-            <Text style={[textStyle(20, '600', Colors.whiteShade), { marginTop: 0 }]}>
+            <Text style={[textStyle(16, '400', Colors.whiteShade), { marginTop: 0 }]}>
               {item.title}
             </Text>
             <View style={{ padding: 4, backgroundColor: Colors.background, borderRadius: 7 }}>

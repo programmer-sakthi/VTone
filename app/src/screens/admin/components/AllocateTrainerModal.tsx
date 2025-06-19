@@ -106,9 +106,9 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
 
   return (
     <Modal visible={isVisible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <SafeAreaView className="flex-1 bg-black">
-        <View className="flex-row items-center justify-between border-b border-gray-700 px-4 py-4">
-          <Text className="text-xl font-bold text-white">Allocate Trainer</Text>
+      <SafeAreaView className="flex-1 w-full bg-black">
+        <View className="flex-row items-center justify-between  p-5">
+          <Text className="text-2xl font-bold text-white">Allocate Trainer</Text>
           <TouchableOpacity onPress={onClose}>
             <Text className="text-base text-[#FD5555]">Close</Text>
           </TouchableOpacity>
@@ -121,27 +121,32 @@ const AllocateTrainerModal = ({ isVisible, onClose, trainerId }: AllocateTrainer
         ) : (
           <FlatList
             data={clients}
+            className='w-full p-2'
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <TouchableOpacity
-                className="mx-4 my-1 rounded-3xl bg-[#1D1E24]"
+                className="mb-3 rounded-3xl bg-[#1D1E24]"
                 onPress={() => handleAllocateClient(item)}>
-                <View className="flex-row items-center px-4 py-6">
+                <View className="flex-row items-center p-4">
                   <Image
                     source={{
                       uri:
                         item.profilePicture ||
                         'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
                     }}
-                    className="mr-3 h-16 w-16 rounded-xl"
+                    className="mr-3 h-20 w-20 rounded-xl"
                   />
-                  <View className="flex-1">
-                    <Text className="text-lg font-semibold text-white">{item.name}</Text>
-                    <Text className="mt-1 text-sm text-gray-400">ID: {item.id}</Text>
-                    <Text className="mt-1 text-sm text-gray-400">📞 {item.phone}</Text>
-                    {item.trainerId && (
-                      <Text className="mt-1 text-xs text-yellow-400">Already assigned</Text>
-                    )}
+                  <View className="flex gap-10 flex-row justify-a">
+                    <View>
+                      <Text className="text-lg font-semibold text-white">{item.name}</Text>
+                      <Text className="mt-1 text-sm text-gray-400">ID: {item.id}</Text>
+                      <Text className="mt-1 text-sm text-gray-400">📞 {item.phone}</Text>
+                    </View>
+                    <View className='items-center'>
+                      {item.trainerId && (
+                        <Text className="mt-1 text-sm text-yellow-400">Already assigned</Text>
+                      )}
+                    </View>
                   </View>
                 </View>
               </TouchableOpacity>

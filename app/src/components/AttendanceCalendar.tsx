@@ -119,7 +119,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
         // Present
         marked[dateStr] = {
           customStyles: {
-            container: { backgroundColor: 'green', borderRadius: 8 },
+            container: { backgroundColor: '#50AD3E', borderRadius: 8 },
             text: { color: 'white', fontWeight: 'bold' },
           },
         };
@@ -201,7 +201,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
   const { presentCount, absentCount } = countAttendance();
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 ,backgroundColor:"#24262B", padding:6 , paddingBottom:20 , borderRadius:18}}>
       {loading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Text style={{ color: Colors.whiteShade }}>Loading attendance data...</Text>
@@ -233,32 +233,32 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
             style={{
               marginTop: 16,
               flexDirection: 'row',
-              justifyContent: 'space-around',
+              justifyContent: 'space-between',
               paddingHorizontal: 16,
             }}>
             <View
               style={{
-                width: '45%',
+                width: '48%',
                 alignItems: 'center',
                 borderRadius: 12,
                 backgroundColor: '#151619',
                 padding: 12,
               }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: 'green' }}>Present:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: 'white' }}>Present:</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: 'white' }}>
                 {presentCount} days
               </Text>
             </View>
             <View
               style={{
-                width: '45%',
+                width: '48%',
                 alignItems: 'center',
                 borderRadius: 12,
                 backgroundColor: '#151619',
                 padding: 12,
               }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#FD5555' }}>Absent:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: 'white' }}>Absent:</Text>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: 'white' }}>
                 {absentCount} days
               </Text>
             </View>
