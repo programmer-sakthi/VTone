@@ -201,7 +201,13 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
   const { presentCount, absentCount } = countAttendance();
 
   return (
-    <View style={{ flex: 1 }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: Colors.anothergray,
+        padding: 6,
+        borderRadius: 20,
+      }}>
       {loading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <Text style={{ color: Colors.whiteShade }}>Loading attendance data...</Text>
@@ -244,8 +250,10 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
                 backgroundColor: '#151619',
                 padding: 12,
               }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: 'green' }}>Present:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: 'green' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: Colors.whiteShade }}>
+                Present:
+              </Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: Colors.whiteShade }}>
                 {presentCount} days
               </Text>
             </View>
@@ -256,9 +264,12 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ clientId }) => 
                 borderRadius: 12,
                 backgroundColor: '#151619',
                 padding: 12,
+                justifyContent: 'flex-start',
               }}>
-              <Text style={{ fontSize: 16, fontWeight: '600', color: '#FD5555' }}>Absent:</Text>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: '#FD5555' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: Colors.whiteShade }}>
+                Absent:
+              </Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: Colors.whiteShade }}>
                 {absentCount} days
               </Text>
             </View>

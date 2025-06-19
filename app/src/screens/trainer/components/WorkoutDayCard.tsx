@@ -116,21 +116,23 @@ const WorkoutDayCard = ({
                                 <Text className="mr-2 text-lg font-semibold text-white">
                                   {setIndex + 1}
                                 </Text>
-                                {set.weight !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
-                                    {set.weight} Kg
-                                  </Text>
-                                )}
-                                {set.reps !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
-                                    {set.reps} reps
-                                  </Text>
-                                )}
-                                {set.time !== undefined && (
-                                  <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
-                                    {set.time} sec
-                                  </Text>
-                                )}
+                                <View className="flex-row gap-1">
+                                  {set.weight !== undefined && (
+                                    <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
+                                      {set.weight} Kg
+                                    </Text>
+                                  )}
+                                  {set.reps !== undefined && (
+                                    <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
+                                      {set.reps} reps
+                                    </Text>
+                                  )}
+                                  {set.time !== undefined && (
+                                    <Text className="rounded-lg bg-[#111214] px-2 py-1 text-lg font-semibold text-white">
+                                      {set.time} sec
+                                    </Text>
+                                  )}
+                                </View>
                               </View>
                             ))}
                           </View>
@@ -160,8 +162,8 @@ const WorkoutDayCard = ({
             <Text style={tw`text-yellow-400 font-bold text-xl`}>Rest Day</Text>
           </View>
         ) : (
-          <View style={tw`flex-1 justify-center items-center`}>
-            <Dumbbell color={'#393C43'} size={103} />
+          <View className="mt-10 flex-1 items-center justify-between">
+            <Dumbbell color={'#393C43'} size={102} />
             <Text className="mb-4 text-3xl text-[#393C43]">No Workout Assigned</Text>
             {isPast(date.toDate(), new Date()) ? (
               <Text style={tw`text-white text-base mb-4`}>
