@@ -373,12 +373,18 @@ export default function DietPlan({ navigation, route }: any) {
                     <View
                       key={index}
                       className="flex-row items-center justify-between border-t border-gray-700 p-2">
-                      <Text className="text-lg text-white">
-                        {item.food_name}
-                        {'\n'}
-                        {item.quantity} {item.unit}
-                      </Text>
-                      <View className="flex-row items-center gap-4">
+                      <View className="min-w-0 flex-1">
+                        <Text
+                          className="flex-1 flex-wrap text-lg text-white"
+                          numberOfLines={2}
+                          ellipsizeMode="tail">
+                          {item.food_name}
+                        </Text>
+                        <Text className="text-base text-gray-300">
+                          {item.quantity} {item.unit}
+                        </Text>
+                      </View>
+                      <View className="ml-2 flex-row items-center gap-4">
                         <Text className="text-sm font-bold text-gray-300">
                           {item.calories} kcal
                         </Text>
