@@ -61,7 +61,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `https://calorie-tracker-roan.vercel.app/api/searchFoods?q=${encodeURIComponent(query)}`
+        `${process.env.BACKEND_URL}/api/fatsecret/search?q=${encodeURIComponent(query)}`
       );
       const data: SearchResponse = await response.json();
       setSearchResults(data.foods.food);

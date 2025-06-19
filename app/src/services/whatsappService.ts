@@ -139,7 +139,7 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
 export const sendOtpMessage = async ({ phone, otp }: { phone: string; otp: string }) => {
   try {
     const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
-    const templateName = 'phone_otp';
+    const templateName = 'phone_number_verification';
 
     // Debug log for request parameters
     console.log('Sending OTP message with params:', {
