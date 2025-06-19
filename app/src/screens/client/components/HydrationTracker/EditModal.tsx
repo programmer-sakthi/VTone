@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   counterButton: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },

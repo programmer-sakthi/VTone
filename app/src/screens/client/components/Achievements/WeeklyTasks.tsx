@@ -74,10 +74,10 @@ const WeeklyTasks = () => {
   return (
     <View className="mt-2 overflow-hidden rounded-4xl">
       <LinearGradient
-        colors={['#FD555599', '#24262BB2']}
-        start={{ x: 0, y: 0.2 }}
-        end={{ x: 0, y: 0.8 }}
-        className="rounded-xl">
+        colors={['#FD555566', '#111214']}
+        start={{ x: 0, y: 0.0 }}
+        end={{ x: 0, y: 0.3 }}
+        className="rounded-xl px-2">
         <View className=" h-26 flex-row items-center justify-between px-4">
           <View className="mb-4 ml-4 mt-4 flex-1 items-start justify-between">
             <Text className="text-4xl font-bold text-white">+100 Points</Text>
@@ -89,8 +89,8 @@ const WeeklyTasks = () => {
             resizeMode="cover"
           />
         </View>
-      </LinearGradient>
-      <LinearGradient colors={['#24262BB2', '#151315']} className="mb-4 rounded-4xl px-4">
+      {/* </LinearGradient>
+      <LinearGradient colors={['#24262BB2', '#151315']} className="mb-4 rounded-4xl px-4"> */}
         <View className="mb-3 flex-row items-center rounded-2xl bg-gray-90 p-3">
           <Image
             source={{ uri: weeklyTasks[0].image }}

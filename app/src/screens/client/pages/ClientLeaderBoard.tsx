@@ -98,12 +98,12 @@ export default function ClientLeaderboard({ navigation }: ClientLeaderboardProps
         {/* ⑥ Make Profile Public Button */}
         {!isPublic && (
           <TouchableOpacity style={styles.publicButton} onPress={handleMakePublic}>
-            <Text style={styles.publicButtonText}>Make Profile Public</Text>
+            <Text style={styles.publicButtonText}>Make Public</Text>
           </TouchableOpacity>
         )}
         {isPublic && (
           <TouchableOpacity style={styles.publicButton} onPress={handleMakePrivate}>
-            <Text style={styles.publicButtonText}>Make Profile Private</Text>
+            <Text style={styles.publicButtonText}>Make Private</Text>
           </TouchableOpacity>
         )}
       </LinearGradient>
@@ -180,12 +180,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   publicButton: {
-    marginTop: 16,
     alignSelf: 'center',
     backgroundColor: '#FD5555',
     paddingVertical: 8,
     paddingHorizontal: 24,
-    borderRadius: 20,
+    borderRadius: 14,
   },
   publicButtonText: {
     color: 'white',
