@@ -178,13 +178,8 @@ const MyRecipies = ({ navigation, route }: any) => {
       if (tt === 7) {
         await addPoints(userId, 100);
       }
-      // Navigate back to DietPlan with updated meals
-      navigation.navigate('DietPlan', {
-        updatedMeals: {
-          [mealType]: recipe.items,
-        },
-        selectedDate: date,
-      });
+      // Navigate back to DietPlan
+      navigation.goBack();
     } catch (error) {
       console.error('Error adding recipe to meal:', error);
     }

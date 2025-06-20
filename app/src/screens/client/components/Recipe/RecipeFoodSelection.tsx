@@ -125,26 +125,6 @@ const RecipeFoodSelection = ({
 
   return (
     <View className="flex-1 bg-black">
-      {/* <AddMealTabBar
-        searchQuery={searchQuery}
-        setSearchQuery={() => {}}
-        state={{
-          routes: [
-            { key: 'all', name: 'All' },
-            { key: 'favorites', name: 'Favorites' },
-          ],
-          index: activeTab === 'all' ? 0 : 1,
-        }}
-        navigation={{
-          ...navigation,
-          navigate: (tab: string) => {
-            if (tab.toLowerCase() === 'all' || tab.toLowerCase() === 'favorites') {
-              setActiveTab(tab.toLowerCase() as 'all' | 'favorites');
-            }
-          },
-          goBack: navigation.goBack,
-        }}
-      /> */}
       <ScrollView className="flex-1 px-4 pt-2">
         {activeTab === 'all' ? (
           <>

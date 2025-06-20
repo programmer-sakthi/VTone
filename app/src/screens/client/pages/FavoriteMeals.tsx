@@ -50,11 +50,8 @@ export default function FavoriteMeals({ searchQuery, navigation, route }: any) {
     fetchFavoriteFoods();
   }, []);
 
-  const onAdd = (updatedMeals: any) => {
-    navigation.navigate('DietPlan', {
-      updatedMeals,
-      selectedDate: date,
-    });
+  const onAdd = () => {
+    navigation.goBack();
   };
 
   return (

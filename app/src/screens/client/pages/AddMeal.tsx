@@ -94,7 +94,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  const onAdd = (updatedMeals: any) => {
+  const onAdd = () => {
     if (selectedFood) {
       updateFavoriteFoods(selectedFood);
     }
@@ -105,10 +105,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         selectedFood: selectedFood,
       });
     } else {
-      navigation.replace('DietPlan', {
-        updatedMeals,
-        selectedDate: date,
-      });
+      navigation.goBack();
     }
   };
 

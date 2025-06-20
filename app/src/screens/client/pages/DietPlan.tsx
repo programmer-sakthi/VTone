@@ -2,6 +2,7 @@
 import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { useIsFocused } from '@react-navigation/native';
 import { CalendarDays } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
@@ -14,7 +15,8 @@ import {
   View,
 } from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
-import { deleteMealItem, getMeals } from '~/api/client/meals';
+import { deleteMealItem } from '~/api/client/meals';
+import { useDietPlan } from '~/context/DietPlanContext';
 import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
@@ -45,9 +47,16 @@ interface Totals {
   fat: number;
 }
 
-export default function DietPlan({ navigation, route }: any) {
-  const [meals, setMeals] = useState<MealData>({});
-  const [date, setDate] = useState<Date>(new Date());
+export default function DietPlan({ navigation }: any) {
+  const {
+    meals,
+    setMeals,
+    date,
+    setDate,
+    fetchMealsForDate,
+    isLoading: mealsLoading,
+    refreshMeals,
+  } = useDietPlan();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
   const [deletingItems, setDeletingItems] = useState<Set<string>>(new Set()); // Track deleting items
@@ -61,32 +70,20 @@ export default function DietPlan({ navigation, route }: any) {
     },
   });
   const [hasGoals, setHasGoals] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+  const [goalsLoading, setGoalsLoading] = useState(true);
   const [totals, setTotals] = useState<Totals>({
     calories: 0,
     carbs: 0,
     protein: 0,
     fat: 0,
   });
+  const isFocused = useIsFocused();
 
-  // Update meals and date when returning from AddMeal screen
   useEffect(() => {
-    if (route.params?.updatedMeals) {
-      // Ensure default meals are always present
-      const updatedMeals = {
-        Breakfast: route.params.updatedMeals.Breakfast || [],
-        Lunch: route.params.updatedMeals.Lunch || [],
-        Dinner: route.params.updatedMeals.Dinner || [],
-        ...route.params.updatedMeals,
-      };
-      setMeals(updatedMeals);
-      if (route.params?.selectedDate) {
-        setDate(new Date(route.params.selectedDate));
-      }
-      // Clear the params to prevent unnecessary updates
-      navigation.setParams({ updatedMeals: undefined, selectedDate: undefined });
+    if (isFocused) {
+      refreshMeals();
     }
-  }, [route.params?.updatedMeals, route.params?.selectedDate]);
+  }, [isFocused]);
 
   const handleDateChange = async (event: any, selectedDate?: Date) => {
     const currentDate = selectedDate || date;
@@ -97,96 +94,63 @@ export default function DietPlan({ navigation, route }: any) {
     try {
       const userId = await AsyncStorage.getItem('userId');
       if (!userId) return;
-
-      const selectedDateStr = currentDate.toISOString().split('T')[0];
-      const mealsData = await getMeals(userId, selectedDateStr);
-      if (mealsData) {
-        // Ensure default meals are always present
-        const updatedMeals = {
-          Breakfast: mealsData.Breakfast || [],
-          Lunch: mealsData.Lunch || [],
-          Dinner: mealsData.Dinner || [],
-          ...mealsData,
-        };
-        setMeals(updatedMeals);
-      } else {
-        // Initialize with default meals if no data exists
-        setMeals({
-          Breakfast: [],
-          Lunch: [],
-          Dinner: [],
-        });
-      }
+      await fetchMealsForDate(userId, currentDate);
     } catch (error) {
       console.error('Error fetching meals for selected date:', error);
     }
   };
 
-  const fetchData = async () => {
-    try {
-      const storedUserId = await AsyncStorage.getItem('userId');
-      if (!storedUserId) return;
-      setUserId(storedUserId);
-
-      // Fetch client goals
-      const clientDetails = await fetchClientDetails(storedUserId);
-      if (clientDetails) {
-        if (
-          clientDetails.goals?.dailyCalories &&
-          clientDetails.goals?.macros?.carbs &&
-          clientDetails.goals?.macros?.fat &&
-          clientDetails.goals?.macros?.protein
-        ) {
-          setGoals({
-            dailyCalories: clientDetails.goals.dailyCalories,
-            macros: clientDetails.goals.macros,
-          });
-          setHasGoals(true);
-        } else {
-          setHasGoals(false);
-          Alert.alert(
-            'Goals Not Set',
-            'Please complete your profile and set your diet goals to track your progress.',
-            [
-              {
-                text: 'Go to Profile',
-                onPress: () => navigation.navigate('ClientProfile'),
-              },
-              {
-                text: 'Later',
-                style: 'cancel',
-              },
-            ]
-          );
+  useEffect(() => {
+    const fetchGoals = async () => {
+      try {
+        setGoalsLoading(true);
+        const storedUserId = await AsyncStorage.getItem('userId');
+        if (!storedUserId) {
+          setGoalsLoading(false);
+          return;
         }
-      }
+        setUserId(storedUserId);
 
-      // Fetch meals for selected date
-      const selectedDate = date.toISOString().split('T')[0];
-      const mealsData = await getMeals(storedUserId, selectedDate);
-      if (mealsData) {
-        // Ensure default meals are always present
-        const updatedMeals = {
-          Breakfast: mealsData.Breakfast || [],
-          Lunch: mealsData.Lunch || [],
-          Dinner: mealsData.Dinner || [],
-          ...mealsData,
-        };
-        setMeals(updatedMeals);
-      } else {
-        // Initialize with default meals if no data exists
-        setMeals({
-          Breakfast: [],
-          Lunch: [],
-          Dinner: [],
-        });
+        // Fetch client goals
+        const clientDetails = await fetchClientDetails(storedUserId);
+        if (clientDetails) {
+          if (
+            clientDetails.goals?.dailyCalories &&
+            clientDetails.goals?.macros?.carbs &&
+            clientDetails.goals?.macros?.fat &&
+            clientDetails.goals?.macros?.protein
+          ) {
+            setGoals({
+              dailyCalories: clientDetails.goals.dailyCalories,
+              macros: clientDetails.goals.macros,
+            });
+            setHasGoals(true);
+          } else {
+            setHasGoals(false);
+            Alert.alert(
+              'Goals Not Set',
+              'Please complete your profile and set your diet goals to track your progress.',
+              [
+                {
+                  text: 'Go to Profile',
+                  onPress: () => navigation.navigate('ClientProfile'),
+                },
+                {
+                  text: 'Later',
+                  style: 'cancel',
+                },
+              ]
+            );
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setGoalsLoading(false);
       }
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
+    fetchGoals();
+  }, []);
 
   const addExtraMeal = (name: string) => {
     setMeals((prevMeals) => ({
@@ -227,11 +191,6 @@ export default function DietPlan({ navigation, route }: any) {
     calculateTotals();
   }, [meals]);
 
-  // Remove the useFocusEffect since we're handling date changes in handleDateChange
-  useEffect(() => {
-    fetchData();
-  }, []); // Only fetch on initial load
-
   const handleDeleteItem = async (mealType: string, itemIndex: number) => {
     const deleteKey = `${mealType}-${itemIndex}`;
 
@@ -244,22 +203,7 @@ export default function DietPlan({ navigation, route }: any) {
 
       const selectedDateStr = date.toISOString().split('T')[0];
       await deleteMealItem(userId, selectedDateStr, mealType, itemIndex);
-
-      // Update local state immediately after successful deletion
-      setMeals((prevMeals) => {
-        const updatedMeals = { ...prevMeals };
-        if (updatedMeals[mealType]) {
-          updatedMeals[mealType] = [...updatedMeals[mealType]];
-          updatedMeals[mealType].splice(itemIndex, 1);
-        }
-        return updatedMeals;
-      });
-
-      // Fetch updated meals to ensure sync with server
-      const updatedMealsData = await getMeals(userId, selectedDateStr);
-      if (updatedMealsData) {
-        setMeals(updatedMealsData);
-      }
+      await refreshMeals();
     } catch (error) {
       console.error('Error deleting meal item:', error);
       Alert.alert('Error', 'Failed to delete the food item. Please try again.');
