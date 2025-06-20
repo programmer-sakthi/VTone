@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { X } from 'lucide-react-native';
+import { X,Plus,Pencil } from 'lucide-react-native';
 import { useContext, useEffect, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -431,7 +431,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           </View>
 
           <View className="mb-6 rounded-2xl bg-gray-90 p-4">
-            <Text className="mb-2 text-lg font-semibold text-white">Calories Burned:</Text>
+            <Text className="mb-2 text-lg font-semibold text-white">Calories Burned</Text>
             <TextInput
               placeholder="Enter calories burned"
               placeholderTextColor="#71717A"
@@ -442,7 +442,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
             />
           </View>
 
-          <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises:</Text>
+          <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises</Text>
 
           {plan.exercises.map((exercise: any, index: number) => {
             const workout = workoutData.find((w) => w.workoutName === exercise.workoutName);
@@ -451,13 +451,23 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
             return (
               <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
-                <Text className="text-2xl font-bold mb-2 ml-2 text-white">{exercise.workoutName}</Text>
+                <View className='flex flex-row justify-between mb-2'>
+                  <Text className="text-2xl font-bold mb-2 ml-2 text-white">{exercise.workoutName}</Text>
+                  <TouchableOpacity
+                        onPress={() => handleOpenModal(exercise)}
+                        className="rounded-lg  p-2">
+                        <Text className="font-semibold text-center text-white">
+                          {exerciseSetsArray.length ? <Pencil color={"#ffffff"} size={"20"}/> : <Plus color={"#ffffff"} size={"20"}/>}
+                        </Text>
+                      </TouchableOpacity>
+                </View>
                 <View className="flex-row gap-4">
                   <Image
                     source={{ uri: workout?.workoutPicture }}
                     className="h-32 w-32 rounded-lg"
                   />
-                  <View className="flex-1 items-center gap-3">
+                  
+                  <View className="flex-1 items-center gap-3 ">
                     {/* <View className="flex-row items-center justify-between">
                       <View className="flex-1">
                         
@@ -478,15 +488,15 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                           <View
                             key={setIndex}
                             className="mb-2 w-full gap-1 flex-row items-center justify-between">
-                            <View className="flex-row items-center gap-2">
+                            <View className="flex-1 items-center gap-2">
                               {/* <Text className="text-gray-400">{setIndex + 1}</Text> */}
                               {exerciseType === 'repsAndWeight' && (
                                 <>
-                                  <Text className="rounded-lg min-w-24 text-center bg-[#111214] px-4 py-1 text-lg font-base text-white">{set.weight} kg</Text>
+                                  <Text className="rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">{set.weight} kg</Text>
                                   
                                 </>
                               )}
-                              <Text className="rounded-lg min-w-24 text-center bg-[#111214] px-4 py-1 text-lg font-base text-white">
+                              <Text className="rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">
                                 {exerciseType === 'time'
                                   ? `${set.time} minutes`
                                   : `${set.reps} reps`}
@@ -502,13 +512,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                       </View>
                     )}
                     
-                    <TouchableOpacity
-                        onPress={() => handleOpenModal(exercise)}
-                        className="rounded-lg w-28 bg-gray-500 px-4 py-2">
-                        <Text className="font-semibold text-center text-white">
-                          {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
-                        </Text>
-                      </TouchableOpacity>
+                    
                   </View>
                 </View>
               </View>
