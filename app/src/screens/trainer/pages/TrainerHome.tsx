@@ -8,6 +8,7 @@ import {
   SafeAreaView,
   FlatList,
 } from 'react-native';
+import { Entypo } from '@expo/vector-icons';
 import { Ionicons } from '@expo/vector-icons';
 import textStyle from '~/components/textStyle';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
@@ -40,15 +41,16 @@ export default function TrainerHome({ navigation }: any) {
             </View>
           </View>
 
-          <View className="mt-4 flex-row items-center gap-4">
-            <TouchableOpacity onPress={() => navigation.navigate('My Profile', { trainerDetails })}>
-              <Image
+          <View className="">
+            <TouchableOpacity className='mt-4 w-full flex-row justify-between items-center gap-4' onPress={() => navigation.navigate('My Profile', { trainerDetails })}>
+              <View className='flex-row items-center'>
+                <Image
                 source={{
                   uri: trainerDetails?.profilePicture,
                 }}
                 className="h-20 w-20 rounded-3xl"
               />
-            </TouchableOpacity>
+            
             <View className="ml-2">
               <Text className="text-3xl  text-white">
                 Hello, {trainerDetails?.trainerName || 'Trainer'}
@@ -57,13 +59,19 @@ export default function TrainerHome({ navigation }: any) {
                 {clients.length} Clients Assigned
               </Text>
             </View>
+            </View>
+
+            <Text className="text-2xl text-white">
+              <Entypo name="chevron-right" size={28} color="white" />
+            </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>
 
       <ScrollView className="mt-5 h-full flex-1 bg-black px-5">
         <Text style={textStyle(16, '600', Colors.whiteShade)}>Dashboard</Text>
-        <View className="mt-3 flex-row justify-between gap-x-6 text-center">
+        <View className="mt-3 flex-row justify-between  gap-x-6 text-center">
           <Pressable
             className="flex-1 items-start rounded-3xl p-6 text-center"
             style={{ backgroundColor: Colors.darkbackground }}
@@ -80,13 +88,13 @@ export default function TrainerHome({ navigation }: any) {
             <Text style={textStyle(16, '500', Colors.whiteShade)}>Diet Plans</Text>
           </Pressable>
         </View>
-        <View className="mt-5 w-1/2 pr-4">
+        <View className="mt-5 w-full ">
           <Pressable
             className=" flex-1  items-start rounded-3xl p-5"
             style={{ backgroundColor: Colors.darkbackground }}
             onPress={() => navigation.navigate('All Exercise')}>
             <Text style={textStyle(28, '700', Colors.whiteShade)}>{workoutData.length}</Text>
-            <Text style={textStyle(15, '500', Colors.whiteShade)}>Exercise</Text>
+            <Text style={textStyle(18, '500', Colors.whiteShade)}>Exercise</Text>
           </Pressable>
         </View>
 

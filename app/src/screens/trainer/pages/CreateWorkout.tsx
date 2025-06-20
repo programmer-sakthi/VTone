@@ -146,7 +146,7 @@ const CreateWorkout = ({ navigation }: any) => {
             placeholderTextColor="#A1A1AA"
             value={exerciseName}
             onChangeText={setExerciseName}
-            className="mb-6 h-16 rounded-3xl bg-gray-90 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 rounded-2xl bg-gray-90 px-4 py-4 text-base font-semibold text-white"
           />
 
           {/* Description */}
@@ -158,12 +158,12 @@ const CreateWorkout = ({ navigation }: any) => {
             multiline
             textAlignVertical="top"
             onChangeText={setDescription}
-            className="mb-6 h-48 rounded-3xl bg-gray-90 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 h-48 rounded-3xl bg-gray-90 px-4 py-4 text-base font-semibold text-white"
           />
 
           {/* Primary Muscle */}
           <Text className="mb-1 text-xl font-semibold text-white">Primary Muscle</Text>
-          <View className="mb-6 flex-row items-center gap-4 py-3">
+          <View className="mb-6 flex-row items-center gap-4 ">
             <View className="flex-1 rounded-2xl bg-gray-90">
               <Picker
                 selectedValue={primaryMuscle}
@@ -179,7 +179,7 @@ const CreateWorkout = ({ navigation }: any) => {
 
           {/* Secondary Muscle */}
           <Text className="mb-1 text-xl font-semibold text-white">Secondary Muscle</Text>
-          <View className="mb-6 flex-row items-center gap-4 py-3">
+          <View className="mb-6 flex-row items-center gap-4 ">
             <View className="flex-1 rounded-2xl bg-gray-90">
               <Picker
                 selectedValue={secondaryMuscle}

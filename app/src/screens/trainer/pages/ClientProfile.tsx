@@ -308,7 +308,7 @@ const ClientProfile = ({ navigation, route }: any) => {
               onChangeText={(text) => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
             />
             <TouchableOpacity
-              className="mt-2 rounded-xl bg-red-500 p-4"
+              className="mt-2 rounded-xl bg-[#FD5555] p-4"
               onPress={async () => {
                 if (!caloriGoal) {
                   Alert.alert('Error', 'Please enter a calorie goal');

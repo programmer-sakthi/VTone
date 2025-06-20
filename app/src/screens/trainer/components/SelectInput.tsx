@@ -16,30 +16,31 @@ const SelectInput = ({
       <RNPickerSelect
         onValueChange={(value) => onChange(value)}
         value={selectedValue}
-        placeholder={{ label: 'Select an option...', value: null }}
+        placeholder={{ label: 'Select an option...', value: null  }}
         items={data}
         style={{
           inputIOS: {
-            padding: 16,
-            borderRadius: 24,
-            backgroundColor: '#1f2937',
-            height: 56,
+            
+            height:50,
+            
+            backgroundColor: '#272a2e',
             color: 'white',
             fontSize: 16,
             fontWeight: '600',
           },
           inputAndroid: {
-            padding: 16,
-            height: 56,
-            borderRadius: 24,
-            backgroundColor: '#1f2937',
+            
+            
+            height:50,
+            
+            backgroundColor: '#272a2e',
             color: 'white',
             fontSize: 16,
             fontWeight: '600',
           },
           viewContainer: {
-            borderRadius: 20,
-            backgroundColor: '#1f2937',
+            borderRadius: 16,
+            backgroundColor: '#272a2e',
             overflow: 'hidden',
           },
         }}

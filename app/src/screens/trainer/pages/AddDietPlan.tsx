@@ -144,7 +144,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
             placeholderTextColor="#A1A1AA"
             value={dietPlanName}
             onChangeText={setDietPlanName}
-            className="mb-6 h-16 rounded-3xl bg-gray-90 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 rounded-2xl bg-gray-90 px-4 py-3 text-base font-semibold text-white"
           />
 
           <Text className="mb-1 text-xl font-semibold text-white">Add Thumbnail</Text>
@@ -156,7 +156,7 @@ const AddDietPlan = ({ navigation, route }: any) => {
             onPress={pickDocument}
             disabled={saving}>
             <FileSearch size={24} color="#A1A1AA" />
-            <Text className="ml-2 text-xl font-semibold text-gray-400">
+            <Text className="ml-2 text-base font-semibold text-gray-400">
               {selectedDocument ? selectedDocument.name : 'Browse File'}
             </Text>
           </TouchableOpacity>
