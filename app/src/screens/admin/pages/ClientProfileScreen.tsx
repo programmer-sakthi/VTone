@@ -119,10 +119,7 @@ const ClientProfile = ({ navigation, route }: any) => {
         feeDetails: newFeeDetails,
       });
 
-      await refreshClientData();
-      if (fetchClients) {
-        await fetchClients();
-      }
+      await fetchData(handleFetchClient, setClients);
 
       Alert.alert('Success', 'Fee details updated successfully!');
       setModalVisible(false);
@@ -224,10 +221,8 @@ const ClientProfile = ({ navigation, route }: any) => {
     try {
       const clientRef = doc(db, 'Clients', clientId);
       await updateDoc(clientRef, { phone: newPhone });
-      setClientData((prev) => ({
-        ...prev,
-        phone: newPhone,
-      }));
+      await fetchData(handleFetchClient, setClients);
+      setClientData((prev) => ({ ...prev, phone: newPhone }));
       setEditPhoneMode(false);
       Alert.alert('Success', 'Phone number updated!');
     } catch (error) {

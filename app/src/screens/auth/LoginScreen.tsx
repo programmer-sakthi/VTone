@@ -1,3 +1,4 @@
+import { doc, getDoc } from 'firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +7,7 @@ import { ActivityIndicator, Image, Pressable, Text, TextInput } from 'react-nati
 import { LoginStackParamList } from '~/navigation/auth/LoginStack';
 import CustomModal from '../../components/CustomModal';
 import { AuthContext } from '../../context/AuthContext';
+import { db } from '~/firebase/firebaseConfig';
 
 const LoginScreen: React.FC = () => {
   const { login, resetPassword } = useContext(AuthContext);
@@ -38,12 +40,35 @@ const LoginScreen: React.FC = () => {
 
   const handlePasswordReset = async () => {
     if (!id) {
-      setModalMessage('Please enter your phone to reset your password');
+      setModalMessage('Please enter your ID to reset your password');
       setModalVisible(true);
       return;
     }
     try {
-      await resetPassword(id);
+      let email = '';
+      if (id.startsWith('T')) {
+        // Trainer
+        const trainerRef = doc(db, 'Trainers', id);
+        const trainerSnap = await getDoc(trainerRef);
+        if (trainerSnap.exists()) {
+          email = trainerSnap.data().email;
+        }
+      } else if (id.startsWith('C')) {
+        // Client
+        const clientRef = doc(db, 'Clients', id);
+        const clientSnap = await getDoc(clientRef);
+        if (clientSnap.exists()) {
+          email = clientSnap.data().email;
+        }
+      } else {
+        email = process.env.adminEmail;
+      }
+      if (!email) {
+        setModalMessage('No user found with this ID');
+        setModalVisible(true);
+        return;
+      }
+      await resetPassword(email);
       setModalMessage('Password reset link sent to your email');
       setModalVisible(true);
     } catch (error: any) {
