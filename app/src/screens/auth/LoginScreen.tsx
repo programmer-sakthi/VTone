@@ -60,7 +60,7 @@ const LoginScreen: React.FC = () => {
         if (clientSnap.exists()) {
           email = clientSnap.data().email;
         }
-      } else {
+      } else if (id.toLowerCase() === 'admin') {
         email = process.env.adminEmail;
       }
       if (!email) {
