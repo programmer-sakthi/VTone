@@ -19,6 +19,7 @@ import { editTrainer } from '~/api/trainer/EditTrainer';
 import { AuthContext } from '~/context/AuthContext';
 import { TrainerContext } from '~/navigation/trainer/TrainerStack';
 import { Pencil } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const TrainerProfileEdit = ({ navigation, route }: any) => {
   const { trainerDetails } = route.params;
@@ -110,41 +111,66 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-black">
-      <View className="h-4 rounded-b-3xl bg-header_bg" />
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="p-4"
-        showsVerticalScrollIndicator={false}>
-        <View className="mb-8 mt-6 items-center">
-          <View className="overflow-hidden rounded-4xl border-2 border-red-500 p-[2px]">
+    <SafeAreaView className="flex h-min bg-black">
+      <LinearGradient
+        colors={['#FD555566', '#11121400']}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={{ // corresponds to h-2/5
+          height:"30%",
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          paddingHorizontal: 16, // px-4
+          paddingTop: 48, // pt-12
+          paddingBottom: 16, // pb-4
+          alignItems: 'center',
+          
+        }}>
+        <View className="mb-10 w-full flex-row items-center justify-between px-2">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className=" mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E] p-1">
+            <Ionicons name="chevron-back" size={24} color={Colors.whiteShade} />
+          </TouchableOpacity>
+          <Text className=" text-3xl text-white">Profile</Text>
+          <TouchableOpacity
+            onPress={() => {}}
+            className="mb-4 h-10 w-10 items-center justify-center rounded-xl "></TouchableOpacity>
+        </View>
+        <View className=" items-center justify-center overflow-hidden  p-[2px]">
+          <TouchableOpacity onPress={pickImage} className="mb-1">
             <Image
               source={{
                 uri: profilePicture || 'https://randomuser.me/api/portraits/men/3.jpg',
               }}
-              className="h-40 w-40 rounded-3xl"
+              className="border-1 size-28 rounded-3xl"
             />
-          </View>
-          <TouchableOpacity
-            className="absolute bottom-0 mt-4 flex-row items-center justify-center rounded-xl bg-gray-200/50 px-2 py-2"
-            onPress={pickImage}>
-            <Pencil color={'white'} size={24} />
           </TouchableOpacity>
+          <View className=" flex-row items-center">
+            <Text className="text-lg text-yellow-400">⭐</Text>
+            <Text className="ml-1 text-lg text-gray-300">
+              {trainerDetails.rating?.toPrecision(2) || '0.0'} ratings
+            </Text>
+          </View>
         </View>
-
-        <View className="mb-4">
-          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Name</Text>
+      </LinearGradient>
+      <View
+        className="flex h-[70%]  justify-between p-4">
+          
+        <View className='flex gap-2 '>
+        <View className="">
+          <Text className="mb-2 pl-2 text-base font-semibold text-white">Name</Text>
           <TextInput
             value={trainerName}
             onChangeText={setTrainerName}
             placeholder="Enter your name"
             placeholderTextColor="#999"
-            className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
+            className=" h-12 rounded-2xl bg-gray-90 px-4 text-xl font-base text-white"
           />
         </View>
 
-        <View className="mb-4">
-          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Email</Text>
+        <View className="">
+          <Text className="mb-2 pl-2 text-base font-semibold text-white">Email</Text>
           <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
             <TextInput
               value={email}
@@ -153,14 +179,14 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
               placeholder="Enter your email"
               placeholderTextColor="#999"
               keyboardType="email-address"
-              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
+              className=" h-12 rounded-2xl bg-gray-90 px-4 text-xl font-base text-white"
               pointerEvents="none"
             />
           </TouchableOpacity>
         </View>
 
-        <View className="mb-8">
-          <Text className="mb-2 pl-2 text-base text-xl font-bold text-white">Phone</Text>
+        <View className="">
+          <Text className="mb-2 pl-2  text-base font-semibold text-white">Phone</Text>
           <TouchableOpacity activeOpacity={1} onPress={handleContactAdmin}>
             <TextInput
               value={phone}
@@ -169,18 +195,19 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
               placeholder="Enter your phone number"
               placeholderTextColor="#999"
               keyboardType="phone-pad"
-              className="mb-4 h-14 rounded-2xl bg-gray-90 px-4 text-xl font-bold text-white"
+              className="mb-4 h-12 rounded-2xl bg-gray-90 px-4 text-xl font-base text-white"
               pointerEvents="none"
             />
           </TouchableOpacity>
         </View>
-
+</View>
+<View className='flex gap-2'>
         <TouchableOpacity
           onPress={handleSave}
           disabled={isUploading}
-          className={`h-14 items-center justify-center rounded-2xl ${
+          className={`h-12 items-center justify-center rounded-2xl ${
             isUploading ? 'bg-gray-500' : 'bg-red-500'
-          } mb-8`}>
+          } `}>
           <Text className="text-lg font-bold text-white">
             {isUploading ? 'Saving...' : 'Save Changes'}
           </Text>
@@ -188,7 +215,7 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
 
         <TouchableOpacity
           onPress={handleLogout}
-          className="mb-8 h-14 flex-row items-center justify-center rounded-2xl bg-gray-800">
+          className="mb-8 h-12 flex-row items-center justify-center rounded-2xl bg-gray-800">
           <Ionicons
             name="alert-circle-outline"
             size={22}
@@ -197,7 +224,9 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
           />
           <Text className="text-lg font-bold text-red-500">Log Out</Text>
         </TouchableOpacity>
-      </ScrollView>
+        </View>
+        
+      </View>
 
       {/* Contact Admin Modal */}
       <Modal

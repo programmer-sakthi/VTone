@@ -71,7 +71,7 @@ const DailyTasks = ({ tasks }: Props) => {
   }
 
   return (
-    <View className="mb-10 mt-2 px-4">
+    <View className="mb-10 mt-2 px-2">
       <Text className="mb-2 text-lg font-bold text-white">Gain Points by</Text>
 
       {/* Static “Lose 500g” Card */}

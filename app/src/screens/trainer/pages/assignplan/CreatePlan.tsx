@@ -154,7 +154,7 @@ const CreatePlan = ({ navigation, route }: any) => {
     <SafeAreaView className="flex-1 bg-black">
       {isFetching && (
         <View className="absolute inset-0 z-50 flex items-center justify-center bg-black/70">
-          <View className="rounded-2xl bg-gray-800 p-6">
+          <View className="rounded-2xl bg-gray-90 p-6">
             <ActivityIndicator size="large" color="#ef4444" />
             <Text className="mt-2 text-center text-white">Updating data...</Text>
           </View>
@@ -173,12 +173,12 @@ const CreatePlan = ({ navigation, route }: any) => {
             placeholderTextColor="#A1A1AA"
             value={workoutPlanName}
             onChangeText={setWorkoutPlanName}
-            className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 h-16 rounded-3xl bg-gray-90 px-4 py-3 text-xl font-semibold text-white"
           />
 
           <Text className="mb-1 text-xl font-semibold text-white">Plan Duration</Text>
-          <View className="mb-6 flex-row items-center space-x-4">
-            <View className="flex-1 rounded-3xl bg-gray-800">
+          <View className="mb-6 flex-row items-center gap-2 space-x-4">
+            <View className="flex-1  rounded-3xl bg-gray-90">
               <Picker
                 selectedValue={hours}
                 onValueChange={(value) => setHours(value)}
@@ -194,7 +194,7 @@ const CreatePlan = ({ navigation, route }: any) => {
                 ))}
               </Picker>
             </View>
-            <View className="flex-1 rounded-3xl bg-gray-800">
+            <View className="flex-1 rounded-3xl bg-gray-90">
               <Picker
                 selectedValue={minutes}
                 onValueChange={(value) => setMinutes(value)}
@@ -215,7 +215,7 @@ const CreatePlan = ({ navigation, route }: any) => {
           <Text className="mb-1 text-xl font-semibold text-white">Add Thumbnail</Text>
           <TouchableOpacity
             onPress={pickImage}
-            className="mb-6 h-48 items-center justify-center rounded-3xl bg-gray-800">
+            className="mb-6 h-48 items-center justify-center rounded-3xl bg-gray-90">
             {workoutPlanPicture ? (
               <Image
                 source={{ uri: workoutPlanPicture }}
@@ -233,26 +233,27 @@ const CreatePlan = ({ navigation, route }: any) => {
           <Text className="mb-1 text-xl font-semibold text-white">
             Exercises ({exercises.length})
           </Text>
-          <View className="mb-6 rounded-3xl bg-gray-800 p-4">
+          <View className="mb-6 rounded-2xl bg-gray-90 p-4">
             {exercises.map((exercise, index) => (
               <View key={index} className="mb-2 rounded-xl bg-gray-700 p-4">
                 <Text className="text-white">{exercise.workoutName}</Text>
               </View>
             ))}
-            <TouchableOpacity
-              onPress={handleAddExercises}
-              className="mt-2 items-center justify-center rounded-xl bg-gray-700 p-4">
-              <Text className="text-xl font-semibold text-red-500">
-                {exercises.length > 0 ? 'Add More Exercises' : 'Add Exercise +'}
-              </Text>
-            </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            onPress={handleAddExercises}
+            className="mt-2 items-center justify-center rounded-xl bg-gray-700 p-4">
+            <Text className="text-xl  text-white">
+              {exercises.length > 0 ? 'Add More Exercises' : 'Add Exercise +'}
+            </Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
             onPress={handleCreatePlan}
             disabled={isCreating}
             className={`mt-6 h-14 items-center justify-center rounded-xl ${isCreating ? 'bg-gray-500' : 'bg-red-500'}`}>
-            <Text className="text-xl font-bold text-white">
+            <Text className="text-xl text-white">
               {isCreating ? 'Creating Plan...' : 'Create Plan'}
             </Text>
           </TouchableOpacity>
