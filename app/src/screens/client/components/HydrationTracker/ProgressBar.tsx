@@ -12,6 +12,7 @@ export const ProgressBar = ({ progressPercentage }: ProgressBarProps) => (
 
 const styles = StyleSheet.create({
   progressBarContainer: {
+    display:"none",
     height: 8,
     backgroundColor: '#eee',
     borderRadius: 10,

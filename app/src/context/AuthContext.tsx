@@ -120,14 +120,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPassword = async (email: string) => {
     try {
       await sendPasswordResetEmail(auth, email);
-      Alert.alert('Success', 'Password reset link sent to your email');
+      Alert.alert('Password reset email sent successfully');
     } catch (error: any) {
       Alert.alert('Error', error?.message || 'Failed to send password reset email');
     }
   };
 
   const adminLogin = async (password: string) => {
-    const adminEmail = 'admin@gmail.com';
+    const adminEmail = process.env.adminEmail;
 
     await signInWithEmailAndPassword(auth, adminEmail, password);
 

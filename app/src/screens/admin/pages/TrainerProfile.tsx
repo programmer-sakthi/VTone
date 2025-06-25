@@ -72,8 +72,10 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
     setUpdating(true);
     try {
       const auth = getAuth();
-      const oldEmail = trainer.email || '';
-      const oldPassword = trainer.password || '';
+      // Store the original credentials
+      const oldEmail = trainers.find((t: Trainer) => t.id === trainer.id)?.email || '';
+      const oldPassword = trainers.find((t: Trainer) => t.id === trainer.id)?.password || '';
+      // Use the possibly edited values as new credentials
       const newEmail = trainer.email || oldEmail;
       const newPassword = trainer.password || oldPassword;
 
@@ -87,13 +89,15 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
           await deleteUser(auth.currentUser);
         }
 
+        // 3. Sign in as admin to create the new user
         await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
+        fetchData && fetchData(handleTrainerFetch, setTrainers);
 
-        // 3. Create a new user with the new email and password
+        // 4. Create a new user with the new email and password
         await createUserWithEmailAndPassword(auth, newEmail, newPassword);
       }
 
-      // 4. Update the Firestore document with new credentials
+      // 5. Update the Firestore document with new credentials
       const trainerRef = doc(db, 'Trainers', trainer.id);
       await updateDoc(trainerRef, {
         email: newEmail,
@@ -213,7 +217,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
 
         {/* Clients List */}
         <Text style={tw`text-lg font-semibold text-white px-4 mt-4`}>
-          Clients ({clients.length})
+          Clients 
         </Text>
         <FlatList
           data={clients}

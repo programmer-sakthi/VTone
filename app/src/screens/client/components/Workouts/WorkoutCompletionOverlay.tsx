@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   congratsButton: {
-    backgroundColor: 'red',
+    backgroundColor: '#FD5555',
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,

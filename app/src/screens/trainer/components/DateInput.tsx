@@ -27,10 +27,11 @@ export default function DateInput({ value, onChange }: DateInputProps) {
 
   return (
     <View>
-      <View className="mb-6 flex-row items-center rounded-3xl bg-gray-800 px-4 py-3">
+      <View className="mb-6 flex-row items-center rounded-2xl bg-gray-90 px-4 py-1">
         <TextInput
           placeholder="eg: 12-02-2025"
           placeholderTextColor="#A1A1AA"
+          
           value={date}
           editable={false}
           className="flex-1 text-xl font-semibold text-white"

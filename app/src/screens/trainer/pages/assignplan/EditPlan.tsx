@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { X } from 'lucide-react-native';
+import { X,Plus,Pencil } from 'lucide-react-native';
 import { useContext, useEffect, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Alert,
   Image,
@@ -413,18 +414,24 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           className="px-4 pt-4"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <View className="mb-6 items-center">
+          <View className="relative mb-6 h-60 w-full items-center">
             <Image
               source={{ uri: plan.workoutPlanPicture }}
-              className="mb-4 h-40 w-40 rounded-2xl"
+              className="mb-4 h-full w-full rounded-2xl"
               resizeMode="cover"
             />
-            <Text className="text-2xl font-bold text-white">{plan.workoutPlanName}</Text>
-            <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text>
+            <LinearGradient
+                          colors={['transparent', 'rgba(0,0,0,0.8)']}
+                          start={{ x: 0.5, y: 0.5 }}
+                          end={{ x: 0.5, y: 0.99 }}
+                          className="absolute bottom-0 left-0 right-0 h-full "
+                        />
+            <Text className="text-2xl absolute m-2 bottom-0 left-0 font-bold text-white">{plan.workoutPlanName}</Text>
+            {/* <Text className="mt-1 text-base text-gray-400">{plan.workoutPlanTime}</Text> */}
           </View>
 
           <View className="mb-6 rounded-2xl bg-gray-90 p-4">
-            <Text className="mb-2 text-lg font-semibold text-white">Calories Burned:</Text>
+            <Text className="mb-2 text-lg font-semibold text-white">Calories Burned</Text>
             <TextInput
               placeholder="Enter calories burned"
               placeholderTextColor="#71717A"
@@ -435,7 +442,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
             />
           </View>
 
-          <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises:</Text>
+          <Text className="mb-4 text-xl font-semibold text-white">Plan Exercises</Text>
 
           {plan.exercises.map((exercise: any, index: number) => {
             const workout = workoutData.find((w) => w.workoutName === exercise.workoutName);
@@ -444,16 +451,27 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
 
             return (
               <View key={index} className="mb-6 rounded-2xl bg-gray-90 p-4">
+                <View className='flex flex-row justify-between mb-2'>
+                  <Text className="text-2xl font-bold mb-2 ml-2 text-white">{exercise.workoutName}</Text>
+                  <TouchableOpacity
+                        onPress={() => handleOpenModal(exercise)}
+                        className="rounded-lg  p-2">
+                        <Text className="font-semibold text-center text-white">
+                          {exerciseSetsArray.length ? <Pencil color={"#ffffff"} size={"20"}/> : <Plus color={"#ffffff"} size={"20"}/>}
+                        </Text>
+                      </TouchableOpacity>
+                </View>
                 <View className="flex-row gap-4">
                   <Image
                     source={{ uri: workout?.workoutPicture }}
-                    className="h-20 w-20 rounded-lg"
+                    className="h-32 w-32 rounded-lg"
                   />
-                  <View className="flex-1">
-                    <View className="flex-row items-center justify-between">
+                  
+                  <View className="flex-1 items-center gap-3 ">
+                    {/* <View className="flex-row items-center justify-between">
                       <View className="flex-1">
-                        <Text className="text-lg font-bold text-white">{exercise.workoutName}</Text>
-                        <Text className="text-sm text-gray-400">Type: {exerciseType}</Text>
+                        
+                         <Text className="text-sm text-gray-400">Type: {exerciseType}</Text> 
                         {workout?.primaryMuscle && (
                           <Text className="text-sm text-gray-400">
                             {workout.primaryMuscle}
@@ -461,30 +479,24 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                           </Text>
                         )}
                       </View>
-                      <TouchableOpacity
-                        onPress={() => handleOpenModal(exercise)}
-                        className="rounded-lg bg-blue-500 px-4 py-2">
-                        <Text className="font-semibold text-white">
-                          {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
+                      
+                    </View> */}
 
                     {exerciseSetsArray.length > 0 && (
-                      <View className="mt-4">
+                      <View className="">
                         {exerciseSetsArray.map((set, setIndex) => (
                           <View
                             key={setIndex}
-                            className="mb-2 flex-row items-center justify-between">
-                            <View className="flex-row items-center gap-2">
-                              <Text className="text-gray-400">Set {setIndex + 1}:</Text>
+                            className="mb-2 w-full gap-1 flex-row items-center justify-between">
+                            <View className="flex-1 items-center gap-2">
+                              {/* <Text className="text-gray-400">{setIndex + 1}</Text> */}
                               {exerciseType === 'repsAndWeight' && (
                                 <>
-                                  <Text className="text-white">{set.weight} kg</Text>
-                                  <Text className="text-gray-400">×</Text>
+                                  <Text className="rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">{set.weight} kg</Text>
+                                  
                                 </>
                               )}
-                              <Text className="text-white">
+                              <Text className="rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">
                                 {exerciseType === 'time'
                                   ? `${set.time} minutes`
                                   : `${set.reps} reps`}
@@ -492,13 +504,15 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                             </View>
                             <TouchableOpacity
                               onPress={() => handleDeleteSet(exercise.workoutName, setIndex)}
-                              className="p-2">
-                              <X color="#ef4444" size={16} />
+                              className="p-2 bg-[#FD5555] rounded-lg">
+                              <X color="#ffffff"  size={16} />
                             </TouchableOpacity>
                           </View>
                         ))}
                       </View>
                     )}
+                    
+                    
                   </View>
                 </View>
               </View>
@@ -506,13 +520,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           })}
 
           <View className="mt-6">
-            <Text className="mb-4 text-xl font-semibold text-white">Emergency Exercises:</Text>
+            <Text className="mb-4 text-xl font-semibold text-white">Add exercises</Text>
 
             {emergencyExercises.length > 0 && (
               <View className="mb-6">
-                <Text className="mb-2 text-base font-semibold text-gray-400">
-                  Added Emergency Exercises:
-                </Text>
                 {emergencyExercises.map((workoutName) => {
                   const workout = workoutData.find((w) => w.workoutName === workoutName);
                   const exerciseSetsArray = exerciseSets[workoutName] || [];
@@ -538,15 +549,15 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                             <View className="flex-row gap-2">
                               <TouchableOpacity
                                 onPress={() => handleOpenModal({ workoutName })}
-                                className="rounded-lg bg-blue-500 px-4 py-2">
+                                className="rounded-lg bg-gray-500 px-4 py-2">
                                 <Text className="font-semibold text-white">
                                   {exerciseSetsArray.length ? 'Edit Sets' : 'Add Sets'}
                                 </Text>
                               </TouchableOpacity>
                               <TouchableOpacity
                                 onPress={() => handleRemoveEmergencyExercise(workoutName)}
-                                className="rounded-lg bg-red-500 px-4 py-2">
-                                <Text className="font-semibold text-white">Remove</Text>
+                                className="rounded-lg bg-[#FD5555] p-2">
+                                <X color="#ffffff"  size={16} />
                               </TouchableOpacity>
                             </View>
                           </View>
@@ -558,14 +569,14 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                                   key={setIndex}
                                   className="mb-2 flex-row items-center justify-between">
                                   <View className="flex-row items-center gap-2">
-                                    <Text className="text-gray-400">Set {setIndex + 1}:</Text>
+                                    {/* <Text className="text-gray-400">Set {setIndex + 1}</Text> */}
                                     {workout?.exerciseType === 'repsAndWeight' && (
                                       <>
-                                        <Text className="text-white">{set.weight} kg</Text>
-                                        <Text className="text-gray-400">×</Text>
+                                        <Text className="rounded-lg min-w-24 text-center bg-[#111214] px-4 py-1 text-lg font-base text-white">{set.weight} kg</Text>
+                                        
                                       </>
                                     )}
-                                    <Text className="text-white">
+                                    <Text className="rounded-lg min-w-24 text-center bg-[#111214] px-4 py-1 text-lg font-base text-white">
                                       {workout?.exerciseType === 'time'
                                         ? `${set.time} minutes`
                                         : `${set.reps} reps`}
@@ -573,13 +584,13 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                                   </View>
                                   <TouchableOpacity
                                     onPress={() => handleDeleteSet(workoutName, setIndex)}
-                                    className="p-2">
-                                    <X color="#ef4444" size={16} />
+                                    className="p-2 bg-[#FD5555] rounded-lg">
+                                    <X color="#ffffff" size={16} />
                                   </TouchableOpacity>
                                 </View>
                               ))}
                             </View>
-                          )}
+                          )} 
                         </View>
                       </View>
                     </View>
@@ -588,10 +599,10 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
               </View>
             )}
 
-            <Text className="mb-2 text-base font-semibold text-gray-400">Add More Exercises:</Text>
-            <View className="mb-4 flex-row items-center rounded-4xl bg-[#393C43] px-4 py-3">
+            
+            <View className="mb-4 flex-row items-center rounded-2xl bg-[#393C43] px-4 py-1">
               <TextInput
-                placeholder="Search Exercises..."
+                placeholder="Search Exercises"
                 placeholderTextColor="#999"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -640,7 +651,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
           <TouchableOpacity
             onPress={handleAssignPlan}
             disabled={isAssigning}
-            className={`mt-6 h-14 items-center justify-center rounded-xl ${isAssigning ? 'bg-gray-500' : 'bg-red-500'}`}>
+            className={`mt-6 h-14 items-center justify-center rounded-xl ${isAssigning ? 'bg-gray-500' : 'bg-[#FD5555]'}`}>
             <Text className="text-xl font-bold text-white">
               {isAssigning ? 'Assigning Plan...' : 'Assign Plan'}
             </Text>

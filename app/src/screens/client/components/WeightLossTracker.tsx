@@ -112,7 +112,7 @@ const WeightLossTracker = ({ navigation }) => {
   const selectedPoint = points[selectedIndex];
 
   return (
-    <View className="mb-10 rounded-3xl bg-[#24262B] p-4">
+    <View className="mb-10 rounded-3xl bg-[#24262bc6] p-4">
       <Text className="text-lg font-bold text-white">Progress</Text>
 
       <View className="mt-2 flex-row items-center justify-between">

@@ -146,7 +146,7 @@ const CreateWorkout = ({ navigation }: any) => {
             placeholderTextColor="#A1A1AA"
             value={exerciseName}
             onChangeText={setExerciseName}
-            className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 rounded-2xl bg-gray-90 px-4 py-4 text-base font-semibold text-white"
           />
 
           {/* Description */}
@@ -158,37 +158,40 @@ const CreateWorkout = ({ navigation }: any) => {
             multiline
             textAlignVertical="top"
             onChangeText={setDescription}
-            className="mb-6 h-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 h-48 rounded-3xl bg-gray-90 px-4 py-4 text-base font-semibold text-white"
           />
 
           {/* Primary Muscle */}
           <Text className="mb-1 text-xl font-semibold text-white">Primary Muscle</Text>
-          <View className="mb-6 flex-row items-center gap-4 py-3">
-            <Picker
-              selectedValue={primaryMuscle}
-              onValueChange={(value) => setPrimaryMuscle(value)}
-              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
-              className="rounded-xl bg-gray-900">
-              <Picker.Item label="Select Primary Muscle" value="" />
-              {MUSCLE_OPTIONS.map((muscle) => (
-                <Picker.Item key={muscle} label={muscle} value={muscle} />
-              ))}
-            </Picker>
+          <View className="mb-6 flex-row items-center gap-4 ">
+            <View className="flex-1 rounded-2xl bg-gray-90">
+              <Picker
+                selectedValue={primaryMuscle}
+                onValueChange={(value) => setPrimaryMuscle(value)}
+                style={{ flex: 1, borderRadius: 24, color: 'white' }}>
+                <Picker.Item label="Select Primary Muscle" value="" />
+                {MUSCLE_OPTIONS.map((muscle) => (
+                  <Picker.Item key={muscle} label={muscle} value={muscle} />
+                ))}
+              </Picker>
+            </View>
           </View>
 
           {/* Secondary Muscle */}
           <Text className="mb-1 text-xl font-semibold text-white">Secondary Muscle</Text>
-          <View className="mb-6 flex-row items-center gap-4 py-3">
-            <Picker
-              selectedValue={secondaryMuscle}
-              onValueChange={(value) => setSecondaryMuscle(value)}
-              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
-              className="rounded-xl bg-gray-900">
-              <Picker.Item label="Select Secondary Muscle" value="" />
-              {MUSCLE_OPTIONS.map((muscle) => (
-                <Picker.Item key={muscle} label={muscle} value={muscle} />
-              ))}
-            </Picker>
+          <View className="mb-6 flex-row items-center gap-4 ">
+            <View className="flex-1 rounded-2xl bg-gray-90">
+              <Picker
+                selectedValue={secondaryMuscle}
+                onValueChange={(value) => setSecondaryMuscle(value)}
+                style={{ flex: 1, borderRadius: 24, color: 'white' }}
+                className="rounded-2xl bg-gray-90">
+                <Picker.Item label="Select Secondary Muscle" value="" />
+                {MUSCLE_OPTIONS.map((muscle) => (
+                  <Picker.Item key={muscle} label={muscle} value={muscle} />
+                ))}
+              </Picker>
+            </View>
           </View>
 
           {/* Thumbnail Upload */}
@@ -198,14 +201,14 @@ const CreateWorkout = ({ navigation }: any) => {
           {/* Workout Video */}
           <Text className="mb-1 text-xl font-semibold text-white">Workout Video</Text>
           <TouchableOpacity
-            className="mb-4 h-14 items-center justify-center rounded-xl bg-gray-800"
+            className="mb-4 h-14 items-center justify-center rounded-xl bg-gray-90"
             onPress={() => setVideoModalVisible(true)}>
             <Text className="text-lg font-semibold text-white">
               {workoutVideoUri ? 'Change Video' : 'Add Video'}
             </Text>
           </TouchableOpacity>
           {workoutVideoUri && (
-            <View className="mb-6 h-[400px] overflow-hidden rounded-xl bg-gray-900">
+            <View className="mb-6 h-[400px] overflow-hidden rounded-xl bg-gray-90">
               <VideoPreviewer videoUrl={workoutVideoUri} />
             </View>
           )}
@@ -213,15 +216,17 @@ const CreateWorkout = ({ navigation }: any) => {
           {/* Exercise Type */}
           <Text className="mb-1 text-xl font-semibold text-white">Exercise Type</Text>
           <View className="mb-6 flex-row items-center gap-4 py-3">
-            <Picker
-              selectedValue={exerciseType}
-              onValueChange={(value) => handleExerciseTypeChange(value)}
-              style={{ flex: 1, backgroundColor: '#111827', borderRadius: 24, color: 'white' }}
-              className="rounded-xl bg-gray-900">
-              <Picker.Item label="Reps Only" value="reps" />
-              <Picker.Item label="Reps and Weight" value="repsAndWeight" />
-              <Picker.Item label="Time Based" value="time" />
-            </Picker>
+            <View className="flex-1 rounded-2xl bg-gray-90">
+              <Picker
+                selectedValue={exerciseType}
+                onValueChange={(value) => handleExerciseTypeChange(value)}
+                style={{ flex: 1, borderRadius: 24, color: 'white' }}
+                className="rounded-xl bg-gray-900">
+                <Picker.Item label="Reps Only" value="reps" />
+                <Picker.Item label="Reps and Weight" value="repsAndWeight" />
+                <Picker.Item label="Time Based" value="time" />
+              </Picker>
+            </View>
           </View>
 
           {/* Units */}
@@ -231,7 +236,7 @@ const CreateWorkout = ({ navigation }: any) => {
               {units.map((unit, idx) => (
                 <View
                   key={idx}
-                  className="flex-row items-center gap-2 rounded-xl bg-gray-800 px-4 py-3">
+                  className="flex-row items-center gap-2 rounded-xl bg-gray-90 px-4 py-3">
                   <Text className="text-lg font-semibold text-white">{unit}</Text>
                 </View>
               ))}

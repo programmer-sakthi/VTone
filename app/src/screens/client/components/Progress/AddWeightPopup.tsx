@@ -69,7 +69,7 @@ const AddWeightPopup = ({
 
         <Text className="mb-2 text-lg font-semibold text-white">Enter your weight</Text>
         <TextInput
-          className="h-14 rounded-xl bg-gray-700 px-4 text-lg text-white"
+          className="h-14 rounded-xl bg-gray-90 px-4 text-lg text-white"
           placeholder="eg: 75 or 75.6"
           placeholderTextColor="#9CA3AF"
           value={weight}
@@ -80,7 +80,7 @@ const AddWeightPopup = ({
         <Text className="mb-2 mt-4 text-lg font-semibold text-white">Date</Text>
         <TouchableOpacity
           onPress={showDatepicker}
-          className="flex h-14 flex-row items-center rounded-xl bg-gray-700 px-4">
+          className="flex h-14 flex-row items-center rounded-xl bg-gray-90 px-4">
           <Text className="text-lg text-white">{formatDate(date)}</Text>
         </TouchableOpacity>
 

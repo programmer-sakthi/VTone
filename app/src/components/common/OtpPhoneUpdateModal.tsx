@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useContext } from 'react';
 import {
   Modal,
   View,
@@ -15,6 +15,9 @@ import Colors from '~/constants/colors';
 import { sendOtpMessage } from '~/services/whatsappService';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
+import { handleFetchClient } from '~/api/admin/fetchClient';
+import { AdminContext } from '~/navigation/admin/AdminStack';
+import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
 
 interface Props {
   visible: boolean;
@@ -49,6 +52,8 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const successScaleAnim = useRef(new Animated.Value(0)).current;
   const successOpacityAnim = useRef(new Animated.Value(0)).current;
+
+  const {fetchData, setClients, setTrainers } = useContext(AdminContext);
 
   useEffect(() => {
     if (visible) {
@@ -164,6 +169,9 @@ const OtpPhoneUpdateModal: React.FC<Props> = ({
     try {
       const userRef = doc(db, collection, userId);
       await updateDoc(userRef, { phone: phone });
+      await fetchData(handleFetchClient, setClients);
+      await fetchData(handleTrainerFetch, setTrainers);
+
       setSuccess('Phone number updated successfully!');
       animateSuccess();
       onSuccess && onSuccess(phone);

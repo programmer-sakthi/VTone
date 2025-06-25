@@ -68,14 +68,13 @@ const CaloriesAndMacrosProgress = ({ clientId }: CaloriesAndMacrosProgressProps)
   return (
     <View className="mb-4 px-4">
       <View className="mt-4 px-4">
-        <View className="mb-3 flex-row items-center justify-between">
+        <View className="mb-3 flex-row items-center justify-start">
           <Text className="text-base font-semibold text-white">This Week</Text>
-          {/* <Text className="text-sm text-gray-400">View full history</Text> */}
         </View>
       </View>
-      <View className="mb-4 flex justify-between gap-2 rounded-3xl bg-gray-90 px-4 py-3">
-        <Weekcalender onDateSelect={setSelectedDate} />
-        <View className="my-2 h-px w-full bg-gray-400" />
+      <View className="mb-4 flex justify-between gap-2 rounded-3xl bg-gray-90 px-4 py-5">
+        <Weekcalender  onDateSelect={setSelectedDate} />
+        <View className="my-2 h-px w-full bg-gray-600" />
         <DietMacroProgress
           macros={macros}
           goals={goals}

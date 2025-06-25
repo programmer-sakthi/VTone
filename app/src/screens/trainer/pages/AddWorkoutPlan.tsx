@@ -142,26 +142,26 @@ const AddWorkoutPlan = ({ navigation }: any) => {
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled">
-          <Text className="mb-1 text-xl font-semibold text-white">Enter Plan Name</Text>
+          <Text className="mb-1 text-lg font-semibold text-white">Enter Plan Name</Text>
           <TextInput
             placeholder="eg: Full Body Workout"
             placeholderTextColor="#A1A1AA"
             value={workoutPlanName}
             onChangeText={(text) => setWorkoutPlanName(text)}
-            className="mb-6 h-16 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+            className="mb-6 rounded-2xl bg-gray-90 p-4 text-base font-semibold text-white"
           />
-          <Text className="mb-1 text-xl font-semibold text-white">Enter Date</Text>
-          <DateInput value={selectedDate} onChange={(date: string) => setSelectedDate(date)} />{' '}
+          <Text className="mb-1 text-lg font-semibold text-white">Enter Date</Text>
+          <DateInput  value={selectedDate} onChange={(date: string) => setSelectedDate(date)} />{' '}
           {/* Pass the date to state */}
-          <Text className="mb-1 text-xl font-semibold text-white">Minimum Time to Complete</Text>
-          <View className="mb-6 flex-1 flex-row items-center gap-6 py-3">
+          <Text className="mb-1 text-lg font-semibold text-white">Minimum Time to Complete</Text>
+          <View className="mb-6 flex-1 flex-row items-center gap-6 ">
             <TextInput
               placeholder="eg: 55"
               value={timeDuration}
               placeholderTextColor="#A1A1AA"
               onChangeText={setTimeDuration}
               keyboardType="numeric"
-              className="h-16 w-48 rounded-3xl bg-gray-800 px-4 py-3 text-xl font-semibold text-white"
+              className="w-2/5 rounded-2xl bg-gray-90 p-4  text-base font-semibold text-white"
             />
             <SelectInput
               selectedValue={timeUnit}
@@ -172,18 +172,18 @@ const AddWorkoutPlan = ({ navigation }: any) => {
               ]}
             />
           </View>
-          <Text className="mb-1 text-xl font-semibold text-white">Add Thumbnail</Text>
+          <Text className="mb-1 text- font-semibold text-white">Add Thumbnail</Text>
           <ImageUploadBox imageUri={selectedImageUri} setImageUri={setSelectedImageUri} />
-          <View className="mb-6 rounded-3xl bg-gray-800 p-4">
+          <View className="mb-6 rounded-3xl bg-gray-90 p-4">
             {exercises.map((exercise, index) => (
-              <View key={index} className="mb-2 rounded-xl bg-gray-700 p-4">
+              <View key={index} className="mb-2 rounded-xl bg-gray-90 p-4">
                 <Text className="text-white">{exercise.workoutName}</Text>
               </View>
             ))}
             <TouchableOpacity
               onPress={handleAddExercise}
               className="mt-2 items-center justify-center rounded-xl bg-gray-700 p-4">
-              <Text className="text-xl font-semibold text-red-500">
+              <Text className="text-xl font-semibold text-white">
                 {exercises.length > 0 ? 'Add More Exercises' : 'Add Exercise +'}
               </Text>
             </TouchableOpacity>

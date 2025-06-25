@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import tw from 'twrnc';
+import tw, { style } from 'twrnc';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
 import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
@@ -120,7 +120,10 @@ const PlanCard = ({
             </>
           ) : (
             <View
-              style={tw`w-full h-50 rounded-xl border-2 border-white justify-center items-center`}>
+              style={[
+                tw`w-full h-50 rounded-xl border-2 border-white justify-center items-center`,
+                { backgroundColor: '#111214' },
+              ]}>
               <Text style={textStyle(16, '600', Colors.whiteShade)}>Assign {title}</Text>
             </View>
           )}
@@ -305,7 +308,7 @@ const ClientProfile = ({ navigation, route }: any) => {
               onChangeText={(text) => setCaloriGoal(text.replace(/[^0-9]/g, ''))}
             />
             <TouchableOpacity
-              className="mt-2 rounded-xl bg-red-500 p-4"
+              className="mt-2 rounded-xl bg-[#FD5555] p-4"
               onPress={async () => {
                 if (!caloriGoal) {
                   Alert.alert('Error', 'Please enter a calorie goal');
