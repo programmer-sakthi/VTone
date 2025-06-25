@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { getTodayTotal, getWeeklyMealStats } from '~/api/client/getweekCaloriesData';
-import { addMeal, getMeals } from '~/api/client/meals';
+import { addMeal } from '~/api/client/meals';
 import { addPoints } from '~/api/client/pointsService';
 import { UserContext } from '~/context/ClientContext';
 
@@ -16,7 +16,7 @@ interface FoodItem {
 
 interface AddMealPopupProps {
   onClose: () => void;
-  onAdd: (updatedMeals: any) => void;
+  onAdd: () => void;
   selectedFood: FoodItem | null;
   mealType: string;
   date: string;
@@ -120,9 +120,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
         await addPoints(userId, 100);
       }
 
-      // Fetch updated meals data
-      const updatedMeals = await getMeals(userId, date);
-      onAdd(updatedMeals);
+      onAdd();
       onClose();
     } catch (error) {
       console.error('Error saving meal:', error);

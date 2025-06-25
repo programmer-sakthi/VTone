@@ -91,9 +91,23 @@ const RecipeFoodSelection = ({
         `${process.env.BACKEND_URL}/api/fatsecret/search?q=${encodeURIComponent(query)}`
       );
       const data: SearchResponse = await response.json();
-      setSearchResults(data.foods.food);
+      let foods: FoodItem[] = [];
+      if (data.foods && Array.isArray(data.foods.food)) {
+        foods = data.foods.food;
+      } else if (
+        data.foods &&
+        typeof data.foods.food === 'object' &&
+        data.foods.food !== null &&
+        !Array.isArray(data.foods.food) &&
+        (data.foods.food as FoodItem).food_id &&
+        (data.foods.food as FoodItem).food_name
+      ) {
+        foods = [data.foods.food as FoodItem];
+      } // else leave as empty array
+      setSearchResults(foods);
     } catch (error) {
       console.error('Error searching foods:', error);
+      setSearchResults([]);
     } finally {
       setIsLoading(false);
     }
@@ -111,30 +125,10 @@ const RecipeFoodSelection = ({
 
   return (
     <View className="flex-1 bg-black">
-      {/* <AddMealTabBar
-        searchQuery={searchQuery}
-        setSearchQuery={() => {}}
-        state={{
-          routes: [
-            { key: 'all', name: 'All' },
-            { key: 'favorites', name: 'Favorites' },
-          ],
-          index: activeTab === 'all' ? 0 : 1,
-        }}
-        navigation={{
-          ...navigation,
-          navigate: (tab: string) => {
-            if (tab.toLowerCase() === 'all' || tab.toLowerCase() === 'favorites') {
-              setActiveTab(tab.toLowerCase() as 'all' | 'favorites');
-            }
-          },
-          goBack: navigation.goBack,
-        }}
-      /> */}
       <ScrollView className="flex-1 px-4 pt-2">
         {activeTab === 'all' ? (
           <>
-            {searchResults.length > 0 && (
+            {searchResults.length > 0 ? (
               <>
                 <Text className="mb-2 text-xl font-semibold text-white">Best Matches</Text>
                 {searchResults.slice(0, 2).map((item) => (
@@ -172,6 +166,10 @@ const RecipeFoodSelection = ({
                   </>
                 )}
               </>
+            ) : (
+              <Text className="text-center text-lg text-gray-400">
+                No foods found for your search.
+              </Text>
             )}
           </>
         ) : (
