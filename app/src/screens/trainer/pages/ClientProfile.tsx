@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useIsFocused } from '@react-navigation/native';
 import dayjs from 'dayjs';
 import { LinearGradient } from 'expo-linear-gradient';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -13,7 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import tw, { style } from 'twrnc';
+import tw from 'twrnc';
 import { removeClientPlan } from '~/api/trainer/RemoveClientPlan';
 import { handleSetCalorieGoal } from '~/api/trainer/SetCalorieGoal';
 import AttendanceCalendar from '~/components/AttendanceCalendar';
@@ -32,6 +34,7 @@ const PlanCard = ({
   clientId,
   selectedDate,
   workoutPlans,
+  isFocused,
 }: any) => {
   const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -62,7 +65,7 @@ const PlanCard = ({
     };
 
     fetchAssignedWorkout();
-  }, [clientId, selectedDate, title]);
+  }, [clientId, selectedDate, title, isFocused]);
 
   const workout = assignedWorkout?.workoutPlanId
     ? workoutPlans.find((plan: any) => plan.workoutPlanId === assignedWorkout.workoutPlanId)
@@ -91,6 +94,15 @@ const PlanCard = ({
     <View style={tw`mt-4`}>
       <Text style={textStyle(16, '600', Colors.whiteShade)}>{title}</Text>
       <View style={tw`mt-2 relative`}>
+        {loading && (
+          <View
+            style={[
+              tw`absolute inset-0 justify-center items-center z-20`,
+              { backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 16 },
+            ]}>
+            <ActivityIndicator size="large" color={Colors.whiteShade} />
+          </View>
+        )}
         {hasPlan && (
           <Pressable style={tw`absolute top-2 right-2 z-10`} onPress={onOptionsPress}>
             <Ionicons name="ellipsis-vertical" size={24} color={Colors.whiteShade} />
@@ -137,6 +149,8 @@ const ClientProfile = ({ navigation, route }: any) => {
   const { clientId } = route.params;
   const { clients, workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
 
+  const isFocused = useIsFocused();
+
   const clientData = clients.find((client) => client.id === clientId);
 
   const [showSheet, setShowSheet] = useState(false);
@@ -166,6 +180,13 @@ const ClientProfile = ({ navigation, route }: any) => {
       setDietPlan({});
     }
   }, [clientData, workoutPlans, dietPlans]);
+
+  // Fetch latest data when screen is focused
+  useEffect(() => {
+    if (isFocused) {
+      fetchData();
+    }
+  }, [isFocused]);
 
   const openPlanSheet = (planType: string) => {
     setSheetPlanType(planType);
@@ -333,6 +354,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             clientId={clientId}
             selectedDate={selectedDate}
             workoutPlans={workoutPlans}
+            isFocused={isFocused}
           />
 
           <PlanCard
@@ -341,6 +363,7 @@ const ClientProfile = ({ navigation, route }: any) => {
             onOptionsPress={() => openPlanSheet('diet')}
             navigation={navigation}
             clientId={clientId}
+            isFocused={isFocused}
           />
 
           <Text style={[textStyle(16, '600', Colors.whiteShade), tw`mt-4`]}>Progress</Text>

@@ -30,7 +30,7 @@ interface WorkoutPlan {
 
 const AssignPlan = ({ navigation, route }: any) => {
   const { clientId, planType, initialPlan } = route.params;
-  const { workoutPlans, dietPlans } = useContext(TrainerContext);
+  const { workoutPlans, dietPlans, fetchData } = useContext(TrainerContext);
   const [selectedPlan, setSelectedPlan] = useState(initialPlan);
   const [assigning, setAssigning] = useState(false);
   const [startDate, setStartDate] = useState('');
@@ -91,6 +91,7 @@ const AssignPlan = ({ navigation, route }: any) => {
           })),
         });
         if (result.success) {
+          await fetchData();
           Alert.alert('Success', result.message, [
             {
               text: 'OK',
@@ -104,6 +105,7 @@ const AssignPlan = ({ navigation, route }: any) => {
         // Handle diet plan assignment
         const userRef = doc(db, 'Clients', clientId);
         await updateDoc(userRef, { dietPlanId: selectedPlan.dietPlanId });
+        await fetchData();
         Alert.alert('Success', 'Diet plan assigned successfully!', [
           {
             text: 'OK',
