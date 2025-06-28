@@ -489,7 +489,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                           <View
                             key={setIndex}
                             className="mb-2 w-full gap-1 flex-row items-center justify-between">
-                            <View className="flex-1 items-center gap-2">
+                            <View className="flex-1 flex-row items-center gap-2">
                               {/* <Text className="text-gray-400">{setIndex + 1}</Text> */}
                               {exerciseType === 'repsAndWeight' && (
                                 <>
@@ -497,7 +497,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
                                   
                                 </>
                               )}
-                              <Text className="rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">
+                              <Text className=" rounded-lg min-w-20 text-center bg-[#111214] px-2 py-1 text-lg font-base text-white">
                                 {exerciseType === 'time'
                                   ? `${set.time} minutes`
                                   : `${set.reps} reps`}
