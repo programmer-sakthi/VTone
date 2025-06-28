@@ -144,7 +144,7 @@ export const sendOtpMessage = async ({ phone, otp }: { phone: string; otp: strin
     // Debug log for request parameters
     console.log('Sending OTP message with params:', {
       phone: formattedPhone,
-      otp,
+      code: otp,
       templateName,
     });
 

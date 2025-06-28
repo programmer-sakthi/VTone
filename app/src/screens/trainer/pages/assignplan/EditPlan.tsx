@@ -56,7 +56,7 @@ interface RouteParams {
 
 const EditPlan = ({ navigation, route }: { navigation: any; route: { params: RouteParams } }) => {
   const { plan, clientId, selectedDate, existingExercises = [], isCurrentPlan } = route.params;
-  const { workoutData, fetchData } = useContext(TrainerContext);
+  const { workoutData,  fetchData } = useContext(TrainerContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
@@ -379,6 +379,7 @@ const EditPlan = ({ navigation, route }: { navigation: any; route: { params: Rou
       if (result.success) {
         await fetchData(); // Refresh the data
         Alert.alert('Success', 'Workout plan assigned successfully');
+        await fetchData();
         navigation.goBack();
       } else {
         throw new Error(result.message || 'Failed to assign workout plan');

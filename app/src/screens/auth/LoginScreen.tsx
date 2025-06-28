@@ -68,6 +68,7 @@ const LoginScreen: React.FC = () => {
         setModalVisible(true);
         return;
       }
+      console.log('user', email);
       await resetPassword(email);
       setModalMessage('Password reset link sent to your email');
       setModalVisible(true);
