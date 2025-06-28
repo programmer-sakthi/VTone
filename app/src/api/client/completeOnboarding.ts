@@ -1,5 +1,6 @@
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '~/firebase/firebaseConfig';
+import { addWeightProgress } from './addWeightProgress';
 
 interface OnboardingData {
   gender: string;
@@ -29,6 +30,10 @@ export const completeOnboarding = async (clientId: string, data: OnboardingData)
       goals: data.goals,
       isOnboardingDone: true,
     });
+
+    // Add weight progress with current date
+    const currentDate = new Date().toISOString().split('T')[0]; // Format: YYYY-MM-DD
+    await addWeightProgress(clientId, currentDate, data.weight);
   } catch (error) {
     console.error('Error completing onboarding:', error);
     throw error;

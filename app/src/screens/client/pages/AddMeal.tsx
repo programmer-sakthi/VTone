@@ -64,9 +64,23 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         `${process.env.BACKEND_URL}/api/fatsecret/search?q=${encodeURIComponent(query)}`
       );
       const data: SearchResponse = await response.json();
-      setSearchResults(data.foods.food);
+      let foods: FoodItem[] = [];
+      if (data.foods && Array.isArray(data.foods.food)) {
+        foods = data.foods.food;
+      } else if (
+        data.foods &&
+        typeof data.foods.food === 'object' &&
+        data.foods.food !== null &&
+        !Array.isArray(data.foods.food) &&
+        (data.foods.food as FoodItem).food_id &&
+        (data.foods.food as FoodItem).food_name
+      ) {
+        foods = [data.foods.food as FoodItem];
+      } // else leave as empty array
+      setSearchResults(foods);
     } catch (error) {
       console.error('Error searching foods:', error);
+      setSearchResults([]);
     } finally {
       setIsLoading(false);
     }
@@ -80,7 +94,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
 
-  const onAdd = (updatedMeals: any) => {
+  const onAdd = () => {
     if (selectedFood) {
       updateFavoriteFoods(selectedFood);
     }
@@ -91,10 +105,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         selectedFood: selectedFood,
       });
     } else {
-      navigation.navigate('DietPlan', {
-        updatedMeals,
-        selectedDate: date,
-      });
+      navigation.goBack();
     }
   };
 
@@ -107,7 +118,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
           </View>
         ) : (
           <>
-            {searchResults.length > 0 && (
+            {searchResults.length > 0 ? (
               <>
                 <Text className="mb-2 text-xl font-semibold text-white">Best Matches</Text>
                 {searchResults.slice(0, 2).map((item) => (
@@ -157,6 +168,10 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
                   </>
                 )}
               </>
+            ) : (
+              <Text className="text-center text-lg text-gray-400">
+                No foods found for your search.
+              </Text>
             )}
           </>
         )}

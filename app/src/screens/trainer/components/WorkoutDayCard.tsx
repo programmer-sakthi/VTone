@@ -1,7 +1,8 @@
+import { useFocusEffect } from '@react-navigation/native';
 import dayjs from 'dayjs';
 import { doc, getDoc } from 'firebase/firestore';
 import { Dumbbell } from 'lucide-react-native';
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import tw from 'twrnc';
 import { db } from '~/firebase/firebaseConfig';
@@ -23,28 +24,31 @@ const WorkoutDayCard = ({
   const [assignedWorkout, setAssignedWorkout] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchAssignedWorkout = async () => {
-      try {
-        const dateStr = date.format('YYYY-MM-DD');
-        const assignedWorkoutRef = doc(db, 'Clients', clientId, 'AssignedWorkouts', dateStr);
-        const assignedWorkoutDoc = await getDoc(assignedWorkoutRef);
+  useFocusEffect(
+    useCallback(() => {
+      const fetchAssignedWorkout = async () => {
+        setLoading(true);
+        try {
+          const dateStr = date.format('YYYY-MM-DD');
+          const assignedWorkoutRef = doc(db, 'Clients', clientId, 'AssignedWorkouts', dateStr);
+          const assignedWorkoutDoc = await getDoc(assignedWorkoutRef);
 
-        if (assignedWorkoutDoc.exists()) {
-          setAssignedWorkout(assignedWorkoutDoc.data());
-        } else {
+          if (assignedWorkoutDoc.exists()) {
+            setAssignedWorkout(assignedWorkoutDoc.data());
+          } else {
+            setAssignedWorkout(null);
+          }
+        } catch (error) {
+          console.error('Error fetching assigned workout:', error);
           setAssignedWorkout(null);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error('Error fetching assigned workout:', error);
-        setAssignedWorkout(null);
-      } finally {
-        setLoading(false);
-      }
-    };
+      };
 
-    fetchAssignedWorkout();
-  }, [clientId, date]);
+      fetchAssignedWorkout();
+    }, [clientId, date])
+  );
 
   const workout = assignedWorkout?.workoutPlanId
     ? workoutPlans.find((plan: any) => plan.workoutPlanId === assignedWorkout.workoutPlanId)
