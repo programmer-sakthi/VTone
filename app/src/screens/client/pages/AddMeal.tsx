@@ -2,15 +2,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { getCustomFoods } from '~/api/client/customFoods';
 import AddMealPopup from '../components/AddMealPopup';
 
 interface FoodItem {
-  food_description: string;
   food_id: string;
   food_name: string;
   food_type: string;
-  food_url: string;
+  food_description?: string;
+  food_url?: string;
   count?: number;
+  unit?: string;
+  calories?: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
 }
 
 interface SearchResponse {
@@ -25,9 +31,11 @@ interface SearchResponse {
 export default function AddMealScreen({ searchQuery, navigation, route }: any) {
   const { name, date, isRecipeMode, returnScreen }: any = useRoute().params;
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
+  const [customFoods, setCustomFoods] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
+  const [userId, setUserId] = useState<string>('');
 
   const updateFavoriteFoods = async (food: FoodItem) => {
     try {
@@ -55,11 +63,13 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
   const searchFoods = async (query: string) => {
     if (!query.trim()) {
       setSearchResults([]);
+      setCustomFoods([] as FoodItem[]);
       return;
     }
 
     setIsLoading(true);
     try {
+      // FatSecret API
       const response = await fetch(
         `${process.env.BACKEND_URL}/api/fatsecret/search?q=${encodeURIComponent(query)}`
       );
@@ -76,11 +86,25 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         (data.foods.food as FoodItem).food_name
       ) {
         foods = [data.foods.food as FoodItem];
-      } // else leave as empty array
+      }
       setSearchResults(foods);
+
+      // Custom Foods
+      const uid = userId || (await AsyncStorage.getItem('userId'));
+      if (uid) {
+        setUserId(uid);
+        const allCustomFoods = await getCustomFoods(uid);
+        const filteredCustomFoods = allCustomFoods.filter((item) =>
+          item.food_name.toLowerCase().includes(query.toLowerCase())
+        );
+        setCustomFoods(filteredCustomFoods);
+      } else {
+        setCustomFoods([] as FoodItem[]);
+      }
     } catch (error) {
       console.error('Error searching foods:', error);
       setSearchResults([]);
+      setCustomFoods([] as FoodItem[]);
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +124,6 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
     }
 
     if (isRecipeMode) {
-      // Navigate back to MyRecipies with the selected food
       navigation.navigate(returnScreen || 'MyRecipies', {
         selectedFood: selectedFood,
       });
@@ -118,6 +141,32 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
           </View>
         ) : (
           <>
+            {customFoods.length > 0 && (
+              <>
+                <Text className="mb-2 text-xl font-semibold text-white">Custom Foods</Text>
+                {customFoods.map((item) => (
+                  <View
+                    key={item.food_id}
+                    className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] px-4 py-4">
+                    <View className="mr-3 flex-1">
+                      <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
+                      <Text className="text-lg text-gray-400">
+                        {item.calories} kcal • {item.protein}P {item.carbs}C {item.fat}F /{' '}
+                        {item.unit}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]"
+                      onPress={() => {
+                        setIsModalVisible(true);
+                        setSelectedFood(item);
+                      }}>
+                      <Text className="text-2xl text-white">+</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </>
+            )}
             {searchResults.length > 0 ? (
               <>
                 <Text className="mb-2 text-xl font-semibold text-white">Best Matches</Text>
@@ -128,7 +177,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
                     <View className="mr-3 flex-1">
                       <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
                       <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                        {item.food_description.split('|')[0]}
+                        {item.food_description?.split('|')[0]}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -152,7 +201,7 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
                         <View className="mr-3 flex-1">
                           <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
                           <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                            {item.food_description.split('|')[0]}
+                            {item.food_description?.split('|')[0]}
                           </Text>
                         </View>
                         <TouchableOpacity

@@ -3,7 +3,7 @@ import { useRoute } from '@react-navigation/native';
 import React from 'react';
 import AddMealTabBar from '~/screens/client/components/navigation/AddMealTabBar';
 import AddMealScreen from '~/screens/client/pages/AddMeal';
-import FavoriteMeals from '~/screens/client/pages/FavoriteMeals';
+import MyFoods from '~/screens/client/pages/FavoriteMeals';
 import MyRecipies from '~/screens/client/pages/MyRecipies';
 
 const AddMealTabNavigation = ({ navigation, route }: any) => {
@@ -19,8 +19,8 @@ const AddMealTabNavigation = ({ navigation, route }: any) => {
       <Tab.Screen name="All" initialParams={params}>
         {() => <AddMealScreen searchQuery={searchQuery} navigation={navigation} />}
       </Tab.Screen>
-      <Tab.Screen name="Favorites" initialParams={params}>
-        {() => <FavoriteMeals searchQuery={searchQuery} navigation={navigation} />}
+      <Tab.Screen name="My Foods" initialParams={params}>
+        {() => <MyFoods searchQuery={searchQuery} navigation={navigation} />}
       </Tab.Screen>
       <Tab.Screen name="My Recipies" initialParams={params}>
         {(tabProps) => (

@@ -12,6 +12,11 @@ interface FoodItem {
   food_name: string;
   food_type: string;
   food_url: string;
+  unit?: string;
+  calories?: number;
+  carbs?: number;
+  fat?: number;
+  protein?: number;
 }
 
 interface AddMealPopupProps {
@@ -69,8 +74,19 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
 
   useEffect(() => {
     if (selectedFood) {
-      const nutritionInfo = extractNutritionValues(selectedFood.food_description);
-      setUnitInfo(nutritionInfo);
+      if (selectedFood.food_type === 'custom') {
+        setUnitInfo({
+          baseUnit: selectedFood.unit || '',
+          baseAmount: 1,
+          calories: selectedFood.calories || 0,
+          carbs: selectedFood.carbs || 0,
+          fat: selectedFood.fat || 0,
+          protein: selectedFood.protein || 0,
+        });
+      } else {
+        const nutritionInfo = extractNutritionValues(selectedFood.food_description);
+        setUnitInfo(nutritionInfo);
+      }
     }
   }, [selectedFood]);
 

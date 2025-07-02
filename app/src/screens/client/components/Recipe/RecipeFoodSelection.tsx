@@ -2,6 +2,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { getCustomFoods } from '~/api/client/customFoods';
 import RecipeFoodPopup from './RecipeFoodPopup';
 
 // Add a count property to FoodItem for favorites sorting
@@ -45,6 +46,7 @@ const RecipeFoodSelection = ({
   setActiveTab,
 }: RecipeFoodSelectionProps) => {
   const [searchResults, setSearchResults] = useState<FoodItem[]>([]);
+  const [customFoods, setCustomFoods] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [favoriteFoods, setFavoriteFoods] = useState<FoodItem[]>([]);
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
@@ -54,6 +56,7 @@ const RecipeFoodSelection = ({
     const delayDebounceFn = setTimeout(() => {
       if (activeTab === 'all') {
         searchFoods(searchQuery);
+        searchCustomFoods(searchQuery);
       }
     }, 500);
 
@@ -113,6 +116,24 @@ const RecipeFoodSelection = ({
     }
   };
 
+  const searchCustomFoods = async (query: string) => {
+    if (!query.trim()) {
+      setCustomFoods([]);
+      return;
+    }
+    try {
+      const userId = await AsyncStorage.getItem('userId');
+      if (!userId) return setCustomFoods([]);
+      const allCustomFoods = await getCustomFoods(userId);
+      const filtered = allCustomFoods.filter((item) =>
+        item.food_name.toLowerCase().includes(query.toLowerCase())
+      );
+      setCustomFoods(filtered);
+    } catch (error) {
+      setCustomFoods([]);
+    }
+  };
+
   const handleFoodSelect = (food: FoodItem) => {
     setSelectedFood(food);
     setIsPopupVisible(true);
@@ -128,6 +149,26 @@ const RecipeFoodSelection = ({
       <ScrollView className="flex-1 px-4 pt-2">
         {activeTab === 'all' ? (
           <>
+            {customFoods.length > 0 && (
+              <>
+                <Text className="mb-2 text-xl font-semibold text-white">Custom Foods</Text>
+                {customFoods.map((item) => (
+                  <TouchableOpacity
+                    key={item.food_id}
+                    className="mb-3 flex-row items-center justify-between rounded-xl bg-[#2f2f35] px-4 py-4"
+                    onPress={() => handleFoodSelect(item)}>
+                    <View className="mr-3 flex-1">
+                      <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
+                      <Text className="text-lg text-gray-400">
+                        {item.calories} kcal • {item.protein}P {item.carbs}C {item.fat}F /{' '}
+                        {item.unit}
+                      </Text>
+                    </View>
+                    <FontAwesome name="chevron-right" size={20} color="white" />
+                  </TouchableOpacity>
+                ))}
+              </>
+            )}
             {searchResults.length > 0 ? (
               <>
                 <Text className="mb-2 text-xl font-semibold text-white">Best Matches</Text>
