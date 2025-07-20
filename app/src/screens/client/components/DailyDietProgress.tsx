@@ -39,15 +39,15 @@ const DailyDietProgress: React.FC<DailyDietProgressProps> = ({
   const remainingCalories = Math.max(0, targetCalories - currentCalories);
 
   return (
-    <View className="mb-4 flex-row items-center justify-between rounded-3xl bg-gray-80 py-8">
+    <View className=" flex-row items-center justify-between rounded-3xl bg-gray-80 py-8">
       <View className="flex-1 items-center">
-        <Text className="text-xs text-gray-300">EATEN</Text>
-        <Text className="text-sm font-bold text-white">{currentCalories} Kcal</Text>
+        <Text className="text-xs text-gray-300">Target</Text>
+        <Text className="text-sm font-bold text-white">{targetCalories} Kcal</Text>
       </View>
       <View className="flex-1 items-center justify-center">
-        <View className="h-36 w-36 items-center justify-center rounded-full bg-red-500">
-          <Text className="text-2xl font-bold text-white">{remainingCalories}</Text>
-          <Text className="text-sm font-semibold text-white">left {targetCalories} kcal</Text>
+        <View className="h-32 w-32 items-center justify-center rounded-full bg-red-500">
+          <Text className="text-2xl font-bold text-white">{currentCalories} Kcal</Text>
+          <Text className="text-xs font-light text-white">left {remainingCalories} kcal</Text>
         </View>
       </View>
       <View className="flex-1 items-center">

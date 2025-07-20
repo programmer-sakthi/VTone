@@ -55,11 +55,11 @@ export const ViewDietPlan = () => {
 
   return (
     <TouchableOpacity
-      className="mb-6 flex-row items-center justify-between rounded-xl bg-gray-90 p-4 py-5"
+      className="mb-6 flex-row items-center justify-between rounded-2xl bg-gray-90 p-4 "
       onPress={handleViewDietPlan}
       disabled={isLoading}>
-      <Text className="text-xl font-bold text-white">
-        {isLoading ? 'Loading...' : 'View Diet Plan'}
+      <Text className="text-lg font-bold text-white">
+        {isLoading ? 'Loading...' : 'Diet Plan'}
       </Text>
       <FontAwesome name="angle-right" size={24} color="white" />
     </TouchableOpacity>

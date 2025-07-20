@@ -10,6 +10,7 @@ import {
 } from '~/api/client/customFoods';
 import AddMealPopup from '../components/AddMealPopup';
 import CustomFoodModal from '../components/CustomFoodModal';
+import { FontAwesome, MaterialIcons } from '@expo/vector-icons';
 
 interface FoodItem {
   food_description?: string;
@@ -118,11 +119,11 @@ export default function MyFoods({ searchQuery, navigation, route }: any) {
   };
 
   return (
-    <View className="flex-1 bg-black">
+    <View className=" flex-1 bg-black">
       <ScrollView className="flex-1 px-4 pt-2">
-        <Text className="mb-2 text-xl font-semibold text-white">My Foods</Text>
+        {/* <Text className="mb-2 text-xl font-semibold text-white">My Foods</Text> */}
         <TouchableOpacity
-          className="mb-4 items-center rounded-xl bg-green-500 py-3"
+          className="mb-4 my-2 items-center rounded-xl bg-gray-90 py-3"
           onPress={() => {
             setEditFood(null);
             setShowCustomFoodModal(true);
@@ -141,28 +142,32 @@ export default function MyFoods({ searchQuery, navigation, route }: any) {
                 {filteredCustomFoods.map((item) => (
                   <View
                     key={item.food_id}
-                    className="mb-3 flex-row items-center justify-between rounded-xl bg-[#2f2f35] px-4 py-4">
-                    <View className="mr-3 flex-1">
+                    className="mb-3 flex-row items-center justify-between rounded-2xl bg-[#2f2f35] p-2">
+                    <View className="mx-3 flex-1">
                       <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
                       <Text className="text-lg text-gray-400">
-                        {item.calories} kcal • {item.protein}P {item.carbs}C {item.fat}F /{' '}
-                        {item.unit}
+                        {item.calories} kcal{/* {item.protein}P {item.carbs}C {item.fat}F */}{' / '}{item.unit}
                       </Text>
                     </View>
-                    <View className="flex-row gap-2">
-                      <TouchableOpacity
-                        className="h-10 w-10 items-center justify-center rounded-xl bg-blue-500"
+                    <View className="flex gap-2 items-end">
+                      <View className='flex-row '><TouchableOpacity
+                        className="h-8 w-8 m-1 items-center justify-center rounded-xl bg-[#1f1f23]"
                         onPress={() => {
                           setEditFood(item);
                           setShowCustomFoodModal(true);
                         }}>
-                        <Text className="text-xl text-white">✎</Text>
+                        <Text className="text-xl text-white">
+                          <MaterialIcons name="mode-edit-outline" size={20} color="white" />
+                        </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        className="h-10 w-10 items-center justify-center rounded-xl bg-red-500"
+                        className="h-8 w-8 m-1 items-center justify-center rounded-xl bg-red-500"
                         onPress={() => handleDeleteCustomFood(item.food_id)}>
-                        <Text className="text-xl text-white">🗑️</Text>
+                        <Text className="text-xl text-white">
+                          <FontAwesome name="trash" size={16} color="white" />
+                        </Text>
                       </TouchableOpacity>
+                    </View>
                       <TouchableOpacity
                         className="h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
                         onPress={() => {
@@ -176,7 +181,7 @@ export default function MyFoods({ searchQuery, navigation, route }: any) {
                 ))}
               </>
             )}
-            {filteredFavoriteFoods.length > 0 && (
+            {/* {filteredFavoriteFoods.length > 0 && (
               <>
                 <Text className="mb-2 text-lg font-semibold text-white">Favorite Foods</Text>
                 {filteredFavoriteFoods.map((item) => (
@@ -203,7 +208,7 @@ export default function MyFoods({ searchQuery, navigation, route }: any) {
             )}
             {filteredCustomFoods.length === 0 && filteredFavoriteFoods.length === 0 && (
               <Text className="text-center text-lg text-gray-400">No foods found.</Text>
-            )}
+            )} */}
           </>
         )}
       </ScrollView>

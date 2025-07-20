@@ -248,7 +248,7 @@ export default function DietPlan({ navigation }: any) {
         <TouchableOpacity
           className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
           onPress={() => navigation.goBack()}>
-          <FontAwesome name="chevron-left" size={18} color="white" />
+          <FontAwesome name="chevron-left" size={14} color="white" />
         </TouchableOpacity>
 
         <Text className="mb-4 text-4xl font-bold text-white">Diet</Text>
@@ -256,12 +256,12 @@ export default function DietPlan({ navigation }: any) {
       <View className="mb-4 px-4">
         <ViewDietPlan />
 
-        <Text className="mb-2 text-xl font-bold text-white">Calories & Macros</Text>
+        <Text className="mb-2 text-lg font-bold text-white">Calories & Macros</Text>
 
-        <View className="rounded-4xl bg-gray-90 p-4">
+        <View className="rounded-4xl flex gap-4 bg-gray-90 p-4">
           <TouchableOpacity
             onPress={() => setShowDatePicker(true)}
-            className="mb-10 flex h-16 flex-row items-center justify-between rounded-xl bg-gray-700 px-4  ">
+            className=" flex p-3 flex-row items-center justify-between rounded-2xl bg-gray-700 px-4  ">
             <Text className="text-lg text-white">{formatDate(date)}</Text>
             <CalendarDays size={24} color="white" />
           </TouchableOpacity>
@@ -283,20 +283,20 @@ export default function DietPlan({ navigation }: any) {
           />
         </View>
 
-        <Text className="mb-2 mt-6 text-xl font-bold text-white">Add Food</Text>
+        <Text className="mb-2 mt-6 text-lg font-bold text-white">Add food</Text>
 
         <View className="mb-2 flex-1 gap-2">
           {Object.entries(meals).map(([mealName, mealItems]) => (
-            <View key={mealName} className="flex-1 gap-4 rounded-3xl bg-gray-90 p-4">
+            <View key={mealName} className="flex-1 rounded-2xl bg-gray-90 p-3">
               <TouchableOpacity
-                className="mb-2 flex-row items-center justify-between py-4"
+                className="m-1 flex-row items-center justify-between "
                 onPress={() =>
                   navigation.navigate('AddMeal', {
                     name: mealName,
                     date: date.toISOString().split('T')[0],
                   })
                 }>
-                <Text className="text-xl font-bold text-white">Add {mealName}</Text>
+                <Text className="text-lg font-bold text-white">Add {mealName}</Text>
                 {/* <FontAwesome
                   name="plus"
                   size={20}
@@ -304,7 +304,7 @@ export default function DietPlan({ navigation }: any) {
                   className="rounded-lg bg-gray-80 p-1.5"
                 /> */}
                 <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1f1f23]">
-                  <Text className="text-3xl font-bold text-white">+</Text>
+                  <Text className="text-2xl font-bold text-white">+</Text>
                 </View>
               </TouchableOpacity>
 
@@ -316,7 +316,7 @@ export default function DietPlan({ navigation }: any) {
                   return (
                     <View
                       key={index}
-                      className="flex-row items-center justify-between border-t border-gray-700 p-2">
+                      className="flex-row items-center justify-between border-t-[1px] my-2 border-gray-700 p-1">
                       <View className="min-w-0 flex-1">
                         <Text
                           className="flex-1 flex-wrap text-lg text-white"
@@ -346,9 +346,11 @@ export default function DietPlan({ navigation }: any) {
                     </View>
                   );
                 })
-              ) : (
-                <Text className="text-sm text-gray-400">No items added yet</Text>
-              )}
+              ) 
+              : (<></>
+                //<Text className="text-sm p-2 text-gray-400">No items added yet</Text>
+              )
+              }
             </View>
           ))}
         </View>
@@ -356,7 +358,7 @@ export default function DietPlan({ navigation }: any) {
         <TouchableOpacity
           className="mb-12 items-center rounded-2xl border border-gray-400 py-4"
           onPress={() => setIsModalVisible(true)}>
-          <Text className="text-xl font-semibold text-white/80">Add Extra Meal +</Text>
+          <Text className="text-lg font-semibold text-white/80">Add custom meal +</Text>
         </TouchableOpacity>
       </View>
       {isModalVisible && (

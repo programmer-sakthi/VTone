@@ -126,7 +126,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const adminLogin = async (password: string) => {
-    const adminEmail = process.env.adminEmail;
+    const adminEmail = process.env.adminEmail || 'vtonefitnessgym@gmail.com';
 
     await signInWithEmailAndPassword(auth, adminEmail, password);
 

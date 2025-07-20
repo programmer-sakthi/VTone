@@ -394,13 +394,13 @@ const ProfileScreen = ({ navigation }: any) => {
                     <View>
                       <Text className="text-2xl font-semibold text-white">{trainer.name}</Text>
                       <View className="flex-row items-center">
-                        <View className="mr-2 flex-row items-center">
+                        {/* <View className="mr-2 flex-row items-center">
                           <AntDesign name="star" size={16} color="yellow" />
                           <Text className="ml-2 text-lg font-bold text-gray-400">
                             {' '}
                             {trainer.rating.toFixed(1)}{' '}
                           </Text>
-                        </View>
+                        </View> */}
                         <View className="flex-row items-center">
                           <Entypo name="user" size={14} color="#dd5639" />
                           <Text className="ml-2 text-lg font-bold text-gray-400">
@@ -410,9 +410,9 @@ const ProfileScreen = ({ navigation }: any) => {
                       </View>
                     </View>
                   </View>
-                  <View className="flex items-center rounded-xl bg-black/70 p-2">
+                  {/* <View className="flex items-center rounded-xl bg-black/70 p-2">
                     <Ionicons name="chevron-down" size={20} color="white" />
-                  </View>
+                  </View> */}
                 </View>
                 <View className="my-4 h-px bg-gray-700" />
                 <View className="flex-row justify-between">

@@ -72,8 +72,10 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
       // FatSecret API
       const response = await fetch(
         `${process.env.BACKEND_URL}/api/fatsecret/search?q=${encodeURIComponent(query)}`
-      );
+      ); 
       const data: SearchResponse = await response.json();
+      
+        
       let foods: FoodItem[] = [];
       if (data.foods && Array.isArray(data.foods.food)) {
         foods = data.foods.food;
@@ -88,7 +90,6 @@ export default function AddMealScreen({ searchQuery, navigation, route }: any) {
         foods = [data.foods.food as FoodItem];
       }
       setSearchResults(foods);
-
       // Custom Foods
       const uid = userId || (await AsyncStorage.getItem('userId'));
       if (uid) {

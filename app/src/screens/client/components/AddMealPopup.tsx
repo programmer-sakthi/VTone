@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContext, useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, TextInput, TouchableOpacity, View, Modal } from 'react-native';
 import { getTodayTotal, getWeeklyMealStats } from '~/api/client/getweekCaloriesData';
 import { addMeal } from '~/api/client/meals';
 import { addPoints } from '~/api/client/pointsService';
@@ -46,6 +46,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
   });
   const [unitInfo, setUnitInfo] = useState<NutritionInfo | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [visible, setVisible] = useState(true);
   const { user } = useContext(UserContext);
 
   // Generic extraction: any unit after the number in 'Per X unit'
@@ -152,58 +153,67 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
   };
 
   return (
-    <Pressable
-      className="absolute left-0 top-0 flex items-center justify-center bg-black/50 px-4"
-      onPress={onClose}>
-      <View className="w-full rounded-3xl bg-[#393C43] p-8">
-        <Text className="text-2xl font-semibold text-white">Add Meal</Text>
+    // <Pressable
+    //   className="absolute left-0 right-0 h-full  w-full flex items-center justify-center bg-black px-4"
+    <Modal visible={visible} transparent animationType='fade' >
+      <View className='flex-1 items-center justify-center bg-black/60 px-4'>
+      <View className="absolute  w-full rounded-3xl bg-[#393C43] p-5">
+        <View className='flex-1 flex-row justify-between'>
+        <Text className="text-lg font-semibold text-white">Add Meal</Text>
+        <TouchableOpacity
+                  className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
+                  onPress={onClose}>
+                <Text className='text-white text-lg'>X</Text>
+        </TouchableOpacity>
+        </View>
         <Text className="mt-1 text-lg text-gray-300">{selectedFood?.food_name}</Text>
 
-        <View className="my-6 h-px bg-gray-600" />
+        <View className="h-px my-5 bg-gray-600" />
 
         <Text className="mb-2 text-lg font-semibold text-white">
           Enter the Quantity{getUnitLabel() ? ` (${getUnitLabel()})` : ''}
         </Text>
         <TextInput
-          className="h-16 rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-xl placeholder:font-semibold placeholder:text-gray-400"
+          className="rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-lg placeholder:font-semibold placeholder:text-gray-400"
           placeholder={getUnitLabel() ? `Enter amount in ${getUnitLabel()}` : 'Enter amount'}
           placeholderTextColor="#9CA3AF"
           value={quantity}
           onChangeText={setQuantity}
           keyboardType="numeric"
         />
-        <View className="mt-4 flex-row justify-between">
-          <View className="m-2 h-20 w-20 items-center justify-center rounded-full bg-red-500">
-            <Text className="text-2xl font-bold text-white">{calculatedValues.calories}</Text>
-            <Text className="text-sm text-white">Cal</Text>
+        <View className="my-4 flex-row justify-between flex-wrap ">
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-red-500">
+            <Text className="text-xl font-bold text-white">{calculatedValues.calories}</Text>
+            <Text className="text-xs text-white">Cal</Text>
           </View>
 
-          <View className="m-2 h-20 w-20 items-center justify-center rounded-full bg-yellow-400">
-            <Text className="text-2xl font-bold text-white">{calculatedValues.carbs}g</Text>
-            <Text className="text-sm text-white">Carbs</Text>
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-yellow-400">
+            <Text className="text-xl font-bold text-white">{calculatedValues.carbs}g</Text>
+            <Text className="text-xs text-white">Carbs</Text>
           </View>
 
-          <View className="m-2 h-20 w-20 items-center justify-center rounded-full bg-blue-500">
-            <Text className="text-2xl font-bold text-white">{calculatedValues.fat}g</Text>
-            <Text className="text-sm text-white">Fat</Text>
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-blue-500">
+            <Text className="text-xl font-bold text-white">{calculatedValues.fat}g</Text>
+            <Text className="text-xs text-white">Fat</Text>
           </View>
 
-          <View className="m-2 h-20 w-20 items-center justify-center rounded-full bg-green-500">
-            <Text className="text-2xl font-bold text-white">{calculatedValues.protein}g</Text>
-            <Text className="text-sm text-white">Protein</Text>
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-green-500">
+            <Text className="text-xl font-bold text-white">{calculatedValues.protein}g</Text>
+            <Text className="text-xs text-white">Protein</Text>
           </View>
         </View>
 
         <TouchableOpacity
-          className="mt-5 h-16 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
+          className="mt-5 items-center justify-center rounded-xl bg-[#FF5A5F] py-3"
           onPress={handleSave}
           disabled={isSaving}>
-          <Text className="text-base text-xl font-semibold text-white">
+          <Text className=" text-xl font-semibold text-white">
             {isSaving ? 'Saving...' : 'Save Meal'}
           </Text>
         </TouchableOpacity>
       </View>
-    </Pressable>
+      </View>
+    </Modal>
   );
 };
 

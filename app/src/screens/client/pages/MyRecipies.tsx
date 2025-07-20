@@ -252,9 +252,9 @@ const MyRecipies = ({ navigation, route }: any) => {
                   <Text className="text-gray-300">
                     {recipe.items.length} items • {totals.calories} kcal
                   </Text>
-                  <Text className="text-sm text-gray-400">
+                  {/* <Text className="text-sm text-gray-400">
                     P: {totals.protein}g • C: {totals.carbs}g • F: {totals.fat}g
-                  </Text>
+                  </Text> */}
                 </View>
                 <View className="flex-row">
                   <TouchableOpacity

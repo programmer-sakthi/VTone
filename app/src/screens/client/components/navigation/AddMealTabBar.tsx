@@ -4,17 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 
 const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) => {
   return (
-    <View className="bg-body_bg ">
-      <View className="rounded-b-3xl bg-header_bg p-4 pt-12">
+    <View className="  bg-body_bg ">
+      <View className="rounded-b-3xl bg-header_bg p-3 pt-12">
         <TouchableOpacity
           className="mb-4 h-10 w-10 items-center justify-center rounded-xl bg-[#1f1f23]"
           onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={24} color="white" />
-        </TouchableOpacity>
+        </TouchableOpacity>  
 
         <Text className="mb-4 text-3xl font-bold text-white">Add Meal</Text>
 
-        <View className="mb-4 flex-row items-center rounded-xl bg-[#111214] px-4 py-3">
+        <View className=" flex-row items-center rounded-2xl bg-[#111214] px-2">
           <TextInput
             placeholder="Search food..."
             placeholderTextColor="#999"
@@ -33,9 +33,9 @@ const AddMealTabBar = ({ searchQuery, setSearchQuery, state, navigation }: any) 
                 <TouchableOpacity
                   key={route.key}
                   onPress={() => navigation.navigate(route.name)}
-                  className={`h-14 flex-1 items-center justify-center rounded-2xl p-3 ${isFocused ? 'bg-red-500' : 'bg-gray-90'}`}>
+                  className={`flex-1 items-center justify-center rounded-2xl p-3 ${isFocused ? 'bg-red-500' : 'bg-gray-90'}`}>
                   <Text
-                    className={`text-center text-xl font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
+                    className={`text-center text-sm font-bold ${isFocused ? 'text-white' : 'text-gray-300'}`}>
                     {route.name}
                   </Text>
                 </TouchableOpacity>

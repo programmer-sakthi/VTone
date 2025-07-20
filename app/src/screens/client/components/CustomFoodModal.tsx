@@ -1,3 +1,4 @@
+import { Picker } from '@react-native-picker/picker';
 import { useEffect, useState } from 'react';
 import { Modal, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -66,7 +67,7 @@ const CustomFoodModal = ({ visible, onClose, onSave, initialData }: CustomFoodMo
           <View className="mb-3">
             <Text className="mb-1 text-white">Unit</Text>
             <View className="rounded-xl bg-gray-90">
-              {UNITS.map((u) => (
+             {/* {UNITS.map((u) => (
                 <TouchableOpacity
                   key={u}
                   className={`px-4 py-2 ${unit === u ? 'bg-red-500' : ''}`}
@@ -75,7 +76,18 @@ const CustomFoodModal = ({ visible, onClose, onSave, initialData }: CustomFoodMo
                     {u}
                   </Text>
                 </TouchableOpacity>
-              ))}
+              ))}*/}
+               <View>
+                <Picker
+                selectedValue={unit}
+                onValueChange={(value) => setUnit(value)}
+                 style={{  color: 'white' }}>
+                <Picker.Item label="Select a unit"  value="" />
+                {UNITS.map((u) => (
+                  <Picker.Item key={u} label={u} value={u} />
+                ))}
+              </Picker>
+              </View> 
             </View>
           </View>
           <TextInput
@@ -111,10 +123,10 @@ const CustomFoodModal = ({ visible, onClose, onSave, initialData }: CustomFoodMo
             keyboardType="numeric"
           />
           <View className="flex-row justify-between">
-            <TouchableOpacity className="rounded-xl bg-gray-700 px-6 py-3" onPress={onClose}>
+            <TouchableOpacity className="rounded-xl bg-gray-80 px-6 py-3" onPress={onClose}>
               <Text className="text-lg font-bold text-white">Cancel</Text>
             </TouchableOpacity>
-            <TouchableOpacity className="rounded-xl bg-green-500 px-6 py-3" onPress={handleSave}>
+            <TouchableOpacity className="rounded-xl bg-red-500 px-6 py-3" onPress={handleSave}>
               <Text className="text-lg font-bold text-white">{initialData ? 'Update' : 'Add'}</Text>
             </TouchableOpacity>
           </View>
