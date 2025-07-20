@@ -4,6 +4,8 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { DietPlanProvider } from '~/context/DietPlanContext';
 import { db } from '~/firebase/firebaseConfig';
+import ListWorkout from '~/screens/client/components/Workouts/ListWorkout';
+import SingleWorkoutFlow from '~/screens/client/components/Workouts/SingleWorkoutFlow';
 import ClientAchievements from '~/screens/client/pages/ClientAchievements';
 import ClientHome from '~/screens/client/pages/ClientHome';
 import ClientLeaderboard from '~/screens/client/pages/ClientLeaderBoard';
@@ -71,6 +73,8 @@ const ClientStack = () => {
         <Stack.Screen name="HydrationTracker" component={HydrationTracker} />
         <Stack.Screen name="ClientOnboarding" component={OnboardingNavigation} />
         <Stack.Screen name="RecipeDetails" component={RecipeDetails} />
+        <Stack.Screen name="ListWorkout" component={ListWorkout} />
+        <Stack.Screen name="SingleWorkoutFlow" component={SingleWorkoutFlow} />
         <Stack.Screen name="RecipeFoodSelection" component={RecipeFoodSelectionScreen} />
       </Stack.Navigator>
     </DietPlanProvider>

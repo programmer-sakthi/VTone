@@ -116,9 +116,9 @@ export default function ClientHome({ navigation }: any) {
         <ClientProgress navigation={navigation} />
       </View>
 
-      {workoutPlan && (
+      <Text className="mt-6 pl-6 text-xl font-bold text-white">Workout Plan</Text>
+      {workoutPlan ? (
         <>
-          <Text className="mt-6 pl-6 text-xl font-bold text-white">Workout Plan</Text>
           <Pressable
             className="relative mt-1 px-6"
             onPress={() => navigation.navigate('WorkoutPlan')}>
@@ -142,7 +142,16 @@ export default function ClientHome({ navigation }: any) {
             </Text>
           </Pressable>
         </>
+      ) : (
+        <Text className="mt-2 pl-6 text-lg text-gray-400">Workout plan is not assigned</Text>
       )}
+      <View className="mt-2 px-6">
+        <TouchableOpacity
+          className="h-12 items-center justify-center rounded-xl bg-gray-700"
+          onPress={() => navigation.navigate('ListWorkout')}>
+          <Text className="text-lg font-bold text-white">View All Workouts</Text>
+        </TouchableOpacity>
+      </View>
 
       <Text className="mt-6 pl-6 text-xl font-bold text-white">Diet Plan</Text>
       <Pressable className="relative mt-1 px-6" onPress={() => navigation.navigate('DietPlan')}>
