@@ -77,7 +77,8 @@ const ClientProfile = ({ navigation, route }: any) => {
   const [deleteStatus, setDeleteStatus] = useState('');
   const [editMode, setEditMode] = useState(false);
   const [editEmail, setEditEmail] = useState(clientData?.email || '');
-  const [editPassword, setEditPassword] = useState('');
+  const [editPassword, setEditPassword] = useState('123456'); // default password
+  const [showPassword, setShowPassword] = useState(true); // eye button default true
   const [editPhoneMode, setEditPhoneMode] = useState(false);
   const [newPhone, setNewPhone] = useState(clientData?.phone || '');
   const [accountModalVisible, setAccountModalVisible] = useState(false);
@@ -179,34 +180,64 @@ const ClientProfile = ({ navigation, route }: any) => {
     );
   };
 
+  // Update client email/password (TrainerProfile logic)
   const handleUpdateAccountDetails = async () => {
     setUpdating(true);
     try {
+      const auth = getAuth();
+
+      // Prepare new credentials
       const oldEmail = clientData.email || '';
-      const oldPassword = clientData.password || '';
-      const newEmailToUse = editEmail || oldEmail;
-      const newPasswordToUse = editPassword || oldPassword;
+      const newEmail = editEmail?.trim() || oldEmail;
+      const newPassword = editPassword.trim();
 
-      const result = await updateClientAuth(
-        clientId,
-        oldEmail,
-        oldPassword,
-        newEmailToUse,
-        newPasswordToUse
-      );
-
-      if (result.success) {
-        setClientData((prev) => ({
-          ...prev,
-          email: newEmailToUse,
-          password: newPasswordToUse,
-        }));
-        setEditMode(false);
-        setEditPassword('');
-        Alert.alert('Success', result.message);
-      } else {
-        Alert.alert('Error', result.message);
+      // Edge case: Validate email format
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        Alert.alert('Error', 'Please enter a valid email address.');
+        setUpdating(false);
+        return;
       }
+      // Edge case: Validate password length
+      if (!newPassword || newPassword.length < 6) {
+        Alert.alert('Error', 'Password must be at least 6 characters.');
+        setUpdating(false);
+        return;
+      }
+
+      // Create new user in Firebase Auth
+      let userCredential;
+      try {
+        userCredential = await createUserWithEmailAndPassword(auth, newEmail, newPassword);
+      } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+          Alert.alert('Error', 'This email is already in use.');
+        } else {
+          Alert.alert('Error', error.message || 'Failed to create user.');
+        }
+        setUpdating(false);
+        return;
+      }
+
+      // Update Client collection only after successful Auth creation
+      const clientRef = doc(db, 'Clients', clientId);
+      await updateDoc(clientRef, {
+        email: newEmail,
+        password: newPassword,
+      });
+
+      setClientData((prev) => ({
+        ...prev,
+        email: newEmail,
+        password: newPassword,
+      }));
+      setAccountModalVisible(false);
+      Alert.alert('Success', 'Account details updated!');
+
+      // Fetch latest data for clients
+      fetchData && fetchData(handleFetchClient, setClients);
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to update account details.');
+      console.error('Error updating client account:', error);
     } finally {
       setUpdating(false);
     }
@@ -232,6 +263,12 @@ const ClientProfile = ({ navigation, route }: any) => {
       setUpdating(false);
     }
   };
+
+  useEffect(() => {
+    if (accountModalVisible) {
+      setEditEmail(clientData?.email || '');
+    }
+  }, [accountModalVisible, clientData]);
 
   return (
     <View style={tw`flex-1 bg-black`}>
@@ -315,11 +352,8 @@ const ClientProfile = ({ navigation, route }: any) => {
             </TouchableOpacity>
           </View>
           <View style={tw`bg-[#24262BB2] rounded-2xl p-4 mb-4`}>
-            {' '}
-            {/* Updated background and rounding */}
             <View style={tw`flex-row justify-between mb-1`}>
-              <Text style={textStyle(16, '600', Colors.whiteShade)}>Email:</Text>{' '}
-              {/* Adjusted text style */}
+              <Text style={textStyle(16, '600', Colors.whiteShade)}>Email:</Text>
               <Text style={textStyle(14, '500', Colors.whiteShade)}>
                 {clientData?.email || '-'}
               </Text>
@@ -504,49 +538,69 @@ const ClientProfile = ({ navigation, route }: any) => {
         </View>
       </Modal>
 
-      {/* Account Details Edit Modal */}
+      {/* Account Details Edit Modal (TrainerProfile style) */}
       <Modal
         animationType="slide"
         transparent={true}
         visible={accountModalVisible}
-        onRequestClose={() => setAccountModalVisible(false)}>
+        onRequestClose={() => setAccountModalVisible(false)}
+      >
         <View style={tw`flex-1 justify-end`}>
           <View style={tw`bg-[#1D1E24] rounded-t-3xl p-4`}>
-            <View style={tw`flex-row justify-between items-center mb-4`}>
-              <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Account Details</Text>
-              <TouchableOpacity onPress={() => setAccountModalVisible(false)}>
-                <Ionicons name="close" size={24} color={Colors.whiteShade} />
+            <ScrollView>
+              <View style={tw`flex-row justify-between items-center mb-4`}>
+                <Text style={textStyle(18, '600', Colors.whiteShade)}>Edit Account Details</Text>
+                <TouchableOpacity onPress={() => setAccountModalVisible(false)}>
+                  <Ionicons name="close" size={24} color={Colors.whiteShade} />
+                </TouchableOpacity>
+              </View>
+              <View style={tw`mb-3`}>
+                <Text style={textStyle(14, '500', Colors.whiteShade)}>Email</Text>
+                <TextInput
+                  style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mt-1`}
+                  value={editEmail}
+                  onChangeText={setEditEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  placeholder="Enter email"
+                />
+              </View>
+              <View style={tw`mb-3`}>
+                <Text style={textStyle(14, '500', Colors.whiteShade)}>Password</Text>
+                <View style={tw`flex-row items-center`}>
+                  <TextInput
+                    style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 flex-1`}
+                    value={editPassword}
+                    onChangeText={setEditPassword}
+                    secureTextEntry={showPassword}
+                    placeholder="Default is 123456"
+                  />
+                  <TouchableOpacity
+                    style={tw`ml-2`}
+                    onPress={() => setShowPassword((prev) => !prev)}
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off' : 'eye'}
+                      size={22}
+                      color={Colors.whiteShade}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              {/* Optional: Show error message here if you have error state */}
+              <TouchableOpacity
+                style={tw`bg-[#FD5555] p-3 rounded-2xl mt-2`}
+                onPress={async () => {
+                  await handleUpdateAccountDetails();
+                  setAccountModalVisible(false);
+                }}
+                disabled={updating}
+              >
+                <Text style={tw`text-white text-center font-semibold`}>
+                  {updating ? 'Updating...' : 'Save Changes'}
+                </Text>
               </TouchableOpacity>
-            </View>
-            <Text style={textStyle(14, '500', Colors.whiteShade)}>Email</Text>{' '}
-            {/* Adjusted text style */}
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
-              value={editEmail}
-              onChangeText={setEditEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <Text style={textStyle(14, '500', Colors.whiteShade)}>Password</Text>{' '}
-            {/* Adjusted text style */}
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-2xl px-3 py-2 mb-2`}
-              value={editPassword}
-              onChangeText={setEditPassword}
-              secureTextEntry
-              placeholder="Leave blank to keep unchanged"
-            />
-            <TouchableOpacity
-              style={tw`bg-[#FD5555] p-3 rounded-2xl mt-2`}
-              onPress={async () => {
-                await handleUpdateAccountDetails();
-                setAccountModalVisible(false);
-              }}
-              disabled={updating}>
-              <Text style={tw`text-white text-center font-semibold`}>
-                {updating ? 'Updating...' : 'Save Changes'}
-              </Text>
-            </TouchableOpacity>
+            </ScrollView>
           </View>
         </View>
       </Modal>

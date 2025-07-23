@@ -47,6 +47,8 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
   const [accountModalVisible, setAccountModalVisible] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [removingClientId, setRemovingClientId] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(true); // eye button default true
+  const [password, setPassword] = useState('123456'); // default password
 
   const { setClients, setTrainers } = useContext(AdminContext);
 
@@ -72,32 +74,40 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
     setUpdating(true);
     try {
       const auth = getAuth();
-      // Store the original credentials
+
+      // Prepare new credentials
       const oldEmail = trainers.find((t: Trainer) => t.id === trainer.id)?.email || '';
-      const oldPassword = trainers.find((t: Trainer) => t.id === trainer.id)?.password || '';
-      // Use the possibly edited values as new credentials
-      const newEmail = trainer.email || oldEmail;
-      const newPassword = trainer.password || oldPassword;
+      const newEmail = trainer.email?.trim() || oldEmail;
+      const newPassword = password.trim();
 
-      // Only update Auth if email or password changed
-      if ((newEmail && newEmail !== oldEmail) || (newPassword && newPassword !== oldPassword)) {
-        // 1. Sign in as the trainer
-        await signInWithEmailAndPassword(auth, oldEmail, oldPassword);
-
-        // 2. Delete the existing user from authentication
-        if (auth.currentUser) {
-          await deleteUser(auth.currentUser);
-        }
-
-        // 3. Sign in as admin to create the new user
-        await signInWithEmailAndPassword(auth, process.env.adminEmail, process.env.admin_password);
-        fetchData && fetchData(handleTrainerFetch, setTrainers);
-
-        // 4. Create a new user with the new email and password
-        await createUserWithEmailAndPassword(auth, newEmail, newPassword);
+      // Edge case: Validate email format
+      if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        Alert.alert('Error', 'Please enter a valid email address.');
+        setUpdating(false);
+        return;
+      }
+      // Edge case: Validate password length
+      if (!newPassword || newPassword.length < 6) {
+        Alert.alert('Error', 'Password must be at least 6 characters.');
+        setUpdating(false);
+        return;
       }
 
-      // 5. Update the Firestore document with new credentials
+      // Create new user in Firebase Auth
+      let userCredential;
+      try {
+        userCredential = await createUserWithEmailAndPassword(auth, newEmail, newPassword);
+      } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+          Alert.alert('Error', 'This email is already in use.');
+        } else {
+          Alert.alert('Error', error.message || 'Failed to create user.');
+        }
+        setUpdating(false);
+        return;
+      }
+
+      // Update Trainer collection only after successful Auth creation
       const trainerRef = doc(db, 'Trainers', trainer.id);
       await updateDoc(trainerRef, {
         email: newEmail,
@@ -107,12 +117,13 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
       setTrainer((prev) => (prev ? { ...prev, email: newEmail, password: newPassword } : prev));
       setAccountModalVisible(false);
       Alert.alert('Success', 'Account details updated!');
+
       // Fetch latest data for both clients and trainers
       fetchData && fetchData(handleFetchClient, setClients);
       fetchData && fetchData(handleTrainerFetch, setTrainers);
-    } catch (error) {
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to update account details.');
       console.error('Error updating trainer account:', error);
-      Alert.alert('Error', 'Failed to update account details.');
     } finally {
       setUpdating(false);
     }
@@ -178,6 +189,7 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
               className="h-36 w-36 rounded-3xl"
             />
             <Text className="mt-2 text-xl font-bold text-white">{trainer.name}</Text>
+            <Text className="mt-2 text-sm text-white">{trainerId}</Text>
             <View className="mt-1 flex-row items-center">
               <Text className="text-lg text-yellow-400">⭐</Text>
               <Text className="ml-1 text-lg text-gray-300">
@@ -277,15 +289,25 @@ export default function TrainerProfile({ navigation }: { navigation: any }) {
               keyboardType="email-address"
             />
             <Text style={tw`text-white mb-1`}>Password</Text>
-            <TextInput
-              style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2`}
-              value={trainer.password || ''}
-              onChangeText={(text) =>
-                setTrainer((prev) => (prev ? { ...prev, password: text } : prev))
-              }
-              secureTextEntry
-              placeholder="Leave blank to keep unchanged"
-            />
+            <View style={tw`flex-row items-center`}>
+              <TextInput
+                style={tw`bg-gray-800 text-white rounded-lg px-3 py-2 mb-2 flex-1`}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={showPassword}
+                placeholder="Default is 123456"
+              />
+              <TouchableOpacity
+                style={tw`ml-2`}
+                onPress={() => setShowPassword((prev) => !prev)}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off' : 'eye'}
+                  size={22}
+                  color={Colors.whiteShade}
+                />
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity
               style={tw`bg-red-500 p-3 rounded-xl mt-2`}
               onPress={handleUpdateAccountDetails}
