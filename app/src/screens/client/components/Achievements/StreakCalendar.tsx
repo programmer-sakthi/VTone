@@ -11,7 +11,7 @@ interface WeekData {
 }
 
 interface StreakCalendarProps {
-  clientId: string;
+  clientId: string | null;
 }
 
 const StreakCalendar: React.FC<StreakCalendarProps> = ({ clientId }) => {
