@@ -106,6 +106,7 @@ const WorkoutPlan = ({ navigation }: any) => {
         <View className="pb-20 pt-80">
           <WorkoutHeader
             exerciseCount={assignedWorkout.exercises?.length || 0}
+            workoutPlanName={workoutPlanDetails.workoutPlanName}
             date={formatDate(today)}
           />
           <View className="rounded-t-3xl bg-[#111214] px-4 pt-12">
