@@ -31,7 +31,8 @@ const LoginScreen: React.FC = () => {
       setModalMessage('Login successful');
       setModalVisible(true);
     } catch (error: any) {
-      setModalMessage(error?.message || 'Invalid phone or password');
+      // console.log(error);
+      setModalMessage('Invalid phone or password');
       setModalVisible(true);
     } finally {
       setLoading(false);

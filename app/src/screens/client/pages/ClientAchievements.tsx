@@ -63,7 +63,7 @@ const ClientAchievements = ({ navigation }: ClientAchievementsProps) => {
           }}
         />
         <PointsDisplay points={user?.points || 0} />
-        <StreakCalendar clientId={user?.id} />
+        <StreakCalendar clientId={user?.id ?? null} />
         {isPublic && position != null && (
           <View className="mt-5 justify-around  overflow-hidden rounded-xl ">
             <LinearGradient
