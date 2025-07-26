@@ -155,7 +155,7 @@ export const sendOtpMessage = async ({ phone, otp }: { phone: string; otp: strin
       template: {
         name: templateName,
         language: {
-          code: 'en',
+          code: 'en_US',
         },
         components: [
           {
