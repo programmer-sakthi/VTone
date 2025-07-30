@@ -34,13 +34,19 @@ const App: React.FC = () => {
   useEffect(() => {
     const prepare = async () => {
       try {
-        // Pre-load any resources here if needed
+        console.log(process.env.BACKEND_URL);
+        axios.get(`${process.env.BACKEND_URL}/api/test`) // No await here
+          .then(res => console.log(res.data))
+          .catch(e => console.warn(e));
       } catch (e) {
         console.warn(e);
       } finally {
         setAppIsReady(true);
       }
     };
+
+    prepare();
+  }, []);
 
     prepare();
   }, []);

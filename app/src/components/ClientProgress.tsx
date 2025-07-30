@@ -7,18 +7,19 @@ import Svg, { Circle } from 'react-native-svg';
 import { fetchHydration } from '~/api/client/hydration';
 import { db } from '~/firebase/firebaseConfig';
 import BottleProgressBar from './BottleProgressBar';
+import AchievementsCard from './AchievementsCard';
 
 export default function ClientProgress({ navigation }: any) {
   return (
     <View className="flex-row justify-around gap-6">
-      <HydrationCard navigation={navigation} />
+      <AchievementsCard navigation={navigation} />
       <CalorieCard navigation={navigation} />
     </View>
   );
 }
 
 // HydrationCard Component
-function HydrationCard({ navigation }: any) {
+export function HydrationCard({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [hydrationData, setHydrationData] = useState({
     glassCount: 0,
@@ -203,7 +204,7 @@ function CalorieCard({ navigation }: any) {
   const progressStroke = (progress / 100) * circumference;
 
   return (
-    <View className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+    <TouchableOpacity className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4" onPress={() => navigation.navigate('DietPlan')}>
       {/* Header */}
       <View className="mb-4 flex-row items-center justify-between">
         <Text className="text-base font-semibold text-white">Calorie</Text>
@@ -253,6 +254,6 @@ function CalorieCard({ navigation }: any) {
           </>
         )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }

@@ -19,6 +19,7 @@ import StartupScreen from '~/components/StartUpScreen';
 import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
 import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
+import { HydrationCard } from '~/components/HydrationCard';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -172,7 +173,11 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
-
+      <Pressable
+        className="mx-6 mt-6"
+        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData?.id })}>
+          <HydrationCard navigation={navigation} />
+      </Pressable>
       <Text className="mt-2 pl-6 text-xl font-bold text-white">Progress</Text>
       <Pressable
         className="mx-6 mt-6"

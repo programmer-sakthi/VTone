@@ -13,6 +13,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator
 } from 'react-native';
 import { handleAddExercise } from '~/api/trainer/AddExcercise';
 import VideoPreviewer from '~/components/VideoPreviewer';
@@ -131,6 +132,22 @@ const CreateWorkout = ({ navigation }: any) => {
 
   return (
     <SafeAreaView className="flex-1 bg-black">
+      {/* Loader overlay while saving workout */}
+      {loading && (
+        <View style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 100,
+        }}>
+          <ActivityIndicator size="large" color="#FD5555" />
+          <Text style={{ color: '#FD5555', marginTop: 16, fontWeight: 'bold', fontSize: 18 }}>
+            Saving Workout...
+          </Text>
+        </View>
+      )}
       {route.name === 'CreateWorkout' && (
         <View className="mb-4 h-4 rounded-b-3xl bg-header_bg px-4" />
       )}

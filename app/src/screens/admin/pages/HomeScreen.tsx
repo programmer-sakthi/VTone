@@ -160,7 +160,11 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
         </View>
 
         {/* Fees Management */}
-        <View className="mt-4 rounded-4xl  p-5" style={{ backgroundColor: Colors.darkbackground }}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={{ marginTop: 16, borderRadius: 24, backgroundColor: Colors.darkbackground, padding: 20 }}
+          onPress={() => navigation.navigate('Fees Management')}
+        >
           <View className="flex-row items-center justify-between">
             <Text style={textStyle(16, '500', Colors.whiteShade)}>Fees Management</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Fees Management')}>
@@ -213,7 +217,7 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
               </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* Quick Actions */}
         <Text style={[textStyle(20, '600', Colors.whiteShade), { marginTop: 24 }]}>
