@@ -62,10 +62,10 @@ export const sendFeeReminder = async (messageData: WhatsAppMessage) => {
           {
             type: 'body',
             parameters: [
-              { type: 'text', text: name },
-              { type: 'text', text: planType.toLowerCase() },
-              { type: 'text', text: dueDate },
-              ...(daysOverdue && daysOverdue > 0 ? [{ type: 'text', text: `${daysOverdue}` }] : []),
+              { type: 'text', text: name }, // John
+              { type: 'text', text: planType.toLowerCase() }, // monthly
+              { type: 'text', text: daysOverdue ? `${daysOverdue}` : '' }, // 30
+              { type: 'text', text: dueDate }, // April 1, 2024
             ],
           },
         ],
