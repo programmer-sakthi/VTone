@@ -8,6 +8,7 @@ import AdminStack from './src/navigation/admin/AdminStack';
 import ClientStack from './src/navigation/client/ClientStack';
 import TrainerStack from './src/navigation/trainer/TrainerStack';
 import { ClientProvider } from '~/context/ClientContext';
+import axios from 'axios';
 
 const RootNavigator = () => {
   const { role } = useContext(AuthContext); // Use role from AuthContext
@@ -35,7 +36,7 @@ const App: React.FC = () => {
     const prepare = async () => {
       try {
         console.log(process.env.BACKEND_URL);
-        axios.get(`${process.env.BACKEND_URL}/api/test`) // No await here
+        axios.get(`${process.env.BACKEND_URL}/api/test`)
           .then(res => console.log(res.data))
           .catch(e => console.warn(e));
       } catch (e) {
@@ -44,9 +45,6 @@ const App: React.FC = () => {
         setAppIsReady(true);
       }
     };
-
-    prepare();
-  }, []);
 
     prepare();
   }, []);
