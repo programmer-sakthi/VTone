@@ -118,25 +118,6 @@ const ListWorkout = ({ navigation }: any) => {
 
   return (
     <View className="flex-1 bg-black">
-<<<<<<< HEAD
-      {/* Fixed Top Bar */}
-      <View className="bg-header_bg px-4 pb-4 pt-10 rounded-b-3xl h-fit">
-      <TouchableOpacity
-                  className="my-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
-                  onPress={() => navigation.goBack()}>
-                  <FontAwesome name="chevron-left" size={18} color="white" />
-                </TouchableOpacity>
-        <Text className="mb-4 text-2xl font-bold text-white">Workouts</Text>
-        <View className="flex-row items-center rounded-4xl bg-black px-4 py-1">
-          <TextInput
-            placeholder="Search Exercises ..."
-            placeholderTextColor="#999"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            className="flex-1 text-xl font-semibold text-white"
-          />
-          <Ionicons name="search" size={24} color="white" />
-=======
       {/* Filter Modal */}
       <Modal
         visible={filterModalVisible}
