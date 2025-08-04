@@ -9,6 +9,7 @@ const WorkoutDetailsClient = ({ route, workout: propWorkout }: any) => {
     <View style={{ flex: 1, backgroundColor: 'black' }}>
       <View
         style={{
+
           height: 16,
           borderBottomLeftRadius: 24,
           borderBottomRightRadius: 24,
@@ -17,14 +18,14 @@ const WorkoutDetailsClient = ({ route, workout: propWorkout }: any) => {
       />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
-        style={{ paddingHorizontal: 16, paddingTop: 16 }}>
-        <View style={{ alignItems: 'center', marginBottom: 24 }}>
+        style={{ paddingHorizontal: 16,paddingTop:20 }}>
+        <View className='flex-1 w-full flex-wrap items-center flex-row'>
           {workout.workoutPicture && (
             <Image
               source={{ uri: workout.workoutPicture }}
               style={{
-                width: 160,
-                height: 160,
+                width: 100,
+                height: 100,
                 borderRadius: 24,
                 marginBottom: 16,
                 backgroundColor: '#222',
@@ -32,16 +33,18 @@ const WorkoutDetailsClient = ({ route, workout: propWorkout }: any) => {
               resizeMode="cover"
             />
           )}
+          <View className='flex items-start '>
           <Text style={{ fontSize: 24, fontWeight: 'bold', color: 'white', textAlign: 'center' }}>
             {workout.workoutName}
           </Text>
           {workout.description && (
-            <Text style={{ marginTop: 8, fontSize: 16, color: '#aaa', textAlign: 'center' }}>
+            <Text style={{ marginTop: 8, fontSize: 16, color: '#aaa' }}>
               {workout.description}
             </Text>
           )}
+          </View>
         </View>
-        <View style={{ marginBottom: 24, backgroundColor: '#222', borderRadius: 16, padding: 20 }}>
+        <View style={{ marginTop: 24, backgroundColor: '#111214', borderRadius: 16, padding: 20 }}>
           <Text style={{ fontSize: 18, fontWeight: 'bold', color: 'white', marginBottom: 12 }}>
             Target Muscles
           </Text>

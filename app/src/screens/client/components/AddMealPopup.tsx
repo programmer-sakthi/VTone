@@ -174,7 +174,7 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
           Enter the Quantity{getUnitLabel() ? ` (${getUnitLabel()})` : ''}
         </Text>
         <TextInput
-          className="rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-lg placeholder:font-semibold placeholder:text-gray-400"
+          className="rounded-xl bg-gray-90 px-4 py-3 text-white placeholder:text-lg placeholder:font-semibold "
           placeholder={getUnitLabel() ? `Enter amount in ${getUnitLabel()}` : 'Enter amount'}
           placeholderTextColor="#9CA3AF"
           value={quantity}

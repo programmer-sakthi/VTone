@@ -11,6 +11,7 @@ import {
 import AddMealPopup from '../components/AddMealPopup';
 import CustomFoodModal from '../components/CustomFoodModal';
 import { FontAwesome, MaterialIcons } from '@expo/vector-icons';
+import { Loader } from 'lucide-react-native';
 
 interface FoodItem {
   food_description?: string;
@@ -133,6 +134,7 @@ export default function MyFoods({ searchQuery, navigation, route }: any) {
         {isLoading ? (
           <View className="flex-1 items-center justify-center py-8">
             <ActivityIndicator size="large" color="#fff" />
+            
           </View>
         ) : (
           <>

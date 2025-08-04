@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { ResizeMode, Video } from 'expo-av';
 import { useRef, useState } from 'react';
 import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -92,6 +92,11 @@ const SingleWorkoutFlow = ({ route }: any) => {
 
   return (
     <View style={styles.container}>
+      {/* <TouchableOpacity
+                  className="m-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
+                  onPress={() => navigation.goBack()}>
+                  <FontAwesome name="chevron-left" size={18} color="white" />
+      </TouchableOpacity> */}
       {/* Top bar background */}
       <View style={styles.headerBg} />
       {/* Video Section */}
@@ -134,10 +139,7 @@ const SingleWorkoutFlow = ({ route }: any) => {
             />
           ))}
       </View>
-      {/* Play/Pause Button */}
-      <View style={styles.playBtnContainer}>
-        <PlayPauseButton isPlaying={isPlaying} onPress={handlePlayPause} />
-      </View>
+      
       {/* Details Panel (styled like WorkoutInfoPanel) */}
       <View style={styles.infoPanel} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <Text style={styles.title}>{workout.workoutName || 'Workout'}</Text>
@@ -152,13 +154,18 @@ const SingleWorkoutFlow = ({ route }: any) => {
             <Text style={styles.statValue}>{secondaryMuscle || '-'}</Text>
           </View>
         </View>
+        {/* Play/Pause Button*/}
+        <View style={styles.playBtnContainer}>
+          <PlayPauseButton isPlaying={isPlaying} onPress={handlePlayPause} />
+        </View> 
         <Text style={styles.swipeHint}>(Swipe up to view details)</Text>
       </View>
+      
       {/* Details Overlay (WorkoutDetailsClient) */}
       {showDetails && (
         <Animated.View style={[styles.detailsOverlay, { transform: [{ translateY }] }]}>
-          <TouchableOpacity style={styles.closeBtnAbsolute} onPress={hideDetails}>
-            <Ionicons name="close" size={32} color="red" />
+          <TouchableOpacity className='' style={styles.closeBtnAbsolute} onPress={hideDetails}>
+            <Ionicons name="close" size={32} color="white" />
           </TouchableOpacity>
           <View style={{ flex: 1, width: '100%' }}>
             <WorkoutDetailsClient workout={workout} />
@@ -188,8 +195,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   playBtnContainer: {
-    position: 'absolute',
-    top: '32%',
+    
     left: 0,
     right: 0,
     alignItems: 'center',
@@ -209,11 +215,14 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   infoPanel: {
+    display:"flex",
+    justifyContent:"space-between",
     position: 'absolute',
-    top: '45%',
+    bottom: 0,
+    backgroundColor: "#111214",
     height: '55%',
     width: '100%',
-    backgroundColor: '#111214',
+    
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,

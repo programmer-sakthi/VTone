@@ -92,7 +92,7 @@ const CustomFoodModal = ({ visible, onClose, onSave, initialData }: CustomFoodMo
           </View>
           <TextInput
             className="mb-3 rounded-xl bg-gray-90 px-4 py-3 text-white"
-            placeholder="Calories"
+            placeholder="Calories per unit"
             placeholderTextColor="#aaa"
             value={calories}
             onChangeText={setCalories}

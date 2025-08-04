@@ -176,7 +176,7 @@ function CalorieCard({ navigation }: any) {
 
   if (!hasGoals) {
     return (
-      <View className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4">
+      <View className="w-[45%] h-60 self-center rounded-3xl bg-[#1c1c1e] p-4">
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-base font-semibold text-white">Calorie</Text>
           <Flame size={20} color="#fff" />
@@ -204,7 +204,7 @@ function CalorieCard({ navigation }: any) {
   const progressStroke = (progress / 100) * circumference;
 
   return (
-    <TouchableOpacity className="w-[45%] self-center rounded-3xl bg-[#1c1c1e] p-4" onPress={() => navigation.navigate('DietPlan')}>
+    <TouchableOpacity className="w-[45%] h-60 self-center rounded-3xl bg-[#1c1c1e] p-4" onPress={() => navigation.navigate('DietPlan')}>
       {/* Header */}
       <View className="mb-4 flex-row items-center justify-between">
         <Text className="text-base font-semibold text-white">Calorie</Text>

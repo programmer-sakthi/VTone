@@ -36,7 +36,7 @@ const Header = ({ navigation, clientData }: any) => {
   return (
     <View className="rounded-b-3xl bg-header_bg pb-8 pt-8">
       <View className="mt-4 flex flex-row items-center justify-between px-6">
-        <Text className="text-3xl font-bold text-white">Fitness</Text>
+        <Text className="text-3xl font-bold text-white">Vtone</Text>
       </View>
 
       <TouchableOpacity
@@ -173,9 +173,10 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
+      <Text className="mt-2 pl-6 text-xl font-bold text-white">Hydration</Text>
       <Pressable
         className="mx-6 mt-6"
-        onPress={() => navigation.navigate('ClientProgress', { clientId: clientData?.id })}>
+        onPress={() => navigation.navigate('HydrationTracker', { clientId: clientData?.id })}>
           <HydrationCard navigation={navigation} />
       </Pressable>
       <Text className="mt-2 pl-6 text-xl font-bold text-white">Progress</Text>
