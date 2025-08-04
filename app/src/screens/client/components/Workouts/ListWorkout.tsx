@@ -175,7 +175,6 @@ const ListWorkout = ({ navigation }: any) => {
               </TouchableOpacity>
             </View>
           </View>
->>>>>>> 8aa83100432c45d451300c4399b4224b3943b10b
         </View>
       </Modal>
       {/* Fixed Top Bar */}
