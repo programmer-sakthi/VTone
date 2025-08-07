@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { getCaloriesBurned } from '~/api/client/caloriesBurned';
 
+interface Macro {
+  carbs: number;
+  fat: number;
+  protein: number;
+}
 interface DailyDietProgressProps {
   currentCalories: number;
   targetCalories: number;
@@ -16,7 +21,6 @@ const DailyDietProgress: React.FC<DailyDietProgressProps> = ({
   selectedDate,
 }) => {
   const [burnedCalories, setBurnedCalories] = useState(0);
-
   useEffect(() => {
     const fetchCaloriesBurned = async () => {
       if (!clientId || !selectedDate) {
@@ -41,7 +45,7 @@ const DailyDietProgress: React.FC<DailyDietProgressProps> = ({
   return (
     <View className=" flex-row items-center justify-between rounded-3xl bg-gray-80 py-8">
       <View className="flex-1 items-center">
-        <Text className="text-xs text-gray-300">Target</Text>
+        <Text className="text-xs text-gray-300">TARGET</Text>
         <Text className="text-sm font-bold text-white">{targetCalories} Kcal</Text>
       </View>
       <View className="flex-1 items-center justify-center">

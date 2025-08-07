@@ -131,7 +131,7 @@ const ListWorkout = ({ navigation }: any) => {
             justifyContent: 'center',
             alignItems: 'center',
           }}>
-          <View style={{ backgroundColor: '#18181b', borderRadius: 16, padding: 24, width: '85%' }}>
+          <View style={{ backgroundColor: '#18181b', borderRadius: 25, padding: 24, width: '85%' }}>
             <Text style={{ color: 'white', fontSize: 20, fontWeight: 'bold', marginBottom: 16 }}>
               Filter by Muscle
             </Text>
@@ -148,9 +148,9 @@ const ListWorkout = ({ navigation }: any) => {
                       width: 22,
                       borderRadius: 6,
                       borderWidth: 2,
-                      borderColor: selectedMuscles.includes(item.name) ? '#22d3ee' : '#555',
+                      borderColor: selectedMuscles.includes(item.name) ? '#FD5555' : '#555',
                       backgroundColor: selectedMuscles.includes(item.name)
-                        ? '#22d3ee'
+                        ? '#FD5555'
                         : 'transparent',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -168,40 +168,48 @@ const ListWorkout = ({ navigation }: any) => {
             />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <TouchableOpacity onPress={clearFilters} style={{ padding: 8 }}>
-                <Text style={{ color: '#22d3ee', fontWeight: 'bold' }}>Clear</Text>
+                <Text style={{ color: '#FD5555', fontWeight: 'bold' }}>Clear</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setFilterModalVisible(false)} style={{ padding: 8 }}>
-                <Text style={{ color: '#22d3ee', fontWeight: 'bold' }}>Done</Text>
+                <Text style={{ color: '#FD5555', fontWeight: 'bold' }}>Done</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
       </Modal>
       {/* Fixed Top Bar */}
-      <View className="flex-row items-center justify-between bg-header_bg px-4 pb-4 pt-8">
+      <View className="flex-row items-center justify-between bg-header_bg rounded-3xl px-4 pb-4 pt-8">
         <View style={{ flex: 1 }}>
-          <Text className="mb-4 text-2xl font-bold text-white">All Workouts</Text>
-          <View className="flex-row items-center rounded-4xl bg-black px-4 py-3">
-            <TextInput
-              placeholder="Search Exercises ..."
-              placeholderTextColor="#999"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              className="flex-1 text-xl font-semibold text-white"
-            />
-            <Ionicons name="search" size={24} color="white" />
+          <TouchableOpacity
+                  className="my-4 h-10 w-10 items-center justify-center rounded-xl bg-[#2E2E2E]"
+                  onPress={() => navigation.goBack()}>
+                  <FontAwesome name="chevron-left" size={18} color="white" />
+                </TouchableOpacity>
+        <Text className="mb-4 text-2xl font-bold text-white">Workouts</Text>
+        <View className='flex  flex-row w-full '>
+        <View className="flex-row w-[90%] items-center rounded-4xl bg-black px-4 py-1">
+          <TextInput
+            placeholder="Search Exercises ..."
+            placeholderTextColor="#999"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            className="flex-1 text-xl font-semibold text-white"
+          />
+          <Ionicons name="search" size={24} color="white" />
           </View>
-        </View>
-        <TouchableOpacity
+          <TouchableOpacity
           onPress={() => setFilterModalVisible(true)}
           style={{ marginLeft: 12, marginTop: 8 }}
           accessibilityLabel="Filter by muscle">
           <Ionicons
             name="filter"
             size={28}
-            color={selectedMuscles.length > 0 ? '#22d3ee' : 'white'}
+            color={selectedMuscles.length > 0 ? '#FD5555' : 'white'}
           />
         </TouchableOpacity>
+          </View>
+        </View>
+        
       </View>
       {/* Scrollable List */}
       <ScrollView

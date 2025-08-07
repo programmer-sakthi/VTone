@@ -182,24 +182,24 @@ const AddMealPopup = ({ onClose, onAdd, selectedFood, mealType, date }: AddMealP
           keyboardType="numeric"
         />
         <View className="my-4 flex-row justify-between flex-wrap ">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-red-500">
-            <Text className="text-xl font-bold text-white">{calculatedValues.calories}</Text>
-            <Text className="text-xs text-white">Cal</Text>
+          <View className="h-20 w-20 items-center overflow-hidden justify-center rounded-2xl bg-gray-600">
+            <Text className="text-base font-bold text-white text-clip">{calculatedValues.calories}</Text>
+            <Text className="text- text-white text-clip">Cal</Text>
           </View>
 
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-yellow-400">
-            <Text className="text-xl font-bold text-white">{calculatedValues.carbs}g</Text>
-            <Text className="text-xs text-white">Carbs</Text>
+          <View className="h-20 w-20 items-center justify-center rounded-2xl bg-gray-600">
+            <Text className="text-base font-bold text-white text-clip">{calculatedValues.carbs}g</Text>
+            <Text className="text-xs text-white text-clip">Carbs</Text>
           </View>
 
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-blue-500">
-            <Text className="text-xl font-bold text-white">{calculatedValues.fat}g</Text>
-            <Text className="text-xs text-white">Fat</Text>
+          <View className="h-20 w-20 items-center justify-center rounded-2xl bg-gray-600">
+            <Text className="text-base font-bold text-white text-clip">{calculatedValues.fat}g</Text>
+            <Text className="text-xs text-white text-clip">Fat</Text>
           </View>
 
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-green-500">
-            <Text className="text-xl font-bold text-white">{calculatedValues.protein}g</Text>
-            <Text className="text-xs text-white">Protein</Text>
+          <View className="h-20 w-20 items-center justify-center rounded-2xl bg-gray-600">
+            <Text className="text-base font-bold text-white text-clip">{calculatedValues.protein}g</Text>
+            <Text className="text-xs text-white text-clip">Protein</Text>
           </View>
         </View>
 

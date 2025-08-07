@@ -54,7 +54,7 @@ export const getMeals = async (clientId: string, date: string): Promise<MealData
     const mealsRef = collection(clientRef, 'Meals');
     const mealDocRef = doc(mealsRef, date);
     const mealDoc = await getDoc(mealDocRef);
-
+    console.log(mealDoc.exists())
     if (mealDoc.exists()) {
       return mealDoc.data() as MealData;
     }

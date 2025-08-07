@@ -218,9 +218,10 @@ const styles = StyleSheet.create({
     display:"flex",
     justifyContent:"space-between",
     position: 'absolute',
+    borderRadius:25,
     bottom: 0,
     backgroundColor: "#111214",
-    height: '55%',
+    height: "60%",
     width: '100%',
     
     borderTopLeftRadius: 24,

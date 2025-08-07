@@ -118,6 +118,7 @@ const ClientProfile = ({ navigation, route }: any) => {
       const clientRef = doc(db, 'Clients', clientId);
       await updateDoc(clientRef, {
         feeDetails: newFeeDetails,
+        notificationSent:false
       });
 
       await fetchData(handleFetchClient, setClients);

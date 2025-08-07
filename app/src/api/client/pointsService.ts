@@ -127,7 +127,7 @@ export const fetchLeaderboard = async (trainerRef: DocumentReference): Promise<L
       });
     }
   });
-
+  console.log(trainerName,clients)
   return { trainerName, clients };
 };
 
@@ -141,7 +141,7 @@ export const getClientPosition = async (
 
   // Get full leaderboard
   const { clients } = await fetchLeaderboard(trainerRef);
-
+ 
   // Sort public clients by points descending
   const sorted = clients.filter((c) => c.isPublic).sort((a, b) => b.points - a.points);
   console.log(sorted);
@@ -151,7 +151,7 @@ export const getClientPosition = async (
   return index >= 0 ? index + 1 : null; // 1-based rank, or null if not found
 };
 
-// Usage examples:
+// Usage examples
 // await initClient('C123');
 // await addPoints('C123', 10);
 // await setPublicStatus('C123', true);

@@ -215,14 +215,9 @@ const TrainerProfileEdit = ({ navigation, route }: any) => {
 
         <TouchableOpacity
           onPress={handleLogout}
-          className="mb-8 h-12 flex-row items-center justify-center rounded-2xl bg-gray-800">
-          <Ionicons
-            name="alert-circle-outline"
-            size={22}
-            color="#ef4444"
-            style={{ marginRight: 8 }}
-          />
-          <Text className="text-lg font-bold text-red-500">Log Out</Text>
+          className="mb-8 h-12 flex-row items-center justify-center rounded-2xl bg-gray-90">
+          
+          <Text className="text-lg font-bold text-white">Log Out</Text>
         </TouchableOpacity>
         </View>
         

@@ -123,9 +123,9 @@ const AssignPlan = ({ navigation, route }: any) => {
   return (
     <View className="flex-1 bg-black">
       <LinearGradient colors={['#1a1a1a', '#000000']} className="flex-1 px-2 pt-12">
-        <Text className="mb-6 text-center text-2xl font-bold text-white">
+        {/* <Text className="mb-6 text-center text-2xl font-bold text-white">
           Assign {planType === 'workout' ? 'Workout' : 'Diet'} Plan
-        </Text>
+        </Text> */}
 
         <ScrollView className="flex-1">
           {plansToRender.map((item: any) => {
@@ -143,7 +143,7 @@ const AssignPlan = ({ navigation, route }: any) => {
                 onPress={() => setSelectedPlan(item)}>
                 <Image
                   source={{ uri: imageUri }}
-                  className="h-80 w-full rounded-3xl"
+                  className="h-60 w-full rounded-3xl"
                   resizeMode="cover"
                 />
                 <LinearGradient
@@ -156,7 +156,7 @@ const AssignPlan = ({ navigation, route }: any) => {
                   {item.name}
                 </Text>
                 {isSelected && (
-                  <View className="absolute right-6 top-4 rounded-full bg-[#3688F7] px-3 py-1">
+                  <View className="absolute right-8 top-4  rounded-full bg-[#3688F7] px-3 py-1">
                     <Text className="font-medium text-white">Selected</Text>
                   </View>
                 )}

@@ -7,7 +7,9 @@ import { handleFetchClient } from '~/api/admin/fetchClient';
 import { handleTrainerFetch } from '~/api/admin/fetchTrainer';
 
 const PLAN_TYPES = ['monthly', 'quarterly', 'half-yearly', 'yearly'] as const;
+const CLIENT_TYPES = ['General', 'Personal Training'] as const;
 type PlanType = (typeof PLAN_TYPES)[number];
+type ClientType = (typeof CLIENT_TYPES)[number];
 
 interface AddScreenProps {
   type: 'trainer' | 'client';
@@ -31,9 +33,11 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [notificationSent,setNotificationSent] = useState(false);
   const [password, setPassword] = useState('');
   const [joiningDate, setJoiningDate] = useState<Date>(new Date());
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('monthly');
+   const [ClientType, setClientType] = useState<ClientType>('General');
   const [lastFeeDate, setLastFeeDate] = useState<Date>(new Date());
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -118,6 +122,8 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
         email,
         phone,
         ...(type === 'client' && {
+          ClientType,
+          notificationSent,
           joiningDate: joiningDate.toISOString().split('T')[0],
           feeDetails: {
             plan: selectedPlan,
@@ -221,10 +227,24 @@ const AddScreen: React.FC<AddScreenProps> = ({ type, onSubmit, navigation }) => 
                     ))}
                   </View>
                 </View>
-
+                <View className="gap-2 w-full">
+                  <Text className="text-lg font-semibold text-white">Client type</Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {CLIENT_TYPES.map((plan) => (
+                      <Pressable
+                        key={plan}
+                        onPress={() => setClientType(plan)}
+                        className={`rounded-full px-6 py-3 ${
+                          ClientType === plan ? 'bg-[#FD5555]' : 'bg-gray-800'
+                        }`}>
+                        <Text className="capitalize text-white">{plan}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
                 <View className="w-full gap-2">
                   <Text className="mb-2 text-lg font-semibold text-white">
-                    Last Fee Payment Date (Same as Joining Date)
+                    Payment Date ( Joining Date)
                   </Text>
                   <View className="w-full rounded-2xl border-2 border-gray-500 p-4">
                     <Text className="text-lg font-semibold text-gray-400">

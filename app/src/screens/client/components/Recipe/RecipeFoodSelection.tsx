@@ -179,8 +179,8 @@ const RecipeFoodSelection = ({
                     onPress={() => handleFoodSelect(item)}>
                     <View className="mr-3 flex-1">
                       <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
-                      <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                        {item.food_description}
+                      <Text className="text-lg  text-gray-400" numberOfLines={2}>
+                        {item.food_description?.split('|')[0]}
                       </Text>
                     </View>
                     <FontAwesome name="chevron-right" size={20} color="white" />
@@ -197,8 +197,8 @@ const RecipeFoodSelection = ({
                         onPress={() => handleFoodSelect(item)}>
                         <View className="mr-3 flex-1">
                           <Text className="text-xl font-semibold text-white">{item.food_name}</Text>
-                          <Text className="text-lg italic text-gray-400" numberOfLines={2}>
-                            {item.food_description}
+                          <Text className="text-lg  text-gray-400" numberOfLines={2}>
+                            {item.food_description?.split('|')[0]}
                           </Text>
                         </View>
                         <FontAwesome name="chevron-right" size={20} color="white" />

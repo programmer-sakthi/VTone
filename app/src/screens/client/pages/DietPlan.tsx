@@ -15,7 +15,7 @@ import {
   View,
 } from 'react-native';
 import { fetchClientDetails } from '~/api/client/fetchClientDetails';
-import { deleteMealItem } from '~/api/client/meals';
+import { deleteMealItem, getMeals } from '~/api/client/meals';
 import { useDietPlan } from '~/context/DietPlanContext';
 import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
@@ -36,6 +36,11 @@ interface MealItem {
   food_url?: string;
 }
 
+interface Macro {
+  carbs: number;
+  fat: number;
+  protein: number;
+}
 interface MealData {
   [key: string]: MealItem[];
 }
@@ -120,6 +125,8 @@ export default function DietPlan({ navigation }: any) {
             clientDetails.goals?.macros?.fat &&
             clientDetails.goals?.macros?.protein
           ) {
+            const meals = await getMeals(storedUserId, date.toString());
+            //console.log(meals+"meal");
             setGoals({
               dailyCalories: clientDetails.goals.dailyCalories,
               macros: clientDetails.goals.macros,

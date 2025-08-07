@@ -75,7 +75,7 @@ export default function NotificationScreen() {
       <ScrollView className="flex-1 bg-black px-4 pt-6">
         {sortedDates.map((date) => (
           <View key={date} className="mb-6">
-            <Text className="mb-4 text-center text-base text-lg font-semibold text-white">
+            <Text className="mb-4 text-center text-base  font-semibold text-white">
               {format(parseISO(date), 'dd MMMM yyyy')}
             </Text>
 

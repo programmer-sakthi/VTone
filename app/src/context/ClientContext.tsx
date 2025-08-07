@@ -11,6 +11,11 @@ export interface ClientDetails {
   weight: number;
   height: number;
   profileImage?: string;
+  feeDetails:{
+    lastFeeDate:string;
+    plan:'monthly' | 'quarterly' | 'half-yearly' | 'yearly';
+  }
+  notificationSent:boolean;
   points: number;
   goals: {
     targetWeight: number;

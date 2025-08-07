@@ -20,6 +20,10 @@ import { AuthContext } from '~/context/AuthContext';
 import { UserContext } from '~/context/ClientContext';
 import WeightLossTracker from '../components/Progress/WeightLossTrackerWithDetails';
 import { HydrationCard } from '~/components/HydrationCard';
+import handleSendReminder from '~/components/handleSendReminder';
+import { updateNotificationSent } from '~/api/client/updateNotificationSent';
+import { fetchDietPlan } from '~/api/client/fetchDietPlan';
+import DietPlan from './DietPlan';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -51,7 +55,7 @@ const Header = ({ navigation, clientData }: any) => {
           />
           <View>
             <Text className="text-3xl font-semibold text-white">Hello, {clientData?.name}</Text>
-            <Text className="text-lg text-gray-300">Your daily check-in</Text>
+            <Text className="text-lg text-gray-300">Meet your fitness partner</Text>
           </View>
         </View>
         <Text className="text-2xl text-white">
@@ -61,11 +65,42 @@ const Header = ({ navigation, clientData }: any) => {
     </View>
   );
 };
+interface ClientFeeDetails {
+  id: string;
+  name: string;
+  phone: string;
+  profileImage: string;
+  feeDetails: {
+    plan:  'monthly' | 'quarterly' | 'half-yearly' | 'yearly';
+    lastFeeDate: string;
+  };
+}
+interface DietPlan {
+  
+    fileUrl: string;
+    dietPlanPicture:string;
+  
+}
+const PLAN_DURATIONS = {
+  monthly: 30,
+  quarterly: 90,
+  'half-yearly': 180,
+  yearly: 365,
+};
+const calculateDaysRemaining = (lastFeeDate: string, planType: keyof typeof PLAN_DURATIONS) => {
+    const lastDate = new Date(lastFeeDate);
+    const durationInDays = PLAN_DURATIONS[planType];
+    const dueDate = new Date(lastDate.getTime() + durationInDays * 24 * 60 * 60 * 1000);
+    const today = new Date();
+    const remainingDays = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return { remainingDays, dueDate };
+  };
 
 export default function ClientHome({ navigation }: any) {
   const { user, refreshUser, setUser, setWorkoutPlan, workoutPlan } = useContext(UserContext);
   const [clientData, setClientData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+   const [dietPlan, setDietPlan] = useState<DietPlan>();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,10 +117,37 @@ export default function ClientHome({ navigation }: any) {
           setLoading(false);
           return;
         }
-
+        const dietPlanRes=await fetchDietPlan();
+        const diet = {
+            fileUrl: dietPlanRes.data.fileUrl,
+    dietPlanPicture:dietPlanRes.data.dietPlanPicture
+        }
+        setDietPlan(diet);
         setUser(data);
         setClientData(data);
+      
+        const feeDetails: ClientFeeDetails = {
+          id: data.id,
+          name: data.name,
+          phone: data.phone,
+          profileImage: data.profileImage || "",
+          feeDetails: data.feeDetails,
+        };
 
+        let feeDue = calculateDaysRemaining(feeDetails.feeDetails.lastFeeDate,feeDetails.feeDetails.plan);
+        
+        //if fee is o
+        if(feeDue.remainingDays<1 ){
+          
+          navigation.navigate('FeesOverDue');
+          
+        }
+        if(feeDue.remainingDays==1 && !data.notificationSent){ 
+          
+          handleSendReminder(feeDetails);
+          updateNotificationSent(data.id,{notificationSent:true});
+        }
+        
         const today = getToday();
         const workoutData = await fetchAssignedWorkouts(clientId, today);
 
@@ -103,6 +165,7 @@ export default function ClientHome({ navigation }: any) {
     };
 
     fetchData();
+    
   }, []);
 
   if (loading) {
@@ -150,7 +213,7 @@ export default function ClientHome({ navigation }: any) {
         <TouchableOpacity
           className="h-12 items-center justify-center rounded-xl bg-gray-700"
           onPress={() => navigation.navigate('ListWorkout')}>
-          <Text className="text-lg font-bold text-white">View All Workouts</Text>
+          <Text className="text-lg font-bold text-white">View Workouts</Text>
         </TouchableOpacity>
       </View>
 
@@ -158,7 +221,7 @@ export default function ClientHome({ navigation }: any) {
       <Pressable className="relative mt-1 px-6" onPress={() => navigation.navigate('DietPlan')}>
         <Image
           source={{
-            uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
+            uri:dietPlan?.dietPlanPicture !=='' ? dietPlan?.dietPlanPicture : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsYN9s_Z2b8pjgQApssPA_IjiYZyW1pO1cGw&s',
           }}
           className="h-64 w-full rounded-4xl"
           resizeMode="cover"
@@ -173,17 +236,18 @@ export default function ClientHome({ navigation }: any) {
           Your Diet Plan
         </Text>
       </Pressable>
-      <Text className="mt-2 pl-6 text-xl font-bold text-white">Hydration</Text>
-      <Pressable
-        className="mx-6 mt-6"
-        onPress={() => navigation.navigate('HydrationTracker', { clientId: clientData?.id })}>
-          <HydrationCard navigation={navigation} />
-      </Pressable>
+      
       <Text className="mt-2 pl-6 text-xl font-bold text-white">Progress</Text>
       <Pressable
         className="mx-6 mt-6"
         onPress={() => navigation.navigate('ClientProgress', { clientId: clientData?.id })}>
         <WeightLossTracker clientId={clientData?.id} />
+      </Pressable>
+      <Text className="mt-2 pl-6 text-xl font-bold text-white">Hydration</Text>
+      <Pressable
+        className="m-6"
+        onPress={() => navigation.navigate('HydrationTracker', { clientId: clientData?.id })}>
+          <HydrationCard navigation={navigation} />
       </Pressable>
     </ScrollView>
   );

@@ -106,13 +106,13 @@ const FeesManagement = () => {
         client.feeDetails.lastFeeDate,
         client.feeDetails.plan
       );
-
+      console.log(remainingDays < 0 ? Math.abs(remainingDays):undefined); 
       const response = await sendFeeReminder({
         phone: client.phone,
         name: client.name,
         dueDate: formatDate(dueDate),
         planType: client.feeDetails.plan,
-        daysOverdue: remainingDays < 0 ? Math.abs(remainingDays) : undefined,
+        daysOverdue: remainingDays < 0 ? Math.abs(remainingDays) : remainingDays,
       });
 
       if (response.success) {

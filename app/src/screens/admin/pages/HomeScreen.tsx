@@ -16,6 +16,7 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '~/context/AuthContext';
 import StartupScreen from '~/components/StartUpScreen';
 import { AdminContext } from '~/navigation/admin/AdminStack'; // <-- import AdminContext
+const logo = require("~/constants/images/logo.png")
 
 type HomeScreenProps = {
   navigation: NavigationProp<any>;
@@ -121,8 +122,8 @@ const HomeScreen = ({ navigation }: HomeScreenProps) => {
 
           <View className=" flex-row items-center m-2">
             <Image
-              source={{
-                uri: 'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
+              source={logo || {
+                uri:  'https://res.cloudinary.com/defxi9pxp/image/upload/v1747158189/defaultprofile_lalunz.jpg',
               }}
               style={{ width:60, height:60, borderRadius: 10, marginRight: 8 }}
             />

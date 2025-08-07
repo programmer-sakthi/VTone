@@ -295,7 +295,7 @@ const ClientProfile = ({ navigation, route }: any) => {
         <View style={tw`flex-1 p-4 pb-2`}>
           <Text style={textStyle(16, '600', Colors.whiteShade)}>Personal Metrics</Text>
           <View className={`mt-2 gap-2 rounded-4xl bg-gray-90 p-4`}>
-            {[
+            {[['Client', "Personal Training"],
               ['Phone', clientData?.phone],
               ['Gender', clientData?.gender],
               ['Weight', clientData?.weight],

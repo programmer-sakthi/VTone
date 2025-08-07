@@ -13,6 +13,7 @@ const AchievementsCard = ({ navigation }: any) => {
     getPublicStatus(user.id)
       .then(async () => {
         const pos = await getClientPosition(user.trainerRef, user.id);
+       
         setPosition(pos);
       })
       .catch(console.error);
