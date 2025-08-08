@@ -20,6 +20,7 @@ import { useDietPlan } from '~/context/DietPlanContext';
 import { formatDate } from '~/utils/formatDate';
 import AddExtraMeal from '../components/AddExtraMeal';
 import DailyDietProgress from '../components/DailyDietProgress';
+import DietMacroProgress from '../components/Progress/DietMacroProgress';
 import { ViewDietPlan } from '../components/ViewDietPlan';
 
 interface MealItem {
@@ -160,10 +161,10 @@ export default function DietPlan({ navigation }: any) {
   }, []);
 
   const addExtraMeal = (name: string) => {
-    setMeals((prevMeals) => ({
-      ...prevMeals,
+    setMeals({
+      ...meals,
       [name]: [],
-    }));
+    });
     setIsModalVisible(false);
   };
 
@@ -265,10 +266,10 @@ export default function DietPlan({ navigation }: any) {
 
         <Text className="mb-2 text-lg font-bold text-white">Calories & Macros</Text>
 
-        <View className="rounded-4xl flex gap-4 bg-gray-90 p-4">
+        <View className="flex gap-4 rounded-4xl bg-gray-90 p-4">
           <TouchableOpacity
             onPress={() => setShowDatePicker(true)}
-            className=" flex p-3 flex-row items-center justify-between rounded-2xl bg-gray-700 px-4  ">
+            className=" flex flex-row items-center justify-between rounded-2xl bg-gray-700 p-3 px-4  ">
             <Text className="text-lg text-white">{formatDate(date)}</Text>
             <CalendarDays size={24} color="white" />
           </TouchableOpacity>
@@ -287,6 +288,13 @@ export default function DietPlan({ navigation }: any) {
             targetCalories={goals.dailyCalories}
             clientId={userId}
             selectedDate={date.toISOString().split('T')[0]}
+          />
+          <DietMacroProgress
+            macros={totals}
+            goals={goals.macros}
+            caloriesEaten={totals.calories}
+            caloriesGoal={goals.dailyCalories}
+            caloriesBurned={0}
           />
         </View>
 
@@ -323,7 +331,7 @@ export default function DietPlan({ navigation }: any) {
                   return (
                     <View
                       key={index}
-                      className="flex-row items-center justify-between border-t-[1px] my-2 border-gray-700 p-1">
+                      className="my-2 flex-row items-center justify-between border-t-[1px] border-gray-700 p-1">
                       <View className="min-w-0 flex-1">
                         <Text
                           className="flex-1 flex-wrap text-lg text-white"
@@ -353,11 +361,10 @@ export default function DietPlan({ navigation }: any) {
                     </View>
                   );
                 })
-              ) 
-              : (<></>
+              ) : (
+                <></>
                 //<Text className="text-sm p-2 text-gray-400">No items added yet</Text>
-              )
-              }
+              )}
             </View>
           ))}
         </View>
